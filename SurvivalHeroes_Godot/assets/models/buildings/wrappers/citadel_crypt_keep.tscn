@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/World/BuildingPrefabController.gd" id="1_4opo5"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/split/citadel/citadel_crypt_keep.glb" id="2_xp4df"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i1xrg"]
+size = Vector3(14.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5vffq"]
+size = Vector3(1.4, 4, 13.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yf350"]
+size = Vector3(1.4, 4, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s6xkr"]
+size = Vector3(1.4, 4, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xsiqt"]
+size = Vector3(5.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w1boi"]
+size = Vector3(5.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8khmj"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t782u"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b823j"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8e7lf"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mtk04"]
+size = Vector3(12.8, 4, 12.8)
+
+[node name="CitadelCryptKeep" type="Node3D" unique_id=515649137]
+script = ExtResource("1_4opo5")
+metadata/source_footprint_xz = Vector2(18.47, 18.47)
+metadata/min_uniform_scale = 2.0
+metadata/max_uniform_scale = 3.3
+
+[node name="Model" type="Node3D" parent="." unique_id=1960464349 instance=ExtResource("2_xp4df")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+
+[node name="HollowWallColliders" type="StaticBody3D" parent="." unique_id=386960676]
+
+[node name="WallNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1700158824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -6.9)
+shape = SubResource("BoxShape3D_i1xrg")
+
+[node name="WallWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1306134611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 0)
+shape = SubResource("BoxShape3D_5vffq")
+
+[node name="WallEastNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=276624806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, -4.4)
+shape = SubResource("BoxShape3D_yf350")
+
+[node name="WallEastSouth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1264818680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 4.4)
+shape = SubResource("BoxShape3D_s6xkr")
+
+[node name="WallSouthWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1135779300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2, 6.9)
+shape = SubResource("BoxShape3D_xsiqt")
+
+[node name="WallSouthEast" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1930765032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2, 6.9)
+shape = SubResource("BoxShape3D_w1boi")
+
+[node name="CornerNE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=58544737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.16, 2, -7.16)
+shape = SubResource("BoxShape3D_8khmj")
+
+[node name="CornerNW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1335718616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.16, 2, -7.16)
+shape = SubResource("BoxShape3D_t782u")
+
+[node name="CornerSE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=675806004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.16, 2, 7.16)
+shape = SubResource("BoxShape3D_b823j")
+
+[node name="CornerSW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=283491568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.16, 2, 7.16)
+shape = SubResource("BoxShape3D_8e7lf")
+
+[node name="InteriorTrigger" type="Area3D" parent="." unique_id=1807072741]
+collision_layer = 0
+monitorable = false
+
+[node name="TriggerBox" type="CollisionShape3D" parent="InteriorTrigger" unique_id=1322500140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_mtk04")

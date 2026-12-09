@@ -1,0 +1,924 @@
+extends Node3D
+class_name Map720PlaytestController
+
+## Interactive MOBA Playtest Mode for 720x720m Map720.tscn
+## Fixed -55 deg Survival Heroes isometric camera, WASD + Right-Click Click-to-Move + Space Dash,
+## live Stealth Bush concealment (160 zones), interior Roof Cutaway, live Grayscale Readability toggle,
+## and clickable 720m Minimap + 1..6 POI Quick-Teleport HUD.
+
+const MAP_SCENE_PATH := "res://scenes/world/Map720.tscn"
+const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
+const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
+const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
+const WORLD_SIZE_M := 720.0
+const HALF_WORLD_M := 360.0
+
+const WALK_SPEED := 7.6
+const SPRINT_SPEED := 15.0
+const DASH_SPEED := 42.0
+const DASH_DURATION := 0.16
+const DASH_COOLDOWN := 0.90
+const CAM_PITCH_DEG := -55.0
+const CAM_Z_RATIO := 15.0 / 22.0 # Exact ArenaGameManager offset ratio (0, +22, +15)
+
+const PRESET_POIS := [
+	{"key": "1", "label": "Quảng Trường (Đô thị)", "pos": Vector2(4.0, -65.0)},
+	{"key": "2", "label": "Khu Chợ (Đô thị)", "pos": Vector2(-50.0, 35.0)},
+	{"key": "3", "label": "Nhà Giam (Đô thị)", "pos": Vector2(-96.0, -200.0)},
+	{"key": "4", "label": "Tàng Kim Trấn (Tàn tích)", "pos": Vector2(-205.0, 118.0)},
+	{"key": "5", "label": "Bộ Lạc (Tàn tích)", "pos": Vector2(45.0, -315.0)},
+	{"key": "6", "label": "Phế Thôn (Tàn tích)", "pos": Vector2(190.0, 175.0)},
+]
+
+var map_root: Node3D = null
+var hero: CharacterBody3D = null
+var hero_visual_root: Node3D = null
+var hero_ring_mesh: MeshInstance3D = null
+var hero_ring_mat: StandardMaterial3D = null
+var hero_body_mats: Array[StandardMaterial3D] = []
+var moba_cam: Camera3D = null
+var click_marker: MeshInstance3D = null
+var click_marker_timer: float = 0.0
+
+var cam_height: float = 22.0
+var move_target: Vector3 = Vector3.ZERO
+var has_move_target: bool = false
+var rmb_held: bool = false
+var dash_timer: float = 0.0
+var dash_cd_timer: float = 0.0
+var dash_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
+var walk_bob_phase: float = 0.0
+var is_in_stealth_bush: bool = false
+var grayscale_enabled: bool = false
+var hud_visible: bool = true
+var poi_labels_visible: bool = false
+
+var stealth_zones: Array[Dictionary] = []
+var pois_22: Array[Dictionary] = []
+var building_roof_entries: Array[Dictionary] = []
+
+# HUD widgets
+var hud_layer: CanvasLayer = null
+var hud_root: Control = null
+var grayscale_rect: ColorRect = null
+var status_label: Label = null
+var stealth_banner: PanelContainer = null
+var stealth_banner_label: Label = null
+var minimap_rect: TextureRect = null
+var minimap_hero_dot: ColorRect = null
+var zoom_label: Label = null
+
+
+func _ready() -> void:
+	_ensure_map_loaded()
+	_load_manifest_data()
+	_collect_stealth_bushes()
+	_collect_building_roofs()
+	_spawn_test_hero()
+	_spawn_moba_camera()
+	_spawn_click_marker()
+	_build_hud()
+	teleport_hero_to(Vector2(4.0, -65.0))
+
+
+func _ensure_map_loaded() -> void:
+	var existing := get_node_or_null("Map720")
+	if existing is Node3D:
+		map_root = existing as Node3D
+	else:
+		var packed := ResourceLoader.load(MAP_SCENE_PATH) as PackedScene
+		if packed != null:
+			var inst := packed.instantiate()
+			if inst is Node3D:
+				inst.name = "Map720"
+				add_child(inst)
+				map_root = inst as Node3D
+	if map_root != null:
+		var static_cam := map_root.get_node_or_null("Environment/Camera3D") as Camera3D
+		if static_cam != null:
+			static_cam.current = false
+		var poi_lbls := map_root.get_node_or_null("POILabels") as Node3D
+		if poi_lbls != null:
+			poi_lbls.visible = poi_labels_visible
+
+
+func _load_manifest_data() -> void:
+	pois_22.clear()
+	if not FileAccess.file_exists(MANIFEST_PATH):
+		return
+	var txt := FileAccess.get_file_as_string(MANIFEST_PATH)
+	var parsed = JSON.parse_string(txt)
+	if not (parsed is Dictionary):
+		return
+	var raw_pois = (parsed as Dictionary).get("pois_22", [])
+	if raw_pois is Array:
+		for p in raw_pois:
+			if p is Dictionary:
+				pois_22.append(p as Dictionary)
+
+
+func _collect_stealth_bushes() -> void:
+	stealth_zones.clear()
+	for node in get_tree().get_nodes_in_group("stealth_bush_zone"):
+		if node is Node3D:
+			var n3 := node as Node3D
+			var rad: float = float(n3.get_meta("bush_radius", 2.2))
+			stealth_zones.append({
+				"pos": Vector2(n3.global_position.x, n3.global_position.z),
+				"radius": maxf(1.2, rad),
+			})
+
+
+func _collect_building_roofs() -> void:
+	building_roof_entries.clear()
+	if map_root == null:
+		return
+	var pois_node := map_root.get_node_or_null("POIs")
+	if pois_node == null:
+		return
+	for region_node in pois_node.get_children():
+		for b_node in region_node.get_children():
+			if not (b_node is Node3D):
+				continue
+			var bn := b_node as Node3D
+			var roofs: Array[Node3D] = []
+			var controller: BuildingPrefabController = null
+			var bw: float = float(bn.get_meta("width_m", 6.0))
+			var bd: float = float(bn.get_meta("depth_m", 6.0))
+			var shape_cat := str(bn.get_meta("shape_category", ""))
+			var is_round := (shape_cat in ["round_hut_cluster", "circular_temple"])
+			var prefab_slot := bn.get_node_or_null("PrefabSlot") as Node3D
+			if prefab_slot != null and prefab_slot.get_child_count() > 0:
+				var first_prefab := prefab_slot.get_child(0) as Node3D
+				if first_prefab != null:
+					controller = _find_building_controller_recursive(first_prefab)
+					if first_prefab.has_meta("source_footprint_xz"):
+						var fp: Vector2 = first_prefab.get_meta("source_footprint_xz")
+						bw = fp.x * absf(first_prefab.scale.x)
+						bd = fp.y * absf(first_prefab.scale.z)
+				if controller != null:
+					for rf in controller.get_roof_nodes():
+						if is_instance_valid(rf) and not roofs.has(rf):
+							roofs.append(rf)
+				_find_prefab_roofs_recursive(prefab_slot, roofs)
+			else:
+				_find_roofs_recursive(bn, roofs)
+			if controller == null and roofs.is_empty():
+				continue
+			var interior_shapes: Array[Dictionary] = []
+			if controller != null:
+				interior_shapes = _collect_interior_shapes(bn, controller)
+			var entry := {
+				"pos": Vector2(bn.global_position.x, bn.global_position.z),
+				"hw": bw * 0.5 + 0.35,
+				"hd": bd * 0.5 + 0.35,
+				"is_round": is_round,
+				"rot_y": bn.rotation.y,
+				"roofs": roofs,
+				"interior_shapes": interior_shapes,
+				"hidden": false,
+			}
+			if controller != null:
+				entry["controller"] = controller
+			building_roof_entries.append(entry)
+
+
+func _collect_interior_shapes(bn: Node3D, controller: BuildingPrefabController) -> Array[Dictionary]:
+	var shapes: Array[Dictionary] = []
+	var trigger := controller.interior_trigger
+	if trigger == null:
+		trigger = controller.get_node_or_null("InteriorTrigger") as Area3D
+	if trigger == null:
+		return shapes
+	var bn_inv := bn.global_transform.affine_inverse()
+	for ch in trigger.get_children():
+		if not (ch is CollisionShape3D):
+			continue
+		var cs := ch as CollisionShape3D
+		if cs.disabled or cs.shape == null:
+			continue
+		var rel_xform := bn_inv * cs.global_transform
+		var rel_inv := rel_xform.affine_inverse()
+		var sx := maxf(rel_xform.basis.x.length(), 0.01)
+		var sz := maxf(rel_xform.basis.z.length(), 0.01)
+		if cs.shape is BoxShape3D:
+			var bshape := cs.shape as BoxShape3D
+			shapes.append({
+				"type": "box",
+				"rel_inv": rel_inv,
+				"origin_y": rel_xform.origin.y,
+				"hx": bshape.size.x * 0.5 + 0.20 / sx,
+				"hz": bshape.size.z * 0.5 + 0.20 / sz,
+			})
+		elif cs.shape is CylinderShape3D:
+			var cshape := cs.shape as CylinderShape3D
+			shapes.append({
+				"type": "cylinder",
+				"rel_inv": rel_inv,
+				"origin_y": rel_xform.origin.y,
+				"r": cshape.radius + 0.20 / maxf(sx, sz),
+			})
+	return shapes
+
+
+func _find_building_controller_recursive(node: Node) -> BuildingPrefabController:
+	if node is BuildingPrefabController:
+		return node as BuildingPrefabController
+	for ch in node.get_children():
+		var found := _find_building_controller_recursive(ch)
+		if found != null:
+			return found
+	return null
+
+
+func _find_roofs_recursive(node: Node, out: Array[Node3D]) -> void:
+	if node is Node3D and node.is_in_group("building_roof") and (node as Node3D).visible:
+		var n3 := node as Node3D
+		if not out.has(n3):
+			out.append(n3)
+	for ch in node.get_children():
+		_find_roofs_recursive(ch, out)
+
+
+func _find_prefab_roofs_recursive(node: Node, out: Array[Node3D]) -> void:
+	if node is Node3D:
+		var n_low := node.name.to_lower()
+		if node.is_in_group("building_roof") or n_low == "roof" or n_low.ends_with("_roof") or n_low.begins_with("roof_"):
+			var n3 := node as Node3D
+			if not out.has(n3):
+				out.append(n3)
+	for ch in node.get_children():
+		_find_prefab_roofs_recursive(ch, out)
+
+
+func _spawn_test_hero() -> void:
+	hero = CharacterBody3D.new()
+	hero.name = "PlaytestHero"
+	hero.add_to_group("player")
+	hero.floor_max_angle = deg_to_rad(50.0)
+	hero.floor_snap_length = 0.4
+	hero.wall_min_slide_angle = deg_to_rad(10.0)
+	add_child(hero)
+
+	var col := CollisionShape3D.new()
+	col.name = "HeroCollider"
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.45
+	cap.height = 1.75
+	col.shape = cap
+	col.position = Vector3(0.0, 0.90, 0.0)
+	hero.add_child(col)
+
+	hero_body_mats.clear()
+	var loaded_rover := false
+	if ResourceLoader.exists(ROVER_SCENE_PATH):
+		var rover_packed := ResourceLoader.load(ROVER_SCENE_PATH) as PackedScene
+		if rover_packed != null:
+			var rover_inst := rover_packed.instantiate()
+			if rover_inst is Node3D:
+				hero_visual_root = rover_inst as Node3D
+				hero_visual_root.name = "HeroVisuals"
+				hero.add_child(hero_visual_root)
+				loaded_rover = true
+			elif rover_inst != null:
+				rover_inst.queue_free()
+
+	if not loaded_rover:
+		hero_visual_root = Node3D.new()
+		hero_visual_root.name = "HeroVisuals"
+		hero_visual_root.scale = Vector3(1.12, 1.12, 1.12)
+		hero.add_child(hero_visual_root)
+
+		# High-contrast Tier-3 hero palette so silhouette reads sharply over muted ground
+		var torso_mat := _make_hero_mat(Color(0.14, 0.62, 0.98), Color(0.06, 0.22, 0.40))
+		var trim_mat := _make_hero_mat(Color(0.98, 0.80, 0.20), Color(0.32, 0.22, 0.04))
+		var head_mat := _make_hero_mat(Color(0.96, 0.90, 0.80), Color(0.10, 0.08, 0.06))
+		var blade_mat := _make_hero_mat(Color(0.35, 0.95, 1.0), Color(0.25, 0.78, 0.95))
+
+		# Body capsule
+		var torso := MeshInstance3D.new()
+		var torso_mesh := CapsuleMesh.new()
+		torso_mesh.radius = 0.36
+		torso_mesh.height = 1.15
+		torso.mesh = torso_mesh
+		torso.position = Vector3(0.0, 0.68, 0.0)
+		torso.material_override = torso_mat
+		hero_visual_root.add_child(torso)
+
+		# Shoulders bar
+		var shoulders := MeshInstance3D.new()
+		var sh_mesh := BoxMesh.new()
+		sh_mesh.size = Vector3(0.96, 0.26, 0.40)
+		shoulders.mesh = sh_mesh
+		shoulders.position = Vector3(0.0, 1.05, 0.0)
+		shoulders.material_override = trim_mat
+		hero_visual_root.add_child(shoulders)
+
+		# Head sphere
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.28
+		head_mesh.height = 0.56
+		head.mesh = head_mesh
+		head.position = Vector3(0.0, 1.48, 0.0)
+		head.material_override = head_mat
+		hero_visual_root.add_child(head)
+
+		# Forward-facing energy blade (+Z local = forward after atan2(dir.x, dir.z))
+		var blade := MeshInstance3D.new()
+		var blade_mesh := BoxMesh.new()
+		blade_mesh.size = Vector3(0.12, 0.14, 1.15)
+		blade.mesh = blade_mesh
+		blade.position = Vector3(0.46, 0.92, 0.52)
+		blade.material_override = blade_mat
+		hero_visual_root.add_child(blade)
+
+	# Crisp MOBA ground selection ring
+	hero_ring_mesh = MeshInstance3D.new()
+	hero_ring_mesh.name = "SelectionRing"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.74
+	ring.outer_radius = 0.90
+	ring.rings = 24
+	ring.ring_segments = 8
+	hero_ring_mesh.mesh = ring
+	hero_ring_mesh.position = Vector3(0.0, 0.08, 0.0)
+	hero_ring_mesh.scale = Vector3(1.0, 0.12, 1.0)
+	hero_ring_mat = StandardMaterial3D.new()
+	hero_ring_mat.albedo_color = Color(0.10, 0.92, 1.0, 0.92)
+	hero_ring_mat.emission_enabled = true
+	hero_ring_mat.emission = Color(0.10, 0.92, 1.0)
+	hero_ring_mat.emission_energy_multiplier = 1.6
+	hero_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hero_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	hero_ring_mat.no_depth_test = true
+	hero_ring_mat.render_priority = 4
+	hero_ring_mesh.material_override = hero_ring_mat
+	hero.add_child(hero_ring_mesh)
+
+
+func _make_hero_mat(albedo: Color, emission_col: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = albedo
+	mat.roughness = 0.35
+	mat.metallic = 0.15
+	mat.emission_enabled = true
+	mat.emission = emission_col
+	mat.emission_energy_multiplier = 0.85
+	hero_body_mats.append(mat)
+	return mat
+
+
+func _spawn_moba_camera() -> void:
+	moba_cam = Camera3D.new()
+	moba_cam.name = "MobaPlaytestCamera"
+	moba_cam.fov = 50.0
+	moba_cam.near = 0.5
+	moba_cam.far = 450.0
+	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
+	add_child(moba_cam)
+	moba_cam.current = true
+
+
+func _spawn_click_marker() -> void:
+	click_marker = MeshInstance3D.new()
+	click_marker.name = "ClickMoveRing"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.42
+	ring.outer_radius = 0.58
+	ring.rings = 20
+	ring.ring_segments = 6
+	click_marker.mesh = ring
+	click_marker.scale = Vector3(1.0, 0.12, 1.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.25, 1.0, 0.45, 0.85)
+	mat.emission_enabled = true
+	mat.emission = Color(0.25, 1.0, 0.45)
+	mat.emission_energy_multiplier = 1.6
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	click_marker.material_override = mat
+	click_marker.visible = false
+	add_child(click_marker)
+
+
+func _build_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	hud_layer.name = "PlaytestHUD"
+	add_child(hud_layer)
+
+	# Fullscreen optional Grayscale Readability shader overlay (toggle [G])
+	grayscale_rect = ColorRect.new()
+	grayscale_rect.name = "GrayscaleOverlay"
+	grayscale_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grayscale_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grayscale_rect.visible = false
+	var gshader := Shader.new()
+	gshader.code = """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+void fragment() {
+	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
+	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	COLOR = vec4(vec3(l), 1.0);
+}
+"""
+	var gmat := ShaderMaterial.new()
+	gmat.shader = gshader
+	grayscale_rect.material = gmat
+	hud_layer.add_child(grayscale_rect)
+
+	hud_root = Control.new()
+	hud_root.name = "HudRoot"
+	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_layer.add_child(hud_root)
+
+	# Top-left status & controls panel
+	var top_panel := PanelContainer.new()
+	top_panel.position = Vector2(14.0, 14.0)
+	top_panel.custom_minimum_size = Vector2(410.0, 0.0)
+	var style_box := StyleBoxFlat.new()
+	style_box.bg_color = Color(0.06, 0.08, 0.11, 0.78)
+	style_box.border_color = Color(0.20, 0.75, 0.92, 0.65)
+	style_box.set_border_width_all(1)
+	style_box.set_corner_radius_all(8)
+	style_box.set_content_margin_all(10)
+	top_panel.add_theme_stylebox_override("panel", style_box)
+	hud_root.add_child(top_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 4)
+	top_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "MAP 720 — CHẾ ĐỘ CHƠI THỬ MOBA (Góc nhìn -55°)"
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(0.45, 0.92, 1.0))
+	vbox.add_child(title)
+
+	status_label = Label.new()
+	status_label.text = "Đang tải..."
+	status_label.add_theme_font_size_override("font_size", 13)
+	status_label.add_theme_color_override("font_color", Color(0.94, 0.96, 0.98))
+	vbox.add_child(status_label)
+
+	zoom_label = Label.new()
+	zoom_label.text = "WASD / Chuột phải: Di chuyển | Shift: Chạy nhanh | Space: Lướt | Cuộn chuột: Zoom"
+	zoom_label.add_theme_font_size_override("font_size", 12)
+	zoom_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88))
+	vbox.add_child(zoom_label)
+
+	var sub_hint := Label.new()
+	sub_hint.text = "[1-6] Nhảy POI | Click Minimap: Dịch chuyển | [G] Thang xám | [L] Nhãn 3D | [H] Ẩn HUD"
+	sub_hint.add_theme_font_size_override("font_size", 11)
+	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
+	vbox.add_child(sub_hint)
+
+	# Bottom-center Stealth Banner (never collides with top HUD at any viewport width)
+	stealth_banner = PanelContainer.new()
+	stealth_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	stealth_banner.offset_left = -185.0
+	stealth_banner.offset_right = 185.0
+	stealth_banner.offset_top = -56.0
+	stealth_banner.offset_bottom = -18.0
+	var sb_style := StyleBoxFlat.new()
+	sb_style.bg_color = Color(0.06, 0.24, 0.12, 0.86)
+	sb_style.border_color = Color(0.32, 0.95, 0.48, 0.90)
+	sb_style.set_border_width_all(2)
+	sb_style.set_corner_radius_all(10)
+	sb_style.set_content_margin_all(6)
+	stealth_banner.add_theme_stylebox_override("panel", sb_style)
+	stealth_banner.visible = false
+	hud_root.add_child(stealth_banner)
+
+	stealth_banner_label = Label.new()
+	stealth_banner_label.text = "🌿 ĐANG ẨN THÂN TRONG BỤI CỎ (STEALTH)"
+	stealth_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stealth_banner_label.add_theme_font_size_override("font_size", 14)
+	stealth_banner_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
+	stealth_banner.add_child(stealth_banner_label)
+
+	# Top-right Quick POI Teleport Buttons
+	var poi_panel := PanelContainer.new()
+	poi_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	poi_panel.offset_left = -255.0
+	poi_panel.offset_right = -14.0
+	poi_panel.offset_top = 14.0
+	poi_panel.offset_bottom = 245.0
+	poi_panel.add_theme_stylebox_override("panel", style_box)
+	hud_root.add_child(poi_panel)
+
+	var poi_box := VBoxContainer.new()
+	poi_box.add_theme_constant_override("separation", 4)
+	poi_panel.add_child(poi_box)
+
+	var poi_title := Label.new()
+	poi_title.text = "Dịch chuyển nhanh (Phím 1–6)"
+	poi_title.add_theme_font_size_override("font_size", 13)
+	poi_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
+	poi_box.add_child(poi_title)
+
+	for item_entry in PRESET_POIS:
+		var item: Dictionary = item_entry
+		var btn := Button.new()
+		btn.text = "[%s] %s" % [str(item["key"]), str(item["label"])]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.add_theme_font_size_override("font_size", 12)
+		var target_pos: Vector2 = item["pos"]
+		btn.pressed.connect(func() -> void: teleport_hero_to(target_pos))
+		poi_box.add_child(btn)
+
+	# Bottom-right Interactive 720m Minimap (click to teleport anywhere!)
+	var mm_panel := PanelContainer.new()
+	mm_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	mm_panel.offset_left = -238.0
+	mm_panel.offset_right = -14.0
+	mm_panel.offset_top = -238.0
+	mm_panel.offset_bottom = -14.0
+	mm_panel.add_theme_stylebox_override("panel", style_box)
+	hud_root.add_child(mm_panel)
+
+	minimap_rect = TextureRect.new()
+	minimap_rect.name = "MinimapRect"
+	minimap_rect.custom_minimum_size = Vector2(204.0, 204.0)
+	minimap_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	minimap_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	minimap_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	if ResourceLoader.exists(MINIMAP_TEX_PATH):
+		minimap_rect.texture = ResourceLoader.load(MINIMAP_TEX_PATH) as Texture2D
+	minimap_rect.gui_input.connect(_on_minimap_gui_input)
+	mm_panel.add_child(minimap_rect)
+
+	minimap_hero_dot = ColorRect.new()
+	minimap_hero_dot.name = "HeroDot"
+	minimap_hero_dot.size = Vector2(8.0, 8.0)
+	minimap_hero_dot.color = Color(0.15, 0.98, 1.0, 1.0)
+	minimap_hero_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap_rect.add_child(minimap_hero_dot)
+
+
+func _on_minimap_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			var sz := minimap_rect.size
+			if sz.x > 1.0 and sz.y > 1.0:
+				var u := clampf(mb.position.x / sz.x, 0.03, 0.97)
+				var v := clampf(mb.position.y / sz.y, 0.03, 0.97)
+				var wx := (u - 0.5) * WORLD_SIZE_M
+				var wz := (v - 0.5) * WORLD_SIZE_M
+				teleport_hero_to(Vector2(wx, wz))
+				get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke := event as InputEventKey
+		if ke.pressed and not ke.echo:
+			match ke.keycode:
+				KEY_1:
+					teleport_hero_to(PRESET_POIS[0]["pos"])
+				KEY_2:
+					teleport_hero_to(PRESET_POIS[1]["pos"])
+				KEY_3:
+					teleport_hero_to(PRESET_POIS[2]["pos"])
+				KEY_4:
+					teleport_hero_to(PRESET_POIS[3]["pos"])
+				KEY_5:
+					teleport_hero_to(PRESET_POIS[4]["pos"])
+				KEY_6:
+					teleport_hero_to(PRESET_POIS[5]["pos"])
+				KEY_SPACE:
+					trigger_dash()
+				KEY_G:
+					grayscale_enabled = not grayscale_enabled
+					if grayscale_rect != null:
+						grayscale_rect.visible = grayscale_enabled
+				KEY_L:
+					poi_labels_visible = not poi_labels_visible
+					if map_root != null:
+						var poi_lbls := map_root.get_node_or_null("POILabels") as Node3D
+						if poi_lbls != null:
+							poi_lbls.visible = poi_labels_visible
+				KEY_H:
+					hud_visible = not hud_visible
+					if hud_root != null:
+						hud_root.visible = hud_visible
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			rmb_held = mb.pressed
+			if mb.pressed:
+				_set_click_move_from_mouse()
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			cam_height = clampf(cam_height - 2.0, 12.0, 38.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			cam_height = clampf(cam_height + 2.0, 12.0, 38.0)
+
+
+func _set_click_move_from_mouse() -> void:
+	var hit_pt := _raycast_mouse_to_ground()
+	if hit_pt.y > -900.0:
+		move_target = Vector3(clampf(hit_pt.x, -345.0, 345.0), 0.0, clampf(hit_pt.z, -345.0, 345.0))
+		has_move_target = true
+		if click_marker != null:
+			click_marker.global_position = Vector3(move_target.x, hit_pt.y + 0.09, move_target.z)
+			click_marker.visible = true
+			click_marker_timer = 0.55
+
+
+func _raycast_mouse_to_ground() -> Vector3:
+	if moba_cam == null:
+		return Vector3(0.0, -999.0, 0.0)
+	var mpos := get_viewport().get_mouse_position()
+	var origin := moba_cam.project_ray_origin(mpos)
+	var dir := moba_cam.project_ray_normal(mpos)
+	if absf(dir.y) < 0.001:
+		return Vector3(0.0, -999.0, 0.0)
+	var t := -origin.y / dir.y
+	if t <= 0.0:
+		return Vector3(0.0, -999.0, 0.0)
+	return origin + dir * t
+
+
+func trigger_dash() -> void:
+	if hero == null or dash_cd_timer > 0.0:
+		return
+	var dir_vec := _read_wasd_dir()
+	if dir_vec.length_squared() < 0.01:
+		var mpt := _raycast_mouse_to_ground()
+		if mpt.y > -900.0:
+			var diff := Vector3(mpt.x - hero.global_position.x, 0.0, mpt.z - hero.global_position.z)
+			if diff.length_squared() > 0.05:
+				dir_vec = diff.normalized()
+	if dir_vec.length_squared() < 0.01:
+		dir_vec = Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
+	dash_dir = dir_vec.normalized()
+	dash_timer = DASH_DURATION
+	dash_cd_timer = DASH_COOLDOWN
+	has_move_target = false
+
+
+func teleport_hero_to(target_xz: Vector2) -> void:
+	if hero == null:
+		return
+	var clamped_x := clampf(target_xz.x, -345.0, 345.0)
+	var clamped_z := clampf(target_xz.y, -345.0, 345.0)
+	var safe_pos := _find_safe_teleport_pos(clamped_x, clamped_z)
+	hero.global_position = safe_pos
+	hero.velocity = Vector3.ZERO
+	has_move_target = false
+	dash_timer = 0.0
+	if moba_cam != null:
+		moba_cam.global_position = hero.global_position + Vector3(0.0, cam_height, cam_height * CAM_Z_RATIO)
+		moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
+
+
+func _find_safe_teleport_pos(wx: float, wz: float) -> Vector3:
+	var w3d := get_world_3d()
+	if w3d == null:
+		return Vector3(wx, 0.05, wz)
+	var space := w3d.direct_space_state
+	var probe_cap := CapsuleShape3D.new()
+	probe_cap.radius = 0.55
+	probe_cap.height = 1.60
+	var hero_rids: Array[RID] = [hero.get_rid()]
+
+	var radii: Array[float] = [0.0, 1.0, 1.75, 2.5, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 38.0]
+	for r: float in radii:
+		var steps: int = 1 if r <= 0.01 else 16
+		for k in range(steps):
+			var ang := float(k) * (TAU / float(steps))
+			var cx := clampf(wx + cos(ang) * r, -345.0, 345.0)
+			var cz := clampf(wz + sin(ang) * r, -345.0, 345.0)
+			var q_ray := PhysicsRayQueryParameters3D.create(Vector3(cx, 35.0, cz), Vector3(cx, -5.0, cz))
+			q_ray.exclude = hero_rids
+			var hit: Dictionary = space.intersect_ray(q_ray)
+			if hit.is_empty():
+				continue
+			var hy: float = (hit["position"] as Vector3).y
+			if hy < -0.15 or hy > 0.35:
+				continue
+			var q_shape := PhysicsShapeQueryParameters3D.new()
+			q_shape.shape = probe_cap
+			q_shape.transform = Transform3D(Basis.IDENTITY, Vector3(cx, hy + 1.05, cz))
+			q_shape.exclude = hero_rids
+			var overlaps: Array[Dictionary] = space.intersect_shape(q_shape, 4)
+			if overlaps.is_empty():
+				return Vector3(cx, hy + 0.05, cz)
+	return Vector3(wx, 0.05, wz)
+
+
+func _read_wasd_dir() -> Vector3:
+	var d := Vector3.ZERO
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		d.z -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		d.z += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		d.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		d.x += 1.0
+	return d.normalized() if d.length_squared() > 0.001 else Vector3.ZERO
+
+
+func _physics_process(delta: float) -> void:
+	if hero == null:
+		return
+	if dash_cd_timer > 0.0:
+		dash_cd_timer = maxf(0.0, dash_cd_timer - delta)
+	if rmb_held:
+		_set_click_move_from_mouse()
+
+	var wasd := _read_wasd_dir()
+	if wasd.length_squared() > 0.01:
+		has_move_target = false
+
+	var horiz_vel := Vector3.ZERO
+	if dash_timer > 0.0:
+		dash_timer = maxf(0.0, dash_timer - delta)
+		horiz_vel = dash_dir * DASH_SPEED
+	elif wasd.length_squared() > 0.01:
+		var spd := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+		horiz_vel = wasd * spd
+	elif has_move_target:
+		var diff := Vector3(move_target.x - hero.global_position.x, 0.0, move_target.z - hero.global_position.z)
+		var dist := diff.length()
+		if dist <= 0.35:
+			has_move_target = false
+		else:
+			var spd_m := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+			horiz_vel = (diff / dist) * minf(spd_m, dist / maxf(delta, 0.016))
+
+	var vy := hero.velocity.y
+	if hero.is_on_floor():
+		vy = -0.5
+	else:
+		vy = maxf(-28.0, vy - 32.0 * delta)
+
+	hero.velocity = Vector3(horiz_vel.x, vy, horiz_vel.z)
+	hero.move_and_slide()
+
+	# Keep hero within walkable map interior bounds
+	hero.global_position.x = clampf(hero.global_position.x, -352.0, 352.0)
+	hero.global_position.z = clampf(hero.global_position.z, -352.0, 352.0)
+	if hero.global_position.y < -2.0:
+		hero.global_position.y = 0.05
+
+	# Rotate hero smoothly toward movement velocity + subtle walking bob
+	var flat_speed := Vector2(horiz_vel.x, horiz_vel.z).length()
+	if hero_visual_root != null:
+		if flat_speed > 0.25:
+			var target_yaw := atan2(horiz_vel.x, horiz_vel.z)
+			hero_visual_root.rotation.y = lerp_angle(hero_visual_root.rotation.y, target_yaw, clampf(delta * 14.0, 0.0, 1.0))
+			walk_bob_phase += delta * (14.0 if flat_speed > 10.0 else 10.0)
+			hero_visual_root.position.y = absf(sin(walk_bob_phase)) * 0.12
+		else:
+			hero_visual_root.position.y = lerpf(hero_visual_root.position.y, 0.0, clampf(delta * 12.0, 0.0, 1.0))
+
+	_update_camera(delta)
+	_update_stealth_state()
+	_update_building_roof_cutaway()
+	_update_click_marker(delta)
+	_update_hud()
+
+
+func _update_camera(delta: float) -> void:
+	if moba_cam == null or hero == null:
+		return
+	var desired := hero.global_position + Vector3(0.0, cam_height, cam_height * CAM_Z_RATIO)
+	var t := 1.0 - exp(-9.5 * delta)
+	moba_cam.global_position = moba_cam.global_position.lerp(desired, t)
+	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
+
+
+func _update_stealth_state() -> void:
+	var hxz := Vector2(hero.global_position.x, hero.global_position.z)
+	var inside := false
+	for sb in stealth_zones:
+		var sp: Vector2 = sb["pos"]
+		var sr: float = float(sb["radius"])
+		if hxz.distance_squared_to(sp) <= sr * sr:
+			inside = true
+			break
+	if inside != is_in_stealth_bush:
+		is_in_stealth_bush = inside
+		if hero_visual_root != null and hero_visual_root.has_method("set_stealth"):
+			hero_visual_root.call("set_stealth", inside)
+		for mat in hero_body_mats:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if inside else BaseMaterial3D.TRANSPARENCY_DISABLED
+			var c := mat.albedo_color
+			c.a = 0.42 if inside else 1.0
+			mat.albedo_color = c
+		if hero_ring_mat != null:
+			var rcol := Color(0.22, 1.0, 0.48, 0.95) if inside else Color(0.10, 0.92, 1.0, 0.92)
+			hero_ring_mat.albedo_color = rcol
+			hero_ring_mat.emission = Color(rcol.r, rcol.g, rcol.b)
+		if stealth_banner != null:
+			stealth_banner.visible = inside
+
+
+func _update_building_roof_cutaway() -> void:
+	var hx := hero.global_position.x
+	var hz := hero.global_position.z
+	for entry in building_roof_entries:
+		var bp: Vector2 = entry["pos"]
+		var hw: float = float(entry["hw"])
+		var hd: float = float(entry["hd"])
+		var is_round: bool = bool(entry.get("is_round", false))
+		var interior_shapes: Array = entry.get("interior_shapes", [])
+		var dx := hx - bp.x
+		var dz := hz - bp.y
+		var should_hide := false
+		if not interior_shapes.is_empty():
+			var max_r := hw + hd + 1.0
+			if absf(dx) <= max_r and absf(dz) <= max_r:
+				var ry: float = float(entry["rot_y"])
+				var c := cos(ry)
+				var s := sin(ry)
+				var lx := dx * c - dz * s
+				var lz := dx * s + dz * c
+				for sh in interior_shapes:
+					var rel_inv: Transform3D = sh["rel_inv"]
+					var pt_cs := rel_inv * Vector3(lx, float(sh["origin_y"]), lz)
+					if str(sh["type"]) == "box":
+						if absf(pt_cs.x) <= float(sh["hx"]) and absf(pt_cs.z) <= float(sh["hz"]):
+							should_hide = true
+							break
+					elif str(sh["type"]) == "cylinder":
+						var r_cyl := float(sh["r"])
+						if pt_cs.x * pt_cs.x + pt_cs.z * pt_cs.z <= r_cyl * r_cyl:
+							should_hide = true
+							break
+		elif is_round:
+			var r := maxf(hw, hd)
+			if absf(dx) <= r + 1.0 and absf(dz) <= r + 1.0:
+				var ry: float = float(entry["rot_y"])
+				var c := cos(ry)
+				var s := sin(ry)
+				var lx := dx * c - dz * s
+				var lz := dx * s + dz * c
+				should_hide = (lx * lx + lz * lz <= r * r)
+		else:
+			var max_r := hw + hd + 1.0
+			if absf(dx) <= max_r and absf(dz) <= max_r:
+				var ry: float = float(entry["rot_y"])
+				var c := cos(ry)
+				var s := sin(ry)
+				var lx := dx * c - dz * s
+				var lz := dx * s + dz * c
+				should_hide = (absf(lx) <= hw and absf(lz) <= hd)
+		if should_hide != bool(entry["hidden"]):
+			entry["hidden"] = should_hide
+			if entry.has("controller"):
+				var ctrl: BuildingPrefabController = entry["controller"] as BuildingPrefabController
+				if is_instance_valid(ctrl):
+					ctrl.set_roof_hidden(should_hide)
+			else:
+				var roofs: Array[Node3D] = entry["roofs"]
+				for rf in roofs:
+					if is_instance_valid(rf):
+						rf.visible = not should_hide
+
+
+func _update_click_marker(delta: float) -> void:
+	if click_marker == null or not click_marker.visible:
+		return
+	click_marker_timer -= delta
+	if click_marker_timer <= 0.0 and not has_move_target:
+		click_marker.visible = false
+	else:
+		var pulse := 0.85 + 0.25 * sin(Time.get_ticks_msec() * 0.015)
+		click_marker.scale = Vector3(pulse, 0.12, pulse)
+
+
+func _update_hud() -> void:
+	if hero == null:
+		return
+	var hx := hero.global_position.x
+	var hy := hero.global_position.y
+	var hz := hero.global_position.z
+	var nearest_name := "Trung tâm"
+	var nearest_style := ""
+	var best_d2 := 1e12
+	for p in pois_22:
+		var dx := hx - float(p.get("x", 0.0))
+		var dz := hz - float(p.get("z", 0.0))
+		var d2 := dx * dx + dz * dz
+		if d2 < best_d2:
+			best_d2 = d2
+			nearest_name = str(p.get("name", ""))
+			var st := str(p.get("area_style", ""))
+			nearest_style = "Tàn tích/Rìa" if st == "ruin_rim" else "Đô thị"
+	if status_label != null:
+		var dash_txt := "Sẵn sàng" if dash_cd_timer <= 0.0 else ("Hồi %.1fs" % dash_cd_timer)
+		var mode_txt := " | 🎞 THANG XÁM" if grayscale_enabled else ""
+		status_label.text = "Khu vực: %s (%s) | Tọa độ: (%.1f, %.1f, %.1f) | Cam: %.0fm | Lướt: %s%s" % [
+			nearest_name, nearest_style, hx, hy, hz, cam_height, dash_txt, mode_txt
+		]
+	if minimap_rect != null and minimap_hero_dot != null:
+		var u := clampf((hx + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 1.0)
+		var v := clampf((hz + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 1.0)
+		var sz := minimap_rect.size
+		minimap_hero_dot.position = Vector2(u * sz.x - 4.0, v * sz.y - 4.0)

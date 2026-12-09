@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/World/BuildingPrefabController.gd" id="1_3ji0t"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/split/citadel/citadel_crypt_keep_dark.glb" id="2_dfnwk"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6cjvx"]
+size = Vector3(14.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yhw8i"]
+size = Vector3(1.4, 4, 13.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_83gdk"]
+size = Vector3(1.4, 4, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cuul5"]
+size = Vector3(1.4, 4, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3dwrx"]
+size = Vector3(5.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tcbfe"]
+size = Vector3(5.4, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i5w8k"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t668f"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_si4by"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fdtci"]
+size = Vector3(3.5, 4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5xh53"]
+size = Vector3(12.8, 4, 12.8)
+
+[node name="CitadelCryptKeepDark" type="Node3D" unique_id=2141147718]
+script = ExtResource("1_3ji0t")
+metadata/source_footprint_xz = Vector2(18.47, 18.47)
+metadata/min_uniform_scale = 2.0
+metadata/max_uniform_scale = 3.3
+
+[node name="Model" type="Node3D" parent="." unique_id=1390293817 instance=ExtResource("2_dfnwk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+
+[node name="HollowWallColliders" type="StaticBody3D" parent="." unique_id=1666734353]
+
+[node name="WallNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1079500935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -6.9)
+shape = SubResource("BoxShape3D_6cjvx")
+
+[node name="WallWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=526047815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 0)
+shape = SubResource("BoxShape3D_yhw8i")
+
+[node name="WallEastNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=132914304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, -4.4)
+shape = SubResource("BoxShape3D_83gdk")
+
+[node name="WallEastSouth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=919385892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 4.4)
+shape = SubResource("BoxShape3D_cuul5")
+
+[node name="WallSouthWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1665698035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2, 6.9)
+shape = SubResource("BoxShape3D_3dwrx")
+
+[node name="WallSouthEast" type="CollisionShape3D" parent="HollowWallColliders" unique_id=411648448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2, 6.9)
+shape = SubResource("BoxShape3D_tcbfe")
+
+[node name="CornerNE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1416384362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.16, 2, -7.16)
+shape = SubResource("BoxShape3D_i5w8k")
+
+[node name="CornerNW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1798854145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.16, 2, -7.16)
+shape = SubResource("BoxShape3D_t668f")
+
+[node name="CornerSE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=594521359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.16, 2, 7.16)
+shape = SubResource("BoxShape3D_si4by")
+
+[node name="CornerSW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1007370982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.16, 2, 7.16)
+shape = SubResource("BoxShape3D_fdtci")
+
+[node name="InteriorTrigger" type="Area3D" parent="." unique_id=1859184356]
+collision_layer = 0
+monitorable = false
+
+[node name="TriggerBox" type="CollisionShape3D" parent="InteriorTrigger" unique_id=753835177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_5xh53")

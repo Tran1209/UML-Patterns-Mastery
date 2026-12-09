@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/manual_team/TerrainBase_KhongSua.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/world/manual_team/Nguoi1_TrungTam_NhaGiam.tscn" id="2_p1"]
+[ext_resource type="PackedScene" path="res://scenes/world/manual_team/Nguoi2_BoLac_HamMo.tscn" id="3_p2"]
+[ext_resource type="PackedScene" path="res://scenes/world/manual_team/Nguoi3_GiaoDuong_TangKim.tscn" id="4_p3"]
+
+[node name="Map720_TeamMaster" type="Node3D"]
+
+[node name="TerrainBase_KhongSua" parent="." instance=ExtResource("1_base")]
+
+[node name="Nguoi1_TrungTam_NhaGiam" parent="." instance=ExtResource("2_p1")]
+
+[node name="Nguoi2_BoLac_HamMo" parent="." instance=ExtResource("3_p2")]
+
+[node name="Nguoi3_GiaoDuong_TangKim" parent="." instance=ExtResource("4_p3")]

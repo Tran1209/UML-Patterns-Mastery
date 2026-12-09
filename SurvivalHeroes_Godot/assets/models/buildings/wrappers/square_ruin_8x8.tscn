@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/World/BuildingPrefabController.gd" id="1_xxmrm"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/split/town/square_ruin_8x8.glb" id="2_n1eh1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gvaju"]
+size = Vector3(5.1, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eklgm"]
+size = Vector3(0.55, 3, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_18hjd"]
+size = Vector3(0.55, 3, 5.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wodkg"]
+size = Vector3(1.74, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iahw1"]
+size = Vector3(1.74, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ucfy"]
+size = Vector3(4.5, 3, 5.2)
+
+[node name="SquareRuin8x8" type="Node3D" unique_id=1023465437]
+script = ExtResource("1_xxmrm")
+metadata/source_footprint_xz = Vector2(6.59, 7.29)
+metadata/min_uniform_scale = 1.65
+metadata/max_uniform_scale = 2.6
+
+[node name="Model" type="Node3D" parent="." unique_id=688606623 instance=ExtResource("2_n1eh1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.024, 0)
+
+[node name="HollowWallColliders" type="StaticBody3D" parent="." unique_id=688212125]
+
+[node name="WallNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=120150568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.81)
+shape = SubResource("BoxShape3D_gvaju")
+
+[node name="WallWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1706436728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, 1.5, 0)
+shape = SubResource("BoxShape3D_eklgm")
+
+[node name="WallEast" type="CollisionShape3D" parent="HollowWallColliders" unique_id=608001531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.42, 1.5, 0)
+shape = SubResource("BoxShape3D_18hjd")
+
+[node name="WallSouthWest" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1820647464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.68, 1.5, 2.81)
+shape = SubResource("BoxShape3D_wodkg")
+
+[node name="WallSouthEast" type="CollisionShape3D" parent="HollowWallColliders" unique_id=562877305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.68, 1.5, 2.81)
+shape = SubResource("BoxShape3D_iahw1")
+
+[node name="InteriorTrigger" type="Area3D" parent="." unique_id=1419820796]
+collision_layer = 0
+monitorable = false
+
+[node name="TriggerBox" type="CollisionShape3D" parent="InteriorTrigger" unique_id=390623722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_7ucfy")

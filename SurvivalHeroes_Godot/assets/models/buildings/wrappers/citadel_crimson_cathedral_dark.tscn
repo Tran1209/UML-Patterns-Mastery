@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/World/BuildingPrefabController.gd" id="1_bmx3x"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/split/citadel/citadel_crimson_cathedral_dark.glb" id="2_jnav3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0sqwq"]
+size = Vector3(19.2, 4, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i3c7d"]
+size = Vector3(1.1, 4, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nucml"]
+size = Vector3(4.5, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_77ul2"]
+size = Vector3(1.1, 4, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iqyxd"]
+size = Vector3(1.1, 4, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_newxp"]
+size = Vector3(4.6, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_21t7l"]
+size = Vector3(1.1, 4, 10.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_32g37"]
+size = Vector3(1.1, 4, 10.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7tm7k"]
+size = Vector3(3.6, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_50q6g"]
+size = Vector3(3.6, 4, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ejfoc"]
+size = Vector3(9.8, 4, 14.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kk610"]
+size = Vector3(17.6, 4, 4.8)
+
+[node name="CitadelCrimsonCathedralDark" type="Node3D" unique_id=126699057]
+script = ExtResource("1_bmx3x")
+metadata/source_footprint_xz = Vector2(21.55, 18)
+metadata/min_uniform_scale = 2.0
+metadata/max_uniform_scale = 3.3
+
+[node name="Model" type="Node3D" parent="." unique_id=934733379 instance=ExtResource("2_jnav3")]
+
+[node name="HollowWallColliders" type="StaticBody3D" parent="." unique_id=1648951206]
+
+[node name="WallNorth" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1840718317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -7.4)
+shape = SubResource("BoxShape3D_0sqwq")
+
+[node name="WallTranseptW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1956823072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 2, -4.5)
+shape = SubResource("BoxShape3D_i3c7d")
+
+[node name="WallTranseptWS" type="CollisionShape3D" parent="HollowWallColliders" unique_id=334461090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2, -1.7)
+shape = SubResource("BoxShape3D_nucml")
+
+[node name="WallTranseptEN" type="CollisionShape3D" parent="HollowWallColliders" unique_id=745139032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 2, -6.6)
+shape = SubResource("BoxShape3D_77ul2")
+
+[node name="WallTranseptES" type="CollisionShape3D" parent="HollowWallColliders" unique_id=540145979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 2, -2.3)
+shape = SubResource("BoxShape3D_iqyxd")
+
+[node name="WallTranseptEIn" type="CollisionShape3D" parent="HollowWallColliders" unique_id=893682069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2, -1.7)
+shape = SubResource("BoxShape3D_newxp")
+
+[node name="WallNaveW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=460957986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 2, 3)
+shape = SubResource("BoxShape3D_21t7l")
+
+[node name="WallNaveE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=1652432489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 2, 3)
+shape = SubResource("BoxShape3D_32g37")
+
+[node name="WallSouthW" type="CollisionShape3D" parent="HollowWallColliders" unique_id=389690540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2, 8)
+shape = SubResource("BoxShape3D_7tm7k")
+
+[node name="WallSouthE" type="CollisionShape3D" parent="HollowWallColliders" unique_id=973139505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2, 8)
+shape = SubResource("BoxShape3D_50q6g")
+
+[node name="InteriorTrigger" type="Area3D" parent="." unique_id=105315753]
+collision_layer = 0
+monitorable = false
+
+[node name="TriggerNave" type="CollisionShape3D" parent="InteriorTrigger" unique_id=172228682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.5)
+shape = SubResource("BoxShape3D_ejfoc")
+
+[node name="TriggerTransept" type="CollisionShape3D" parent="InteriorTrigger" unique_id=1785340413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.5)
+shape = SubResource("BoxShape3D_kk610")

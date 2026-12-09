@@ -38,6 +38,9 @@ Android_Game/gen/
 *.exe
 *.dll
 !SurvivalHeroes_Godot4_Demo/PhotonLibs/*.dll
+!SurvivalHeroes_Godot/libs/photon/*.dll
+SurvivalHeroes_Godot/output/
+SurvivalHeroes_Godot/art_source/
 *.pdb
 .godot/
 

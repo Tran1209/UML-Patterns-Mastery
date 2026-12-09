@@ -1,0 +1,11 @@
+# Godot 4 + C# (.NET 8)
+.godot/
+.mono/
+bin/
+obj/
+*.user
+*.suo
+.vs/
+__pycache__/
+*.pyc
+output/
