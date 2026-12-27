@@ -30,7 +30,7 @@ metallic = 0.03
 roughness = 0.88
 
 [sub_resource type="BoxMesh" id="BoxMesh_8v6wh"]
-size = Vector3(15.68, 0.06, 13.69)
+size = Vector3(9.366, 0.06, 10.079)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_020a4"]
 render_priority = 0
@@ -39,14 +39,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.33, 0.24, 0.25, 1)
 shader_parameter/accent_color = Color(0.23, 0.16, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.5, 6.505)
+shader_parameter/floor_half_size = Vector2(4.415, 4.772)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_uyy16"]
-size = Vector3(15, 0.02, 13.01)
+size = Vector3(8.831, 0.02, 9.544)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lxt3w"]
 albedo_color = Color(0.38, 0.34, 0.29, 1)
@@ -68,7 +68,7 @@ roughness = 0.72
 size = Vector3(16.3296, 2.2, 14.1804)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pc2ss"]
-size = Vector3(17.39, 0.06, 14.98)
+size = Vector3(10.286, 0.06, 11.07)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t3wbg"]
 render_priority = 0
@@ -77,14 +77,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.33, 0.24, 0.25, 1)
 shader_parameter/accent_color = Color(0.23, 0.16, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(8.355, 7.15)
+shader_parameter/floor_half_size = Vector2(4.849, 5.241)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_6w0i2"]
-size = Vector3(16.71, 0.02, 14.3)
+size = Vector3(9.698, 0.02, 10.482)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tkf0x"]
 size = Vector3(16.83, 3.8, 14.42)
@@ -96,7 +96,7 @@ size = Vector3(16.83, 3.8, 14.42)
 size = Vector3(18.1764, 2.2, 15.5736)
 
 [sub_resource type="BoxMesh" id="BoxMesh_437r0"]
-size = Vector3(71.37, 0.06, 58.44)
+size = Vector3(32.799, 0.06, 48.233)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6ef78"]
 render_priority = 0
@@ -105,14 +105,14 @@ shader_parameter/floor_style = 2
 shader_parameter/primary_color = Color(0.42, 0.39, 0.34, 1)
 shader_parameter/accent_color = Color(0.27, 0.25, 0.22, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(35.345, 28.88)
+shader_parameter/floor_half_size = Vector2(15.756, 23.474)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_14sqb"]
-size = Vector3(70.69, 0.02, 57.76)
+size = Vector3(31.512, 0.02, 46.947)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c6skm"]
 albedo_color = Color(0.46, 0.4, 0.33, 1)
@@ -134,7 +134,7 @@ roughness = 0.72
 size = Vector3(76.4748, 4.5, 62.5104)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wvnce"]
-size = Vector3(25.63, 0.06, 13.2)
+size = Vector3(20.612, 0.06, 10.238)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jg7hc"]
 render_priority = 0
@@ -143,14 +143,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.33, 0.24, 0.25, 1)
 shader_parameter/accent_color = Color(0.23, 0.16, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.475, 6.26)
+shader_parameter/floor_half_size = Vector2(10.033, 4.846)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_65t76"]
-size = Vector3(24.95, 0.02, 12.52)
+size = Vector3(20.066, 0.02, 9.692)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trcpc"]
 albedo_color = Color(0.42, 0.37, 0.31, 1)
@@ -189,7 +189,7 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(6.01, 6.01)
+shader_parameter/floor_half_size = Vector2(3.911, 3.911)
 shader_parameter/floor_is_round = true
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
@@ -240,7 +240,7 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(6.505, 6.505)
+shader_parameter/floor_half_size = Vector2(4.23, 4.23)
 shader_parameter/floor_is_round = true
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
@@ -278,14 +278,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(14.215, 13.22)
+shader_parameter/floor_half_size = Vector2(13.091, 2.6)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_rsqcr"]
-size = Vector3(28.43, 0.02, 26.44)
+size = Vector3(26.183, 0.02, 5.201)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pq2gi"]
 albedo_color = Color(0.4, 0.34, 0.28, 1)
@@ -307,7 +307,7 @@ roughness = 0.72
 size = Vector3(30.834, 2.5, 28.6848)
 
 [sub_resource type="BoxMesh" id="BoxMesh_posin"]
-size = Vector3(15.18, 0.06, 12.7)
+size = Vector3(8.493, 0.06, 9.409)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qi15v"]
 render_priority = 0
@@ -316,14 +316,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.25, 6.01)
+shader_parameter/floor_half_size = Vector2(3.997, 4.455)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_n1xp7"]
-size = Vector3(14.5, 0.02, 12.02)
+size = Vector3(7.993, 0.02, 8.909)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qc60n"]
 albedo_color = Color(0.38, 0.34, 0.29, 1)
@@ -340,7 +340,7 @@ size = Vector3(14.62, 3.8, 12.14)
 size = Vector3(15.7896, 2.2, 13.1112)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ad1er"]
-size = Vector3(15.18, 0.06, 13.2)
+size = Vector3(8.843, 0.06, 9.796)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2hbyw"]
 render_priority = 0
@@ -349,14 +349,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.25, 6.26)
+shader_parameter/floor_half_size = Vector2(4.161, 4.638)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_18hlr"]
-size = Vector3(14.5, 0.02, 12.52)
+size = Vector3(8.323, 0.02, 9.276)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tdv2l"]
 size = Vector3(14.62, 3.8, 12.64)
@@ -368,7 +368,7 @@ size = Vector3(14.62, 3.8, 12.64)
 size = Vector3(15.7896, 2.2, 13.6512)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jjfoq"]
-size = Vector3(15.68, 0.06, 12.2)
+size = Vector3(8.415, 0.06, 9.322)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ko4vt"]
 render_priority = 0
@@ -377,14 +377,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.5, 5.76)
+shader_parameter/floor_half_size = Vector2(3.96, 4.414)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_iiwb8"]
-size = Vector3(15, 0.02, 11.52)
+size = Vector3(7.92, 0.02, 8.827)
 
 [sub_resource type="BoxMesh" id="BoxMesh_82wl0"]
 size = Vector3(15.12, 3.8, 11.64)
@@ -396,7 +396,7 @@ size = Vector3(15.12, 3.8, 11.64)
 size = Vector3(16.3296, 2.2, 12.5712)
 
 [sub_resource type="BoxMesh" id="BoxMesh_88lnv"]
-size = Vector3(39.1, 0.06, 13.46)
+size = Vector3(21.036, 0.06, 10.448)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_o2138"]
 render_priority = 0
@@ -405,14 +405,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(19.21, 6.39)
+shader_parameter/floor_half_size = Vector2(10.239, 4.945)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_crkom"]
-size = Vector3(38.42, 0.02, 12.78)
+size = Vector3(20.478, 0.02, 9.891)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1qf5e"]
 albedo_color = Color(0.42, 0.37, 0.31, 1)
@@ -438,14 +438,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(11.975, 11.725)
+shader_parameter/floor_half_size = Vector2(11.037, 2.192)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_y7ety"]
-size = Vector3(23.95, 0.02, 23.45)
+size = Vector3(22.074, 0.02, 4.385)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kf1mv"]
 size = Vector3(24.07, 4, 23.57)
@@ -457,7 +457,7 @@ size = Vector3(24.07, 4, 23.57)
 size = Vector3(25.9956, 2.5, 25.4556)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4onaf"]
-size = Vector3(19.16, 0.06, 14.19)
+size = Vector3(17.167, 0.06, 8.527)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l3r8j"]
 render_priority = 0
@@ -466,14 +466,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(9.24, 6.755)
+shader_parameter/floor_half_size = Vector2(8.356, 4.036)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_sdu5n"]
-size = Vector3(18.48, 0.02, 13.51)
+size = Vector3(16.713, 0.02, 8.072)
 
 [sub_resource type="BoxMesh" id="BoxMesh_i1j4a"]
 size = Vector3(18.6, 4, 13.63)
@@ -485,7 +485,7 @@ size = Vector3(18.6, 4, 13.63)
 size = Vector3(20.088, 2.5, 14.7204)
 
 [sub_resource type="BoxMesh" id="BoxMesh_retgt"]
-size = Vector3(16.68, 0.06, 10.21)
+size = Vector3(15.1, 0.06, 7.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5n0dg"]
 render_priority = 0
@@ -494,14 +494,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(8, 4.765)
+shader_parameter/floor_half_size = Vector2(7.35, 3.55)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_72533"]
-size = Vector3(16, 0.02, 9.53)
+size = Vector3(14.7, 0.02, 7.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kn44a"]
 size = Vector3(16.12, 4, 9.65)
@@ -513,7 +513,7 @@ size = Vector3(16.12, 4, 9.65)
 size = Vector3(17.4096, 2.5, 10.422)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mbqed"]
-size = Vector3(15.68, 0.06, 12.7)
+size = Vector3(8.493, 0.06, 9.409)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lkieo"]
 render_priority = 0
@@ -522,14 +522,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.5, 6.01)
+shader_parameter/floor_half_size = Vector2(3.997, 4.455)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_bqjct"]
-size = Vector3(15, 0.02, 12.02)
+size = Vector3(7.993, 0.02, 8.909)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ulywi"]
 size = Vector3(15.12, 3.8, 12.14)
@@ -553,7 +553,7 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(6.26, 6.26)
+shader_parameter/floor_half_size = Vector2(4.072, 4.072)
 shader_parameter/floor_is_round = true
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
@@ -582,7 +582,7 @@ height = 2.2
 radial_segments = 14
 
 [sub_resource type="BoxMesh" id="BoxMesh_avpfk"]
-size = Vector3(25.13, 0.06, 13.2)
+size = Vector3(20.612, 0.06, 10.238)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kgdrv"]
 render_priority = 0
@@ -591,14 +591,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.225, 6.26)
+shader_parameter/floor_half_size = Vector2(10.033, 4.846)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_1anq7"]
-size = Vector3(24.45, 0.02, 12.52)
+size = Vector3(20.066, 0.02, 9.692)
 
 [sub_resource type="BoxMesh" id="BoxMesh_qt823"]
 size = Vector3(24.57, 4, 12.64)
@@ -619,14 +619,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.475, 11.725)
+shader_parameter/floor_half_size = Vector2(11.496, 2.283)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_02mkb"]
-size = Vector3(24.95, 0.02, 23.45)
+size = Vector3(22.991, 0.02, 4.567)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v06ru"]
 size = Vector3(25.07, 4, 23.57)
@@ -638,7 +638,7 @@ size = Vector3(25.07, 4, 23.57)
 size = Vector3(27.0756, 2.5, 25.4556)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gy8vl"]
-size = Vector3(16.18, 0.06, 13.2)
+size = Vector3(8.843, 0.06, 9.796)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_loet3"]
 render_priority = 0
@@ -647,14 +647,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.75, 6.26)
+shader_parameter/floor_half_size = Vector2(4.161, 4.638)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_dpljl"]
-size = Vector3(15.5, 0.02, 12.52)
+size = Vector3(8.323, 0.02, 9.276)
 
 [sub_resource type="BoxMesh" id="BoxMesh_p57ig"]
 size = Vector3(15.62, 3.8, 12.64)
@@ -675,14 +675,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.475, 11.48)
+shader_parameter/floor_half_size = Vector2(11.496, 2.283)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_jkqkq"]
-size = Vector3(24.95, 0.02, 22.96)
+size = Vector3(22.991, 0.02, 4.567)
 
 [sub_resource type="BoxMesh" id="BoxMesh_y26ke"]
 size = Vector3(25.07, 4, 23.08)
@@ -694,7 +694,7 @@ size = Vector3(25.07, 4, 23.08)
 size = Vector3(27.0756, 2.5, 24.9264)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pbefd"]
-size = Vector3(23.64, 0.06, 13.69)
+size = Vector3(21.302, 0.06, 10.581)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5jui8"]
 render_priority = 0
@@ -703,14 +703,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(11.48, 6.505)
+shader_parameter/floor_half_size = Vector2(10.369, 5.008)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_gowsh"]
-size = Vector3(22.96, 0.02, 13.01)
+size = Vector3(20.738, 0.02, 10.016)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6n6fu"]
 size = Vector3(23.08, 4, 13.13)
@@ -722,7 +722,7 @@ size = Vector3(23.08, 4, 13.13)
 size = Vector3(24.9264, 2.5, 14.1804)
 
 [sub_resource type="BoxMesh" id="BoxMesh_81s0e"]
-size = Vector3(24.13, 0.06, 13.2)
+size = Vector3(20.612, 0.06, 10.238)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_28g0n"]
 render_priority = 0
@@ -731,14 +731,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(11.725, 6.26)
+shader_parameter/floor_half_size = Vector2(10.033, 4.846)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_3ubg5"]
-size = Vector3(23.45, 0.02, 12.52)
+size = Vector3(20.066, 0.02, 9.692)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bed5d"]
 size = Vector3(23.57, 4, 12.64)
@@ -759,14 +759,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(14.355, 12.95)
+shader_parameter/floor_half_size = Vector2(13.22, 2.626)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_pxau0"]
-size = Vector3(28.71, 0.02, 25.9)
+size = Vector3(26.44, 0.02, 5.252)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e8u4b"]
 size = Vector3(28.83, 4, 26.02)
@@ -778,7 +778,7 @@ size = Vector3(28.83, 4, 26.02)
 size = Vector3(31.1364, 2.5, 28.1016)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s5acm"]
-size = Vector3(14.69, 0.06, 12.7)
+size = Vector3(8.493, 0.06, 9.409)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i4q3g"]
 render_priority = 0
@@ -787,14 +787,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.005, 6.01)
+shader_parameter/floor_half_size = Vector2(3.997, 4.455)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_yal1o"]
-size = Vector3(14.01, 0.02, 12.02)
+size = Vector3(7.993, 0.02, 8.909)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wgfa6"]
 size = Vector3(14.13, 3.8, 12.14)
@@ -806,7 +806,7 @@ size = Vector3(14.13, 3.8, 12.14)
 size = Vector3(15.2604, 2.2, 13.1112)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4k04e"]
-size = Vector3(14.69, 0.06, 12.7)
+size = Vector3(8.493, 0.06, 9.409)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x742c"]
 render_priority = 0
@@ -815,14 +815,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.005, 6.01)
+shader_parameter/floor_half_size = Vector2(3.997, 4.455)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_ltcy6"]
-size = Vector3(14.01, 0.02, 12.02)
+size = Vector3(7.993, 0.02, 8.909)
 
 [sub_resource type="BoxMesh" id="BoxMesh_urdb3"]
 size = Vector3(14.13, 3.8, 12.14)
@@ -843,14 +843,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.225, 11.725)
+shader_parameter/floor_half_size = Vector2(11.266, 2.238)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_hd4sy"]
-size = Vector3(24.45, 0.02, 23.45)
+size = Vector3(22.533, 0.02, 4.476)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vgqkj"]
 size = Vector3(24.57, 4, 23.57)
@@ -871,14 +871,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(12.475, 11.725)
+shader_parameter/floor_half_size = Vector2(11.496, 2.283)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_yifee"]
-size = Vector3(24.95, 0.02, 23.45)
+size = Vector3(22.991, 0.02, 4.567)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jncex"]
 size = Vector3(25.07, 4, 23.57)
@@ -890,7 +890,7 @@ size = Vector3(25.07, 4, 23.57)
 size = Vector3(27.0756, 2.5, 25.4556)
 
 [sub_resource type="BoxMesh" id="BoxMesh_87ur8"]
-size = Vector3(14.69, 0.06, 12.7)
+size = Vector3(8.493, 0.06, 9.409)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xyg36"]
 render_priority = 0
@@ -899,14 +899,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.005, 6.01)
+shader_parameter/floor_half_size = Vector2(3.997, 4.455)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_ek81m"]
-size = Vector3(14.01, 0.02, 12.02)
+size = Vector3(7.993, 0.02, 8.909)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0m5fq"]
 size = Vector3(14.13, 3.8, 12.14)
@@ -918,7 +918,7 @@ size = Vector3(14.13, 3.8, 12.14)
 size = Vector3(15.2604, 2.2, 13.1112)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bnrvx"]
-size = Vector3(23.64, 0.06, 14.19)
+size = Vector3(21.302, 0.06, 10.581)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i305m"]
 render_priority = 0
@@ -927,14 +927,14 @@ shader_parameter/floor_style = 1
 shader_parameter/primary_color = Color(0.39, 0.33, 0.24, 1)
 shader_parameter/accent_color = Color(0.29, 0.24, 0.17, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(11.48, 6.755)
+shader_parameter/floor_half_size = Vector2(10.369, 5.008)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_8febc"]
-size = Vector3(22.96, 0.02, 13.51)
+size = Vector3(20.738, 0.02, 10.016)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v3ys0"]
 size = Vector3(23.08, 4, 13.63)
@@ -946,7 +946,7 @@ size = Vector3(23.08, 4, 13.63)
 size = Vector3(24.9264, 2.5, 14.7204)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ol8mv"]
-size = Vector3(15.68, 0.06, 13.2)
+size = Vector3(8.843, 0.06, 9.796)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t331t"]
 render_priority = 0
@@ -955,14 +955,14 @@ shader_parameter/floor_style = 0
 shader_parameter/primary_color = Color(0.37, 0.28, 0.19, 1)
 shader_parameter/accent_color = Color(0.25, 0.18, 0.12, 1)
 shader_parameter/normal_strength = null
-shader_parameter/floor_half_size = Vector2(7.5, 6.26)
+shader_parameter/floor_half_size = Vector2(4.161, 4.638)
 shader_parameter/floor_is_round = false
 shader_parameter/edge_ao_strength = null
 shader_parameter/use_floor_pbr = true
 shader_parameter/floor_uv_scale = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_8kt1p"]
-size = Vector3(15, 0.02, 12.52)
+size = Vector3(8.323, 0.02, 9.276)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3lyei"]
 size = Vector3(15.12, 3.8, 12.64)
@@ -1169,7 +1169,7 @@ size = Vector3(0.99, 1.008, 0.99)
 size = Vector3(0.8832, 1.0120001, 0.8832)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mxeve"]
-vertex_color_use_as_albedo = true
+albedo_color = Color(0.24, 0.37, 0.16, 1)
 roughness = 0.88
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_l7ly0"]
@@ -1344,12 +1344,12 @@ metadata/prefab_scale = 3.2155557
 metadata/scaled_footprint_xz = Vector2(69.29522, 57.88)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/citadel_fortress_061" unique_id=633226658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 1.125)
 material_override = SubResource("StandardMaterial3D_b8w1l")
 mesh = SubResource("BoxMesh_437r0")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/citadel_fortress_061" unique_id=1008180568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 1.125)
 material_override = SubResource("ShaderMaterial_6ef78")
 mesh = SubResource("BoxMesh_14sqb")
 
@@ -1484,6 +1484,7 @@ metadata/prefab_scale = 1.5043371
 metadata/scaled_footprint_xz = Vector2(12.139999, 12.139999)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/round_hut_cluster_063" unique_id=339401426]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("CylinderMesh_5r6eh")
@@ -1546,6 +1547,7 @@ metadata/prefab_scale = 1.6270137
 metadata/scaled_footprint_xz = Vector2(13.13, 13.13)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/round_hut_cluster_064" unique_id=1799960924]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("CylinderMesh_ku1mg")
@@ -1608,12 +1610,13 @@ metadata/prefab_scale = 1.7933418
 metadata/scaled_footprint_xz = Vector2(28.550001, 15.028204)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_065" unique_id=1243356368]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_m73gu")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_065" unique_id=1595045304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -4.214)
 material_override = SubResource("ShaderMaterial_dva75")
 mesh = SubResource("BoxMesh_rsqcr")
 
@@ -1934,12 +1937,13 @@ metadata/prefab_scale = 1.5119346
 metadata/scaled_footprint_xz = Vector2(24.07, 12.670012)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_070" unique_id=1262615954]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_u842g")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_070" unique_id=1543501206]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -3.553)
 material_override = SubResource("ShaderMaterial_wtoo5")
 mesh = SubResource("BoxMesh_y7ety")
 
@@ -2197,6 +2201,7 @@ metadata/prefab_scale = 1.566295
 metadata/scaled_footprint_xz = Vector2(12.64, 12.64)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/round_hut_cluster_074" unique_id=1784633906]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("CylinderMesh_yxevi")
@@ -2329,12 +2334,13 @@ metadata/prefab_scale = 1.5747488
 metadata/scaled_footprint_xz = Vector2(25.07, 13.196395)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_076" unique_id=1589628838]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_nakpr")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_076" unique_id=1460904600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -3.701)
 material_override = SubResource("ShaderMaterial_t3u4o")
 mesh = SubResource("BoxMesh_02mkb")
 
@@ -2461,12 +2467,13 @@ metadata/prefab_scale = 1.5747488
 metadata/scaled_footprint_xz = Vector2(25.07, 13.196395)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_078" unique_id=290088638]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_nrjhk")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_078" unique_id=1153438307]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -3.701)
 material_override = SubResource("ShaderMaterial_5h6bx")
 mesh = SubResource("BoxMesh_jkqkq")
 
@@ -2671,12 +2678,13 @@ metadata/prefab_scale = 1.8109297
 metadata/scaled_footprint_xz = Vector2(28.83, 15.1755905)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_081" unique_id=333127322]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_03gxu")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_081" unique_id=33840596]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -4.256)
 material_override = SubResource("ShaderMaterial_x843r")
 mesh = SubResource("BoxMesh_pxau0")
 
@@ -2865,12 +2873,13 @@ metadata/prefab_scale = 1.5433418
 metadata/scaled_footprint_xz = Vector2(24.570002, 12.933204)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_084" unique_id=1214183408]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_qn0y5")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_084" unique_id=1861987304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -3.627)
 material_override = SubResource("ShaderMaterial_o36dv")
 mesh = SubResource("BoxMesh_hd4sy")
 
@@ -2935,12 +2944,13 @@ metadata/prefab_scale = 1.5747488
 metadata/scaled_footprint_xz = Vector2(25.07, 13.196395)
 
 [node name="Foundation" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_085" unique_id=1116560494]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_6lljb")
 mesh = SubResource("BoxMesh_8qbeo")
 
 [node name="Floor" type="MeshInstance3D" parent="Nha_CongTrinh/l_shaped_building_085" unique_id=272820082]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -3.701)
 material_override = SubResource("ShaderMaterial_sp3ms")
 mesh = SubResource("BoxMesh_yifee")
 
@@ -3278,7 +3288,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_a2iho")
 
 [node name="IronChest_083" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1444864480 groups=["interactable_chest"]]
-transform = Transform3D(0.17485517, 0, -0.98459417, 0, 1, 0, 0.98459417, 0, 0.17485517, -256.12756, 0.08, -50.422653)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -271.446, 0.08, -35.182)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "high"
 metadata/region_id = 3
@@ -3368,7 +3378,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_d5vs0")
 
 [node name="IronChest_089" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1928657452 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -244.91649, 0.08, 68.27374)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -240.8, 0.08, 64.603)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3623,7 +3633,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_38awt")
 
 [node name="IronChest_106" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1631099485 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -148.97464, 0.08, 146.42834)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -145.36, 0.08, 143.205)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3668,7 +3678,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_lebii")
 
 [node name="IronChest_109" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=2064837780 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -252.86464, 0.08, 153.27834)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -249.25, 0.08, 150.055)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3758,7 +3768,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_q1tst")
 
 [node name="IronChest_115" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1921550043 groups=["interactable_chest"]]
-transform = Transform3D(-0.1390058, 0, 0.9902916, 0, 1, 0, -0.9902916, 0, -0.1390058, -313.809, 0.08, 216.37405)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.49, 0.08, 210.814)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3818,7 +3828,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_lbh8k")
 
 [node name="IronChest_119" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=905805422 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -171.53369, 0.08, 239.85951)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -167.991, 0.08, 236.701)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3848,7 +3858,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_d2hdk")
 
 [node name="IronChest_121" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=800973072 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -269.91464, 0.08, 244.85834)
+transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -266.3, 0.08, 241.635)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -4140,7 +4150,7 @@ shape = SubResource("BoxShape3D_j8way")
 [node name="Barricades" type="Node3D" parent="Ruong_Va_ThungDo" unique_id=2093000001]
 
 [node name="WoodenBarricade_R4_01" type="StaticBody3D" parent="Ruong_Va_ThungDo/Barricades" unique_id=2093000100 groups=["destructible_loot"]]
-transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, -206.4567, 0, 70.2961)
+transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, -202.5, 0, 70.3)
 metadata/interactable_kind = "wooden_barricade"
 metadata/max_hits = 3
 
@@ -4176,7 +4186,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9453, 0)
 shape = SubResource("BoxShape3D_bar03")
 
 [node name="WoodenBarricade_R4_04" type="StaticBody3D" parent="Ruong_Va_ThungDo/Barricades" unique_id=2093000130 groups=["destructible_loot"]]
-transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -130.7654, 0, 183.1522)
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -138.8, 0, 183.2)
 metadata/interactable_kind = "wooden_barricade"
 metadata/max_hits = 3
 
@@ -4200,7 +4210,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9453, 0)
 shape = SubResource("BoxShape3D_bar03")
 
 [node name="WoodenBarricade_R4_06" type="StaticBody3D" parent="Ruong_Va_ThungDo/Barricades" unique_id=2093000150 groups=["destructible_loot"]]
-transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -135, 0, 255)
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -136, 0, 253.268)
 metadata/interactable_kind = "wooden_barricade"
 metadata/max_hits = 3
 
@@ -4224,7 +4234,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9453, 0)
 shape = SubResource("BoxShape3D_bar03")
 
 [node name="WoodenBarricade_R4_08" type="StaticBody3D" parent="Ruong_Va_ThungDo/Barricades" unique_id=2093000170 groups=["destructible_loot"]]
-transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -220, 0, 270)
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, -218.068, 0, 270.518)
 metadata/interactable_kind = "wooden_barricade"
 metadata/max_hits = 3
 

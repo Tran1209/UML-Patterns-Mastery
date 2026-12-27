@@ -1185,17 +1185,18 @@ public class GameCanvas extends JPanel {
 
         CombatEngine ce = world.getCombatEngine();
         double ratio = camera.getPitchTilt(); // Đồng bộ tỷ lệ nén mặt đất với Camera2D (55° / 42° / 90°)
+        double zoom = camera.getZoom();
 
         for (CombatEffects.SkillRingEffect ring : ce.getSkillRings()) {
             double sx = camera.worldToScreenX(ring.x);
             double sy = camera.worldToScreenY(ring.y);
-            float alpha = (float) Math.max(0f, ring.lifeTime / ring.maxLifeTime);
+            float alpha = (ring.maxLifeTime > 0) ? (float) Math.max(0f, Math.min(1f, ring.lifeTime / ring.maxLifeTime)) : 0f;
             double progress = 1.0 - alpha;
             int c = ring.color;
             int r = (c >> 16) & 0xFF;
             int g = (c >> 8) & 0xFF;
             int b = c & 0xFF;
-            int radX = (int) (ring.maxRadius * (0.25 + 0.75 * (1.0 - alpha)));
+            int radX = (int) (ring.maxRadius * zoom * (0.25 + 0.75 * (1.0 - alpha)));
             int radY = (int) (radX * ratio);
 
             if (ring.skillType == 3) {
@@ -1274,7 +1275,7 @@ public class GameCanvas extends JPanel {
         for (CombatEffects.SlashEffect slash : ce.getSlashEffects()) {
             double sx = camera.worldToScreenX(slash.x);
             double sy = camera.worldToScreenY(slash.y);
-            float alpha = (float) Math.max(0f, slash.lifeTime / slash.maxLifeTime);
+            float alpha = (slash.maxLifeTime > 0) ? (float) Math.max(0f, Math.min(1f, slash.lifeTime / slash.maxLifeTime)) : 0f;
 
             g2d.setColor(new Color(1f, 0.92f, 0.5f, alpha * 0.9f));
             g2d.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -1287,7 +1288,7 @@ public class GameCanvas extends JPanel {
         for (CombatEffects.HitParticle p : ce.getParticles()) {
             double sx = camera.worldToScreenX(p.x);
             double sy = camera.worldToScreenY(p.y);
-            float alpha = (float) Math.max(0f, p.lifeTime / p.maxLifeTime);
+            float alpha = (p.maxLifeTime > 0) ? (float) Math.max(0f, Math.min(1f, p.lifeTime / p.maxLifeTime)) : 0f;
             int c = p.color;
             int r = (c >> 16) & 0xFF;
             int g = (c >> 8) & 0xFF;
@@ -1307,7 +1308,7 @@ public class GameCanvas extends JPanel {
         for (CombatEffects.FloatingText ft : ce.getFloatingTexts()) {
             double sx = camera.worldToScreenX(ft.x);
             double sy = camera.worldToScreenY(ft.y);
-            float alpha = (float) Math.max(0f, ft.lifeTime / ft.maxLifeTime);
+            float alpha = (ft.maxLifeTime > 0) ? (float) Math.max(0f, Math.min(1f, ft.lifeTime / ft.maxLifeTime)) : 0f;
             int c = ft.color;
             int r = (c >> 16) & 0xFF;
             int g = (c >> 8) & 0xFF;
@@ -1326,21 +1327,19 @@ public class GameCanvas extends JPanel {
     private void renderDebugOverlay(Graphics2D g2d) {
         g2d.setColor(new Color(0, 255, 255, 120));
         Hitbox pHitbox = world.getPlayer().getHitbox();
-        g2d.drawRect(
-                (int) camera.worldToScreenX(pHitbox.getMinX()),
-                (int) camera.worldToScreenY(pHitbox.getMinY()),
-                (int) (pHitbox.getMaxX() - pHitbox.getMinX()),
-                (int) (pHitbox.getMaxY() - pHitbox.getMinY())
-        );
+        int hx1 = (int) camera.worldToScreenX(pHitbox.getMinX());
+        int hy1 = (int) camera.worldToScreenY(pHitbox.getMinY());
+        int hx2 = (int) camera.worldToScreenX(pHitbox.getMaxX());
+        int hy2 = (int) camera.worldToScreenY(pHitbox.getMaxY());
+        g2d.drawRect(hx1, hy1, Math.max(1, hx2 - hx1), Math.max(1, hy2 - hy1));
 
         Hitbox pAttack = world.getPlayer().getAttackArea();
         g2d.setColor(new Color(255, 50, 50, 140));
-        g2d.drawRect(
-                (int) camera.worldToScreenX(pAttack.getMinX()),
-                (int) camera.worldToScreenY(pAttack.getMinY()),
-                (int) (pAttack.getMaxX() - pAttack.getMinX()),
-                (int) (pAttack.getMaxY() - pAttack.getMinY())
-        );
+        int ax1 = (int) camera.worldToScreenX(pAttack.getMinX());
+        int ay1 = (int) camera.worldToScreenY(pAttack.getMinY());
+        int ax2 = (int) camera.worldToScreenX(pAttack.getMaxX());
+        int ay2 = (int) camera.worldToScreenY(pAttack.getMaxY());
+        g2d.drawRect(ax1, ay1, Math.max(1, ax2 - ax1), Math.max(1, ay2 - ay1));
     }
 
     private void renderHUD(Graphics2D g2d, String name, int hp, int maxHp, String stateName,

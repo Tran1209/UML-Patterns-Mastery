@@ -22,6 +22,8 @@ public class LobbyPanel extends JPanel {
     private final LanDiscovery lanDiscovery;
     private final DefaultListModel<String> roomListModel;
     private final JList<String> roomJList;
+    private Timer roomRefreshTimer;
+    private boolean isLaunching = false;
 
     public LobbyPanel(JFrame parentFrame) {
         this.parentFrame = parentFrame;
@@ -125,6 +127,15 @@ public class LobbyPanel extends JPanel {
         roomJList.setForeground(Color.WHITE);
         roomJList.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         roomJList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        roomJList.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && roomJList.getSelectedIndex() >= 0
+                        && roomJList.getSelectedIndex() < lanDiscovery.getActiveRooms().size()) {
+                    handleJoinSelectedRoom();
+                }
+            }
+        });
         JScrollPane scrollPane = new JScrollPane(roomJList);
         scrollPane.setBorder(BorderFactory.createLineBorder(new Color(60, 65, 80)));
 
@@ -149,7 +160,7 @@ public class LobbyPanel extends JPanel {
     }
 
     private void startRoomListRefreshTimer() {
-        Timer timer = new Timer(1500, e -> {
+        roomRefreshTimer = new Timer(1500, e -> {
             roomListModel.clear();
             for (LanDiscovery.DiscoveredRoom r : lanDiscovery.getActiveRooms().values()) {
                 roomListModel.addElement(String.format("🏰 [%s] Phòng của %s | IP: %s:%d",
@@ -159,10 +170,12 @@ public class LobbyPanel extends JPanel {
                 roomListModel.addElement("⏳ Đang dò tìm phòng trong mạng WiFi... (Chưa có phòng nào)");
             }
         });
-        timer.start();
+        roomRefreshTimer.start();
     }
 
     private void handleCreateRoom() {
+        if (isLaunching) return;
+        isLaunching = true;
         String pName = getPlayerName();
         String roomCode = LanDiscovery.generateSmartRoomCode();
         String localIp = LanDiscovery.getLocalLanIp();
@@ -217,19 +230,20 @@ public class LobbyPanel extends JPanel {
         );
 
         if (input != null && !input.trim().isEmpty()) {
-            input = input.trim();
+            String hostInput = input.trim();
             int port = 7777;
 
-            // Nếu người dùng nhập dạng host:port
-            if (input.contains(":")) {
-                String[] parts = input.split(":");
+            // Nếu người dùng nhập dạng host:port -> tách riêng host và port trước khi giải mã
+            if (hostInput.contains(":")) {
+                String[] parts = hostInput.split(":", 2);
+                hostInput = parts[0].trim();
                 try {
                     port = Integer.parseInt(parts[1].trim());
                 } catch (NumberFormatException ignored) {}
             }
 
             // Giải mã Mã Phòng (ví dụ ARENA-1-17 -> 192.168.1.17) hoặc tra cứu phòng LAN
-            String resolvedHost = lanDiscovery.resolveRoomCodeToIp(input);
+            String resolvedHost = lanDiscovery.resolveRoomCodeToIp(hostInput);
 
             launchGameWindow(pName, resolvedHost, port);
         }
@@ -255,6 +269,10 @@ public class LobbyPanel extends JPanel {
     }
 
     private void launchGameWindow(String playerName, String host, int port) {
+        isLaunching = true;
+        if (roomRefreshTimer != null) {
+            roomRefreshTimer.stop();
+        }
         // Chỉ tắt lắng nghe danh sách phòng, giữ nguyên luồng phát sóng nếu máy này là Host!
         lanDiscovery.stopListening();
         parentFrame.dispose();
