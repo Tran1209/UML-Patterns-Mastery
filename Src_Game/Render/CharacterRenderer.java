@@ -93,6 +93,37 @@ public class CharacterRenderer {
         }
     }
 
+    /**
+     * Đồng bộ hóa hoạt họa cho nhân vật đấu mạng (Multiplayer Remote/Interpolated Entity)
+     * dựa trên tên trạng thái FSM và hướng nhìn nhận từ Snapshot.
+     */
+    public void syncFromRemoteState(String stateName, Direction direction, double deltaTime) {
+        if (direction != null) {
+            this.currentDirection = direction;
+        }
+        String normalized = (stateName != null) ? stateName : "IDLE";
+        switch (normalized) {
+            case "DEAD":
+                playAnimation(LpcAnimationType.HURT);
+                advanceFrame(deltaTime);
+                break;
+            case "ATTACKING":
+                playAnimation(LpcAnimationType.SLASH);
+                advanceFrame(deltaTime);
+                break;
+            case "MOVING":
+                playAnimation(LpcAnimationType.WALK);
+                advanceFrame(deltaTime);
+                break;
+            case "IDLE":
+            default:
+                playAnimation(LpcAnimationType.WALK);
+                this.currentFrameIndex = 0;
+                this.animationTimer = 0.0;
+                break;
+        }
+    }
+
     private void advanceFrame(double deltaTime) {
         animationTimer += deltaTime;
         double frameDuration = currentAnimation.getFrameDurationSeconds();

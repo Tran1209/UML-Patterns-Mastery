@@ -40,6 +40,7 @@ public class GameCanvas extends JPanel {
     private int currentFps = 60;
     private int frameCounter = 0;
     private long lastFpsUpdateTime = System.currentTimeMillis();
+    private long lastRemoteAnimTime = System.currentTimeMillis();
     private boolean attackRequested = false;
     private int skillRequested = 0;
     private double skillAimRequestedX = 0.0;
@@ -98,6 +99,8 @@ public class GameCanvas extends JPanel {
                     if (networkClient == null && !world.getPlayer().isAlive()) {
                         world.restartGame();
                     }
+                } else if (code == KeyEvent.VK_V && isNewPress) {
+                    camera.cycleCameraMode();
                 } else if (code == KeyEvent.VK_F1) {
                     showDebugOverlay = !showDebugOverlay;
                 }
@@ -246,11 +249,9 @@ public class GameCanvas extends JPanel {
 
     private void updateAimFromMouse(int mx, int my) {
         Vector2D heroPos = getLocalPlayerWorldPos();
-        double heroSx = camera.worldToScreenX(heroPos.getX());
-        double heroSy = camera.worldToScreenY(heroPos.getY());
-
-        double dx = mx - heroSx;
-        double dy = my - heroSy;
+        // Quy đổi chính xác ngược phép chiếu Dimetric 2.5D (zoom + pitchTilt) về tọa độ thế giới
+        double dx = camera.screenToWorldX(mx) - heroPos.getX();
+        double dy = camera.screenToWorldY(my) - heroPos.getY();
         double maxRange = (activeAimingSkill == 1) ? CombatEngine.SKILL1_MAX_RANGE
                 : ((activeAimingSkill == 2) ? CombatEngine.SKILL2_MAX_RANGE : CombatEngine.SKILL3_MAX_RANGE);
         double dist = Math.hypot(dx, dy);
@@ -428,6 +429,8 @@ public class GameCanvas extends JPanel {
 
     private void renderMultiplayerWorld(Graphics2D g2d) {
         long clientTime = System.currentTimeMillis();
+        double remoteDt = Math.min(0.1, Math.max(0.001, (clientTime - lastRemoteAnimTime) / 1000.0));
+        lastRemoteAnimTime = clientTime;
         String myId = networkClient.getAssignedPlayerId();
         Map<String, WorldSnapshotPayload.EntityState> states = networkClient.getLatestStates();
 
@@ -482,16 +485,7 @@ public class GameCanvas extends JPanel {
                 });
 
                 Direction dir = Direction.valueOf(state.dirName != null ? state.dirName : "DOWN");
-                renderer.setDirection(dir);
-                if ("ATTACKING".equals(state.stateName)) {
-                    renderer.playAnimation(LpcAnimationType.SLASH);
-                } else if ("MOVING".equals(state.stateName)) {
-                    renderer.playAnimation(LpcAnimationType.WALK);
-                } else if ("DEAD".equals(state.stateName)) {
-                    renderer.playAnimation(LpcAnimationType.HURT);
-                } else {
-                    renderer.playAnimation(LpcAnimationType.WALK);
-                }
+                renderer.syncFromRemoteState(state.stateName, dir, remoteDt);
 
                 String displayTag = isMe ? ("⭐ " + state.name + " (BẠN)") : ("🌐 " + state.name);
                 renderQueue.add(new Renderable25D() {
@@ -952,8 +946,10 @@ public class GameCanvas extends JPanel {
         render25DStoneBridge(g2d, 1140);
 
         // 6. THỀM ĐÁ ĐẤU TRƯỜNG TRUNG TÂM (Central Stone Arena Terrace)
-        double terraceRx = 330.0;
-        double terraceRy = terraceRx * 0.58;
+        double pitch = camera.getPitchTilt();
+        double zoom = camera.getZoom();
+        double terraceRx = 330.0 * zoom;
+        double terraceRy = terraceRx * pitch;
         double csx = camera.worldToScreenX(centerWorldX);
         double csy = camera.worldToScreenY(centerWorldY);
 
@@ -1005,8 +1001,8 @@ public class GameCanvas extends JPanel {
         }
 
         // 7. THẦN TRẬN PHONG ẤN TÂM ĐẤU TRƯỜNG 2.5D (Central Arcane Runic Seal)
-        int runeRx = 220;
-        int runeRy = (int) (runeRx * 0.58);
+        int runeRx = (int) (220 * zoom);
+        int runeRy = (int) (runeRx * pitch);
 
         // Vòng ngoài phát sáng
         g2d.setColor(new Color(0, 229, 255, 30));
@@ -1017,8 +1013,8 @@ public class GameCanvas extends JPanel {
         g2d.drawOval((int) csx - runeRx, (int) csy - runeRy, runeRx * 2, runeRy * 2);
 
         // Vòng khắc bên trong
-        int innerRuneRx = 140;
-        int innerRuneRy = (int) (innerRuneRx * 0.58);
+        int innerRuneRx = (int) (140 * zoom);
+        int innerRuneRy = (int) (innerRuneRx * pitch);
         g2d.setColor(new Color(255, 215, 0, 85));
         g2d.setStroke(new BasicStroke(1.8f));
         g2d.drawOval((int) csx - innerRuneRx, (int) csy - innerRuneRy, innerRuneRx * 2, innerRuneRy * 2);
@@ -1181,12 +1177,14 @@ public class GameCanvas extends JPanel {
                     world.getPlayer().getFacingDirection(),
                     activeAimingSkill,
                     currentAimX,
-                    currentAimY
+                    currentAimY,
+                    camera.getPitchTilt(),
+                    camera.getZoom()
             );
         }
 
         CombatEngine ce = world.getCombatEngine();
-        double ratio = 0.58; // Tỷ lệ phối cảnh 2.5D mặt đất
+        double ratio = camera.getPitchTilt(); // Đồng bộ tỷ lệ nén mặt đất với Camera2D (55° / 42° / 90°)
 
         for (CombatEffects.SkillRingEffect ring : ce.getSkillRings()) {
             double sx = camera.worldToScreenX(ring.x);
@@ -1347,11 +1345,13 @@ public class GameCanvas extends JPanel {
 
     private void renderHUD(Graphics2D g2d, String name, int hp, int maxHp, String stateName,
                            int kills, int wave, int score, int monsterCount, boolean isOnline) {
-        int playerCount = (isOnline && networkClient != null) ? networkClient.getLatestStates().size() : 1;
+        int playerCount = (isOnline && networkClient != null)
+                ? (int) networkClient.getLatestStates().values().stream().filter(e -> !e.isMonster).count()
+                : 1;
         DesktopHudRenderer.renderHUD(
                 g2d, getWidth(), getHeight(), world.getPlayer(),
                 name, hp, maxHp, stateName, kills, wave, score, monsterCount,
-                playerCount, currentFps, isOnline
+                playerCount, currentFps, isOnline, camera.getCameraModeLabel()
         );
     }
 

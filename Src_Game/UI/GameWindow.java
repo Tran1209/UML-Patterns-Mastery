@@ -39,15 +39,17 @@ public class GameWindow extends JFrame {
         this.world = new GameWorld(playerName);
         this.matchRepo = new JsonFileMatchRepository("build/match_history.json");
 
+        NetworkGameClient resolvedClient = null;
         if (host != null && port > 0) {
-            this.networkClient = new NetworkGameClient(host, port, playerName);
-            boolean connected = this.networkClient.connect();
-            if (!connected) {
+            NetworkGameClient candidate = new NetworkGameClient(host, port, playerName);
+            boolean connected = candidate.connect();
+            if (connected) {
+                resolvedClient = candidate;
+            } else {
                 System.err.println("⚠️ Không thể kết nối tới Server, chuyển về chế độ Chơi Đơn!");
             }
-        } else {
-            this.networkClient = null;
         }
+        this.networkClient = resolvedClient;
 
         this.canvas = new GameCanvas(world, networkClient, width, height);
 
@@ -85,8 +87,8 @@ public class GameWindow extends JFrame {
                     MatchSummary summary = new MatchSummary(
                             "MATCH_" + System.currentTimeMillis(),
                             world.getPlayer().getPlayerName(),
-                            world.getScore(),
-                            List.of("Quái tiêu diệt: " + world.getPlayer().getKillCount(), "Đợt vượt qua: " + world.getCurrentWave())
+                            (int) Math.round(world.getMatchTimeSeconds()),
+                            List.of("Điểm: " + world.getScore(), "Quái tiêu diệt: " + world.getPlayer().getKillCount(), "Đợt vượt qua: " + world.getCurrentWave())
                     );
                     matchRepo.saveMatch(summary);
                 } catch (Exception ignored) {}

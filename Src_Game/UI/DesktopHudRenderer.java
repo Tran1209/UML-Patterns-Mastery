@@ -18,6 +18,14 @@ public final class DesktopHudRenderer {
                                  String name, int hp, int maxHp, String stateName,
                                  int kills, int wave, int score, int monsterCount,
                                  int playerCount, int currentFps, boolean isOnline) {
+        renderHUD(g2d, width, height, player, name, hp, maxHp, stateName,
+                kills, wave, score, monsterCount, playerCount, currentFps, isOnline, "🎥 2.5D MOBA (55°)");
+    }
+
+    public static void renderHUD(Graphics2D g2d, int width, int height, Player player,
+                                 String name, int hp, int maxHp, String stateName,
+                                 int kills, int wave, int score, int monsterCount,
+                                 int playerCount, int currentFps, boolean isOnline, String cameraModeLabel) {
         int hudX = 20;
         int hudY = 20;
         int barW = 220;
@@ -76,9 +84,11 @@ public final class DesktopHudRenderer {
         // TOP-RIGHT
         g2d.setFont(new Font("Consolas", Font.BOLD, 12));
         g2d.setColor(new Color(46, 204, 113));
-        g2d.drawString("🌲 ĐỒ HỌA: 2.5D NATURE ARENA", width - 215, 24);
+        g2d.drawString("🌲 ĐỒ HỌA: 2.5D NATURE ARENA", width - 245, 22);
+        g2d.setColor(new Color(0, 229, 255));
+        g2d.drawString("[V] " + (cameraModeLabel != null ? cameraModeLabel : "🎥 2.5D MOBA (55°)"), width - 245, 38);
         g2d.setColor(Color.GREEN);
-        g2d.drawString(currentFps + " FPS (60Hz)", width - 215, 42);
+        g2d.drawString(currentFps + " FPS (60Hz)", width - 245, 54);
 
         renderSkillBarAndGuide(g2d, width, height, player, isOnline);
     }
@@ -130,8 +140,8 @@ public final class DesktopHudRenderer {
             }
         }
 
-        String guide = isOnline ? "🌐 ĐẤU MẠNG: [WASD]: Di chuyển | [SPACE/J]: Đánh | Giữ [1/2/3] hoặc Kéo ô chiêu để Chọn Vùng -> Thả ra để Tung Chiêu!"
-                : "⌨️ CHƠI ĐƠN: [WASD]: Di chuyển | [SPACE/J]: Đánh | Giữ [1/2/3] hoặc Kéo ô chiêu để Chọn Vùng (Chuột phải: Hủy)";
+        String guide = isOnline ? "🌐 ĐẤU MẠNG: [WASD]: Di chuyển | [SPACE/J]: Đánh | Giữ [1/2/3] hoặc Kéo ô chiêu -> Thả Tung Chiêu | [V]: Đổi Góc Camera"
+                : "⌨️ CHƠI ĐƠN: [WASD]: Di chuyển | [SPACE/J]: Đánh | Giữ [1/2/3] hoặc Kéo ô chiêu (Chuột phải: Hủy) | [V]: Đổi Góc Camera";
         g2d.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         FontMetrics fm = g2d.getFontMetrics();
         int gW = fm.stringWidth(guide);
@@ -145,6 +155,12 @@ public final class DesktopHudRenderer {
     public static void renderSkillTargetIndicator(Graphics2D g2d, double sx, double sy,
                                                   Direction fallbackDir, int activeAimingSkill,
                                                   double aimX, double aimY) {
+        renderSkillTargetIndicator(g2d, sx, sy, fallbackDir, activeAimingSkill, aimX, aimY, 0.68, 1.06);
+    }
+
+    public static void renderSkillTargetIndicator(Graphics2D g2d, double sx, double sy,
+                                                  Direction fallbackDir, int activeAimingSkill,
+                                                  double aimX, double aimY, double pitchTilt, double zoom) {
         double mag = Math.hypot(aimX, aimY);
         if (mag < 0.06 && fallbackDir != null) {
             aimX = fallbackDir.getDirX() * (activeAimingSkill == 1 ? 1.0 : 0.55);
@@ -160,10 +176,11 @@ public final class DesktopHudRenderer {
         Color mainColor = (activeAimingSkill == 1) ? new Color(0, 229, 255)
                 : ((activeAimingSkill == 2) ? new Color(255, 145, 0) : new Color(224, 64, 251));
 
-        double ratio = 0.58; // Tỷ lệ phối cảnh 2.5D mặt đất (Ground Plane Compression)
+        double ratio = Math.max(0.45, Math.min(1.0, pitchTilt)); // Đồng bộ tỷ lệ nén mặt đất với Camera2D
+        double zMul = Math.max(0.8, zoom);
 
         if (activeAimingSkill == 1) {
-            int range = (int) CombatEngine.SKILL1_MAX_RANGE;
+            int range = (int) (CombatEngine.SKILL1_MAX_RANGE * zMul);
             int rangeY = (int) (range * ratio);
             double ux = (mag > 0.01) ? (aimX / mag) : 0.0;
             double uy = (mag > 0.01) ? (aimY / mag) : 1.0;
@@ -201,9 +218,9 @@ public final class DesktopHudRenderer {
             g2d.draw(arrow);
             g2d.setStroke(new BasicStroke(1f));
         } else {
-            int maxRange = (int) (activeAimingSkill == 2 ? CombatEngine.SKILL2_MAX_RANGE : CombatEngine.SKILL3_MAX_RANGE);
+            int maxRange = (int) ((activeAimingSkill == 2 ? CombatEngine.SKILL2_MAX_RANGE : CombatEngine.SKILL3_MAX_RANGE) * zMul);
             int maxRangeY = (int) (maxRange * ratio);
-            int aoeRadius = (int) (activeAimingSkill == 2 ? CombatEngine.SKILL2_AOE_RADIUS : CombatEngine.SKILL3_AOE_RADIUS);
+            int aoeRadius = (int) ((activeAimingSkill == 2 ? CombatEngine.SKILL2_AOE_RADIUS : CombatEngine.SKILL3_AOE_RADIUS) * zMul);
             int aoeRadiusY = (int) (aoeRadius * ratio);
             int targetX = (int) (sx + aimX * maxRange);
             int targetY = (int) (sy + aimY * maxRange * ratio);
