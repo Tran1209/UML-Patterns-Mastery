@@ -14,6 +14,15 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/interactables/10_iron_chest.glb" id="12_efx43"]
 [ext_resource type="PackedScene" path="res://assets/models/props/interactables/08_wooden_crate.glb" id="13_ny615"]
 [ext_resource type="PackedScene" path="res://assets/models/props/interactables/09_wooden_barrel.glb" id="14_xbnii"]
+[ext_resource type="PackedScene" path="res://assets/models/props/environment/19_knight_statue.glb" id="15_statue"]
+[ext_resource type="PackedScene" path="res://assets/models/props/environment/street_lamp.glb" id="16_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/props/environment/prop_market_counter.glb" id="17_market"]
+[ext_resource type="PackedScene" path="res://assets/models/props/environment/prop_stone_planter_bed.glb" id="18_planter"]
+[ext_resource type="PackedScene" path="res://assets/models/props/environment/04_mine_cart.glb" id="19_cart"]
+[ext_resource type="PackedScene" path="res://assets/models/props/interactables/17_wooden_barricade.glb" id="20_barric"]
+[ext_resource type="PackedScene" path="res://assets/models/scatter/trees/21_foliage_tree_crimson_cypress_red.glb" id="21_cypress"]
+[ext_resource type="PackedScene" path="res://assets/models/scatter/trees/20_foliage_tree_ashen_oak_green.glb" id="22_oak_g"]
+[ext_resource type="PackedScene" path="res://assets/models/scatter/trees/20_foliage_tree_ashen_oak_gold.glb" id="23_oak_y"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uixln"]
 transparency = 1
@@ -1169,8 +1178,8 @@ size = Vector3(0.99, 1.008, 0.99)
 size = Vector3(0.8832, 1.0120001, 0.8832)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mxeve"]
-vertex_color_use_as_albedo = true
-roughness = 0.88
+albedo_color = Color(0.18, 0.48, 0.15, 1)
+roughness = 0.86
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_l7ly0"]
 _surfaces = [{
@@ -1194,7 +1203,7 @@ script = ExtResource("2_piyo5")
 [node name="Nha_CongTrinh" type="Node3D" parent="." unique_id=1836668427]
 
 [node name="square_building_059" type="Node3D" parent="Nha_CongTrinh" unique_id=751968681]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -285.82, 0, -141.33)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -284.82, 0, -140.33)
 metadata/poi_id = "59.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -1256,7 +1265,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="square_building_060" type="Node3D" parent="Nha_CongTrinh" unique_id=100950515]
-transform = Transform3D(0.6726589, 0, -0.7399527, 0, 1, 0, 0.7399527, 0, 0.6726589, -228.67, 0, -113.8)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -228.17, 0, -113.3)
 metadata/poi_id = "60.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -1326,7 +1335,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="citadel_fortress_061" type="Node3D" parent="Nha_CongTrinh" unique_id=1962292501]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -272.81, 0, -47.46)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -271.81, 0, -46.46)
 metadata/poi_id = "61.0"
 metadata/shape_category = "citadel_fortress"
 metadata/prefab_slot = "citadel_fortress_slot"
@@ -1396,7 +1405,7 @@ metadata/min_uniform_scale = 2.0
 metadata/max_uniform_scale = 3.3
 
 [node name="rectangular_hall_062" type="Node3D" parent="Nha_CongTrinh" unique_id=1194153395]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -323.61, 0, 65.57)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -320.61, 0, 68.57)
 metadata/poi_id = "62.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -1466,7 +1475,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="round_hut_cluster_063" type="Node3D" parent="Nha_CongTrinh" unique_id=1195059681]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -192.48, 0, 29.36)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -191.98, 0, 31.36)
 metadata/poi_id = "63.0"
 metadata/shape_category = "round_hut_cluster"
 metadata/prefab_slot = "round_hut_cluster_slot"
@@ -1528,7 +1537,7 @@ metadata/min_uniform_scale = 1.4
 metadata/max_uniform_scale = 3.2
 
 [node name="round_hut_cluster_064" type="Node3D" parent="Nha_CongTrinh" unique_id=1273526726]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -164.18, 0, 70.31)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -164.18, 0, 71.81)
 metadata/poi_id = "64.0"
 metadata/shape_category = "round_hut_cluster"
 metadata/prefab_slot = "round_hut_cluster_slot"
@@ -1590,7 +1599,7 @@ metadata/min_uniform_scale = 1.4
 metadata/max_uniform_scale = 3.2
 
 [node name="l_shaped_building_065" type="Node3D" parent="Nha_CongTrinh" unique_id=89749260]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -238.01, 0, 73.48)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -236.51, 0, 74.98)
 metadata/poi_id = "65.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -1660,7 +1669,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_066" type="Node3D" parent="Nha_CongTrinh" unique_id=78328144]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -304.28, 0, 80.68)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -303.78, 0, 81.18)
 metadata/poi_id = "66.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -1722,7 +1731,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="square_building_067" type="Node3D" parent="Nha_CongTrinh" unique_id=13732945]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -187.73, 0, 92.11)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -187.23, 0, 92.61)
 metadata/poi_id = "67.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -1784,7 +1793,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="square_building_068" type="Node3D" parent="Nha_CongTrinh" unique_id=2124991965]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -223.77, 0, 92.64)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -224.27, 0, 92.14)
 metadata/poi_id = "68.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -1846,7 +1855,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="rectangular_hall_069" type="Node3D" parent="Nha_CongTrinh" unique_id=15661728]
-transform = Transform3D(0.6936156, 0, -0.7203453, 0, 1, 0, 0.7203453, 0, 0.6936156, -246.37, 0, 103.69)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -244.87, 0, 105.19)
 metadata/poi_id = "69.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -1916,7 +1925,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="l_shaped_building_070" type="Node3D" parent="Nha_CongTrinh" unique_id=231779343]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -277.21, 0, 107.05)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -276.71, 0, 107.55)
 metadata/poi_id = "70.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -1986,7 +1995,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="rectangular_hall_071" type="Node3D" parent="Nha_CongTrinh" unique_id=2017046332]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -208.83, 0, 111.8)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -208.33, 0, 112.3)
 metadata/poi_id = "71.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -2056,7 +2065,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="rectangular_hall_072" type="Node3D" parent="Nha_CongTrinh" unique_id=1389975015]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -258.57, 0, 123.93)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -258.57, 0, 123.93)
 metadata/poi_id = "72.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -2117,7 +2126,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_073" type="Node3D" parent="Nha_CongTrinh" unique_id=488111243]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -274.57, 0, 137.81)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -274.07, 0, 138.31)
 metadata/poi_id = "73.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -2179,7 +2188,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="round_hut_cluster_074" type="Node3D" parent="Nha_CongTrinh" unique_id=1830163381]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -222.71, 0, 142.21)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -221.71, 0, 144.71)
 metadata/poi_id = "74.0"
 metadata/shape_category = "round_hut_cluster"
 metadata/prefab_slot = "round_hut_cluster_slot"
@@ -2241,7 +2250,7 @@ metadata/min_uniform_scale = 1.4
 metadata/max_uniform_scale = 3.2
 
 [node name="rectangular_hall_075" type="Node3D" parent="Nha_CongTrinh" unique_id=328187581]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -197.58, 0, 149.77)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -197.58, 0, 151.27)
 metadata/poi_id = "75.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -2311,7 +2320,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="l_shaped_building_076" type="Node3D" parent="Nha_CongTrinh" unique_id=250623914]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -142.91, 0, 151)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -142.41, 0, 151.5)
 metadata/poi_id = "76.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -2381,7 +2390,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_077" type="Node3D" parent="Nha_CongTrinh" unique_id=1843219637]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -90.7, 0, 153.98)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -90.2, 0, 154.48)
 metadata/poi_id = "77.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -2443,7 +2452,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="l_shaped_building_078" type="Node3D" parent="Nha_CongTrinh" unique_id=106546439]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -246.8, 0, 157.85)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -246.3, 0, 156.85)
 metadata/poi_id = "78.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -2513,7 +2522,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="rectangular_hall_079" type="Node3D" parent="Nha_CongTrinh" unique_id=1560667510]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -105.82, 0, 185.62)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -105.32, 0, 186.12)
 metadata/poi_id = "79.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -2583,7 +2592,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="rectangular_hall_080" type="Node3D" parent="Nha_CongTrinh" unique_id=1519186344]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -201.8, 0, 205.31)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -201.3, 0, 205.81)
 metadata/poi_id = "80.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -2653,7 +2662,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="l_shaped_building_081" type="Node3D" parent="Nha_CongTrinh" unique_id=978577824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -305.16, 0, 215.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -304.66, 0, 214.16)
 metadata/poi_id = "81.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -2723,7 +2732,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_082" type="Node3D" parent="Nha_CongTrinh" unique_id=1359580122]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -227.46, 0, 219.38)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -226.96, 0, 219.88)
 metadata/poi_id = "82.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -2785,7 +2794,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="square_building_083" type="Node3D" parent="Nha_CongTrinh" unique_id=1298226084]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -303.4, 0, 243.28)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -302.9, 0, 243.78)
 metadata/poi_id = "83.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -2847,7 +2856,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="l_shaped_building_084" type="Node3D" parent="Nha_CongTrinh" unique_id=1953518840]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -165.59, 0, 244.34)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -166.59, 0, 244.84)
 metadata/poi_id = "84.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -2917,7 +2926,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="l_shaped_building_085" type="Node3D" parent="Nha_CongTrinh" unique_id=1112986957]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -263.85, 0, 249.43)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -263.35, 0, 248.43)
 metadata/poi_id = "85.0"
 metadata/shape_category = "l_shaped_building"
 metadata/prefab_slot = "l_shaped_building_slot"
@@ -2987,7 +2996,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_086" type="Node3D" parent="Nha_CongTrinh" unique_id=1037166863]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -182.81, 0, 267.54)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -183.81, 0, 266.54)
 metadata/poi_id = "86.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -3049,7 +3058,7 @@ metadata/min_uniform_scale = 1.65
 metadata/max_uniform_scale = 2.6
 
 [node name="rectangular_hall_087" type="Node3D" parent="Nha_CongTrinh" unique_id=1455351820]
-transform = Transform3D(0.7071055, 0, 0.7071081, 0, 1, 0, -0.7071081, 0, 0.7071055, -248.03, 0, 272.64)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -250.53, 0, 270.14)
 metadata/poi_id = "87.0"
 metadata/shape_category = "rectangular_hall"
 metadata/prefab_slot = "rectangular_hall_slot"
@@ -3119,7 +3128,7 @@ metadata/min_uniform_scale = 1.0
 metadata/max_uniform_scale = 2.2
 
 [node name="square_building_088" type="Node3D" parent="Nha_CongTrinh" unique_id=1296237964]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -276.86, 0, 275.1)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -276.36, 0, 275.6)
 metadata/poi_id = "88.0"
 metadata/shape_category = "square_building"
 metadata/prefab_slot = "square_building_slot"
@@ -3185,7 +3194,7 @@ metadata/max_uniform_scale = 2.6
 [node name="NormalChests" type="Node3D" parent="Ruong_Va_ThungDo" unique_id=1075319122]
 
 [node name="IronChest_046" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=939255767 groups=["interactable_chest"]]
-transform = Transform3D(-0.47024313, 0, 0.8825369, 0, 1, 0, -0.8825369, 0, -0.47024313, -196.46457, 0.08, -59.615025)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -196.46, 0, -59.62)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 2
@@ -3200,7 +3209,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_6oxl0")
 
 [node name="IronChest_078" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1913746742 groups=["interactable_chest"]]
-transform = Transform3D(-0.17277984, 0, -0.9849605, 0, 1, 0, 0.9849605, 0, -0.17277984, -282.66736, 0.08, -140.77698)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -286.65, 0.08, -142.16)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 3
@@ -3215,7 +3224,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_tlpru")
 
 [node name="IronChest_079" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1433983450 groups=["interactable_chest"]]
-transform = Transform3D(0.9920665, 0, 0.12571405, 0, 1, 0, -0.12571405, 0, 0.9920665, -229.11191, 0.08, -117.287346)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -226.16, 0.08, -115.31)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 3
@@ -3230,7 +3239,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_0f8yi")
 
 [node name="IronChest_080" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=665584939 groups=["interactable_chest"]]
-transform = Transform3D(0.99599594, 0, 0.08939851, 0, 1, 0, -0.08939851, 0, 0.99599594, -274.58575, 0.08, -67.24383)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -295.68, 0.08, -43.05)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "high"
 metadata/region_id = 3
@@ -3245,7 +3254,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_3gws6")
 
 [node name="IronChest_081" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=846500718 groups=["interactable_chest"]]
-transform = Transform3D(-0.08940216, 0, -0.9959956, 0, 1, 0, 0.9959956, 0, -0.08940216, -253.02618, 0.08, -45.684174)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -268.4, 0.08, -70.33)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "high"
 metadata/region_id = 3
@@ -3260,7 +3269,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_71x4b")
 
 [node name="IronChest_082" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1203117898 groups=["interactable_chest"]]
-transform = Transform3D(0.9845935, 0, -0.1748588, 0, 1, 0, 0.1748588, 0, 0.9845935, -269.8473, 0.08, -64.14243)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -272.95, 0.08, -33.95)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "high"
 metadata/region_id = 3
@@ -3275,7 +3284,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_a2iho")
 
 [node name="IronChest_083" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1444864480 groups=["interactable_chest"]]
-transform = Transform3D(0.17485517, 0, -0.98459417, 0, 1, 0, 0.98459417, 0, 0.17485517, -256.12756, 0.08, -50.422653)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -259.3, 0.08, -47.6)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "high"
 metadata/region_id = 3
@@ -3290,7 +3299,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_7ocvr")
 
 [node name="IronChest_084" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=559754627 groups=["interactable_chest"]]
-transform = Transform3D(-0.47024313, 0, 0.8825369, 0, 1, 0, -0.8825369, 0, -0.47024313, -328.9669, 0.08, 68.424324)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -325.73, 0.08, 70.21)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 3
@@ -3305,7 +3314,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_73y1h")
 
 [node name="IronChest_085" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1464667795 groups=["interactable_chest"]]
-transform = Transform3D(0.47024316, 0, -0.8825369, 0, 1, 0, 0.8825369, 0, 0.47024316, -318.2531, 0.08, 62.715675)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -315.49, 0.08, 66.93)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 3
@@ -3320,7 +3329,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_1poyg")
 
 [node name="IronChest_086" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1096675846 groups=["interactable_chest"]]
-transform = Transform3D(-0.039969806, 0, -0.9992009, 0, 1, 0, 0.9992009, 0, -0.039969806, -190.33394, 0.08, 29.445847)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -190.54, 0.08, 29.92)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3335,7 +3344,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_lhnoa")
 
 [node name="IronChest_087" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=431318660 groups=["interactable_chest"]]
-transform = Transform3D(0.99920106, 0, 0.039966196, 0, 1, 0, -0.039966196, 0, 0.99920106, -164.27284, 0.08, 67.98892)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -162.63, 0.08, 70.26)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3350,7 +3359,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_vexf2")
 
 [node name="IronChest_088" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1879822403 groups=["interactable_chest"]]
-transform = Transform3D(-0.31158, 0, -0.9502199, 0, 1, 0, 0.9502199, 0, -0.31158, -230.1045, 0.08, 76.072235)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -245.13, 0.08, 72.19)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3365,7 +3374,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_d5vs0")
 
 [node name="IronChest_089" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1928657452 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -244.91649, 0.08, 68.27374)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -233.34, 0.08, 83.98)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3380,7 +3389,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_e6unt")
 
 [node name="IronChest_090" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=113334765 groups=["interactable_chest"]]
-transform = Transform3D(0.99719644, 0, 0.07482862, 0, 1, 0, -0.07482862, 0, 0.99719644, -304.475, 0.08, 78.0814)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -305.49, 0.08, 79.47)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3395,7 +3404,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_g4ayc")
 
 [node name="IronChest_091" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=773345669 groups=["interactable_chest"]]
-transform = Transform3D(-0.0748322, 0, -0.99719614, 0, 1, 0, 0.99719614, 0, -0.0748322, -185.02437, 0.08, 92.313034)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -185.45, 0.08, 90.83)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3410,7 +3419,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_eya52")
 
 [node name="IronChest_092" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1294532287 groups=["interactable_chest"]]
-transform = Transform3D(0.99719644, 0, 0.07482855, 0, 1, 0, -0.07482855, 0, 0.99719644, -223.96321, 0.08, 90.06527)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -222.58, 0.08, 90.45)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3425,7 +3434,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_viq5v")
 
 [node name="IronChest_093" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1483189659 groups=["interactable_chest"]]
-transform = Transform3D(0.9701925, 0, 0.24233551, 0, 1, 0, -0.24233551, 0, 0.9701925, -248.12903, 0.08, 96.6477)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -237.47, 0.08, 107.58)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3440,7 +3449,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_m4g6p")
 
 [node name="IronChest_094" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=802820905 groups=["interactable_chest"]]
-transform = Transform3D(-0.27883053, 0, -0.9603403, 0, 1, 0, 0.9603403, 0, -0.27883053, -239.39922, 0.08, 105.713936)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -247.59, 0.08, 97.46)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3455,7 +3464,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_qo3f7")
 
 [node name="IronChest_095" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=237969441 groups=["interactable_chest"]]
-transform = Transform3D(0.9502211, 0, -0.31157643, 0, 1, 0, 0.31157643, 0, 0.9502211, -275.02457, 0.08, 100.38502)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -274.36, 0.08, 100.28)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3470,7 +3479,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_0gtlr")
 
 [node name="IronChest_096" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=887830908 groups=["interactable_chest"]]
-transform = Transform3D(-0.79853487, 0, 0.60194856, 0, 1, 0, -0.60194856, 0, -0.79853487, -281.59927, 0.08, 112.87275)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -284.3, 0.08, 110.22)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3485,7 +3494,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_xxrpe")
 
 [node name="IronChest_097" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1312474311 groups=["interactable_chest"]]
-transform = Transform3D(-0.47024313, 0, 0.8825369, 0, 1, 0, -0.8825369, 0, -0.47024313, -213.29176, 0.08, 114.17737)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -212.59, 0.08, 113.67)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3500,7 +3509,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_33hpi")
 
 [node name="IronChest_098" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1601886513 groups=["interactable_chest"]]
-transform = Transform3D(0.47024316, 0, -0.8825369, 0, 1, 0, 0.8825369, 0, 0.47024316, -204.36823, 0.08, 109.42263)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -204.07, 0.08, 110.93)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3515,7 +3524,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_5yymh")
 
 [node name="IronChest_099" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=152294264 groups=["interactable_chest"]]
-transform = Transform3D(0.8825386, 0, 0.47023994, 0, 1, 0, -0.47023994, 0, 0.8825386, -260.66104, 0.08, 120.005554)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -259.77, 0.08, 120.18)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3530,7 +3539,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_35p5l")
 
 [node name="IronChest_100" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1594608763 groups=["interactable_chest"]]
-transform = Transform3D(-0.8825386, 0, -0.47023997, 0, 1, 0, 0.47023997, 0, -0.8825386, -256.47894, 0.08, 127.85445)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -257.37, 0.08, 127.68)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3545,7 +3554,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_3poxl")
 
 [node name="IronChest_101" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1575355419 groups=["interactable_chest"]]
-transform = Transform3D(-0.07483232, 0, -0.99719614, 0, 1, 0, 0.99719614, 0, -0.07483232, -271.9714, 0.08, 138.005)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -275.78, 0.08, 136.6)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3560,7 +3569,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_bxvhb")
 
 [node name="IronChest_102" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1842295890 groups=["interactable_chest"]]
-transform = Transform3D(0.99920106, 0, 0.0399662, 0, 1, 0, -0.0399662, 0, 0.99920106, -222.79938, 0.08, 139.97554)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -223.21, 0.08, 143.21)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3575,7 +3584,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_n56vs")
 
 [node name="IronChest_103" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=452741392 groups=["interactable_chest"]]
-transform = Transform3D(-0.26063135, 0, 0.9654384, 0, 1, 0, -0.9654384, 0, -0.26063135, -204.44655, 0.08, 151.6237)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -195.23, 0.08, 144.02)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3590,7 +3599,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_tx1vl")
 
 [node name="IronChest_104" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=575152925 groups=["interactable_chest"]]
-transform = Transform3D(0.9654394, 0, -0.26062778, 0, 1, 0, 0.26062778, 0, 0.9654394, -195.72632, 0.08, 142.90344)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -205.15, 0.08, 153.94)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3605,7 +3614,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_ot8ix")
 
 [node name="IronChest_105" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=88246307 groups=["interactable_chest"]]
-transform = Transform3D(-0.31157988, 0, -0.95022, 0, 1, 0, 0.95022, 0, -0.31157988, -135.96812, 0.08, 153.27626)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -134.84, 0.08, 153.95)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3620,7 +3629,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_38awt")
 
 [node name="IronChest_106" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1631099485 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -148.97464, 0.08, 146.42834)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -145.19, 0.08, 143.59)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3635,7 +3644,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_y6c6f")
 
 [node name="IronChest_107" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1488883393 groups=["interactable_chest"]]
-transform = Transform3D(-0.0748322, 0, -0.99719614, 0, 1, 0, 0.99719614, 0, -0.0748322, -87.99438, 0.08, 154.18304)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -88.42, 0.08, 152.7)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3650,7 +3659,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_fafly")
 
 [node name="IronChest_108" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1630792837 groups=["interactable_chest"]]
-transform = Transform3D(-0.31157988, 0, -0.95022, 0, 1, 0, 0.95022, 0, -0.31157988, -239.85812, 0.08, 160.12627)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -238.73, 0.08, 159.3)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3665,7 +3674,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_lebii")
 
 [node name="IronChest_109" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=2064837780 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -252.86464, 0.08, 153.27834)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -249.08, 0.08, 148.94)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3680,7 +3689,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_q1x3v")
 
 [node name="IronChest_110" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1695814030 groups=["interactable_chest"]]
-transform = Transform3D(-0.47024313, 0, 0.8825369, 0, 1, 0, -0.8825369, 0, -0.47024313, -111.35643, 0.08, 188.56998)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -110.61, 0.08, 187.82)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3695,7 +3704,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_ndcot")
 
 [node name="IronChest_111" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1319868894 groups=["interactable_chest"]]
-transform = Transform3D(0.47024316, 0, -0.8825369, 0, 1, 0, 0.8825369, 0, 0.47024316, -100.28357, 0.08, 182.67001)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -100.03, 0.08, 184.42)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3710,7 +3719,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_esr54")
 
 [node name="IronChest_112" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1852547570 groups=["interactable_chest"]]
-transform = Transform3D(-0.26063135, 0, 0.9654384, 0, 1, 0, -0.9654384, 0, -0.26063135, -208.53989, 0.08, 207.12952)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -199, 0.08, 198.69)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3725,7 +3734,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_4ev71")
 
 [node name="IronChest_113" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=803132694 groups=["interactable_chest"]]
-transform = Transform3D(0.9654394, 0, -0.26062778, 0, 1, 0, 0.26062778, 0, 0.9654394, -199.98051, 0.08, 198.57011)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -208.73, 0.08, 208.43)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3740,7 +3749,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_82hy0")
 
 [node name="IronChest_114" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1812838324 groups=["interactable_chest"]]
-transform = Transform3D(0.45158827, 0, -0.89222646, 0, 1, 0, 0.89222646, 0, 0.45158827, -297.6642, 0.08, 211.3661)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -296.51, 0.08, 209.99)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3755,7 +3764,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_q1tst")
 
 [node name="IronChest_115" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1921550043 groups=["interactable_chest"]]
-transform = Transform3D(-0.1390058, 0, 0.9902916, 0, 1, 0, -0.9902916, 0, -0.1390058, -313.809, 0.08, 216.37405)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.35, 0.08, 209.99)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3770,7 +3779,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_3smlg")
 
 [node name="IronChest_116" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=940276928 groups=["interactable_chest"]]
-transform = Transform3D(0.99719644, 0, 0.07482862, 0, 1, 0, -0.07482862, 0, 0.99719644, -227.655, 0.08, 216.7814)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -225.25, 0.08, 218.17)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3785,7 +3794,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_kjhii")
 
 [node name="IronChest_117" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1757590745 groups=["interactable_chest"]]
-transform = Transform3D(-0.07483232, 0, -0.99719614, 0, 1, 0, 0.99719614, 0, -0.07483232, -300.8014, 0.08, 243.475)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -304.61, 0.08, 242.07)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3800,7 +3809,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_ejrdc")
 
 [node name="IronChest_118" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=2143850121 groups=["interactable_chest"]]
-transform = Transform3D(-0.31158, 0, -0.9502199, 0, 1, 0, 0.9502199, 0, -0.31158, -158.78658, 0.08, 246.57086)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -159.17, 0.08, 247.24)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3815,7 +3824,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_lbh8k")
 
 [node name="IronChest_119" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=905805422 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -171.53369, 0.08, 239.85951)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -169.32, 0.08, 237.09)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3830,7 +3839,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_fgd7k")
 
 [node name="IronChest_120" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1084395374 groups=["interactable_chest"]]
-transform = Transform3D(-0.31157988, 0, -0.95022, 0, 1, 0, 0.95022, 0, -0.31157988, -256.9081, 0.08, 251.70627)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -255.78, 0.08, 250.88)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3845,7 +3854,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_d2hdk")
 
 [node name="IronChest_121" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=800973072 groups=["interactable_chest"]]
-transform = Transform3D(0.6019514, 0, 0.7985327, 0, 1, 0, -0.7985327, 0, 0.6019514, -269.91464, 0.08, 244.85834)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -266.13, 0.08, 240.52)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3860,7 +3869,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_3pbub")
 
 [node name="IronChest_122" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=585703619 groups=["interactable_chest"]]
-transform = Transform3D(0.99719644, 0, 0.07482862, 0, 1, 0, -0.07482862, 0, 0.99719644, -183.00499, 0.08, 264.9414)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -182.1, 0.08, 264.83)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3875,7 +3884,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_bx4jl")
 
 [node name="IronChest_123" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1790157468 groups=["interactable_chest"]]
-transform = Transform3D(-0.47024313, 0, 0.8825369, 0, 1, 0, -0.8825369, 0, -0.47024313, -253.56644, 0.08, 275.59)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -255.82, 0.08, 271.84)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3890,7 +3899,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_pg6jy")
 
 [node name="IronChest_124" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=215892805 groups=["interactable_chest"]]
-transform = Transform3D(0.47024316, 0, -0.8825369, 0, 1, 0, 0.8825369, 0, 0.47024316, -242.49356, 0.08, 269.69)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -245.24, 0.08, 268.44)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3905,7 +3914,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
 shape = SubResource("BoxShape3D_oi7be")
 
 [node name="IronChest_125" type="StaticBody3D" parent="Ruong_Va_ThungDo/NormalChests" unique_id=1445279743 groups=["interactable_chest"]]
-transform = Transform3D(0.99719644, 0, 0.07482858, 0, 1, 0, -0.07482858, 0, 0.99719644, -277.06302, 0.08, 272.39438)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -278.14, 0.08, 273.82)
 metadata/interactable_kind = "normal_chest"
 metadata/loot_tier = "normal"
 metadata/region_id = 4
@@ -3922,7 +3931,7 @@ shape = SubResource("BoxShape3D_gamgj")
 [node name="SupplyClusters" type="Node3D" parent="Ruong_Va_ThungDo" unique_id=1974152725]
 
 [node name="SupplyCluster_009" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=171693574]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -286.55872, 0.08, -144.29695)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -264, 0, -138)
 
 [node name="Crate_009" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_009" unique_id=623374428 groups=["destructible_loot"]]
 transform = Transform3D(0.99544114, 0, -0.095377944, 0, 1, 0, 0.095377944, 0, 0.99544114, 0, 0, 0)
@@ -3949,7 +3958,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.506, 0)
 shape = SubResource("BoxShape3D_3mkw5")
 
 [node name="SupplyCluster_010" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=1050170200]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -188.11179, 0.08, 89.58313)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -178, 0, 100)
 
 [node name="Crate_010" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_010" unique_id=1677523241 groups=["destructible_loot"]]
 transform = Transform3D(0.9967804, 0, -0.08018003, 0, 1, 0, 0.08018003, 0, 0.9967804, 0, 0, 0)
@@ -3988,7 +3997,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46639997, 0)
 shape = SubResource("BoxShape3D_7hjvo")
 
 [node name="SupplyCluster_011" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=2117325648]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -274.93668, 0.08, 135.38309)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -259, 0, 145)
 
 [node name="Crate_011" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_011" unique_id=114236740 groups=["destructible_loot"]]
 transform = Transform3D(0.99995375, 0, 0.009619647, 0, 1, 0, -0.009619647, 0, 0.99995375, 0, 0, 0)
@@ -4015,7 +4024,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.506, 0)
 shape = SubResource("BoxShape3D_tvy7q")
 
 [node name="SupplyCluster_012" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=597220263]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -91.08179, 0.08, 151.45313)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -146, 0, 228)
 
 [node name="Crate_012" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_012" unique_id=456261793 groups=["destructible_loot"]]
 transform = Transform3D(0.9998672, 0, -0.016296202, 0, 1, 0, 0.016296202, 0, 0.9998672, 0, 0, 0)
@@ -4054,7 +4063,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46639997, 0)
 shape = SubResource("BoxShape3D_y5qil")
 
 [node name="SupplyCluster_013" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=1279877497]
-transform = Transform3D(0.7071055, 0, -0.7071081, 0, 1, 0, 0.7071081, 0, 0.7071055, -303.7667, 0.08, 240.85309)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -290, 0, 242)
 
 [node name="Crate_013" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_013" unique_id=1446080890 groups=["destructible_loot"]]
 transform = Transform3D(0.99792385, 0, 0.06440456, 0, 1, 0, -0.06440456, 0, 0.99792385, 0, 0, 0)
@@ -4081,7 +4090,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.506, 0)
 shape = SubResource("BoxShape3D_1yw7u")
 
 [node name="SupplyCluster_021" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=2104758274]
-transform = Transform3D(-0.7371235, 0, -0.67575806, 0, 1, 0, 0.67575806, 0, -0.7371235, -236.56319, 0, -124.579666)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -238, 0, -126)
 
 [node name="Crate_021" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_021" unique_id=1700670824 groups=["destructible_loot"]]
 transform = Transform3D(0.9996148, 0, 0.027754802, 0, 1, 0, -0.027754802, 0, 0.9996148, 0, 0, 0)
@@ -4108,7 +4117,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.506, 0)
 shape = SubResource("BoxShape3D_71wy4")
 
 [node name="SupplyCluster_027" type="Node3D" parent="Ruong_Va_ThungDo/SupplyClusters" unique_id=231024522]
-transform = Transform3D(-0.9778026, 0, 0.2095284, 0, 1, 0, -0.2095284, 0, -0.9778026, -214.9857, 0, -7.6933966)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -215, 0, -10)
 
 [node name="Crate_027" type="StaticBody3D" parent="Ruong_Va_ThungDo/SupplyClusters/SupplyCluster_027" unique_id=797783521 groups=["destructible_loot"]]
 transform = Transform3D(0.99853045, 0, -0.054193914, 0, 1, 0, 0.054193914, 0, 0.99853045, 0, 0, 0)
@@ -4137,673 +4146,1128 @@ shape = SubResource("BoxShape3D_j8way")
 [node name="BuiCo_TangHinh" type="Node3D" parent="." unique_id=2008971096]
 
 [node name="StealthBush_5" type="Node3D" parent="BuiCo_TangHinh" unique_id=935229460 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -242.58, 0, -124.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -262.5, 0, -127.75)
 metadata/bush_radius = 2.83
 metadata/region_id = 3
 metadata/area_style = "urban_compound"
 metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_5" unique_id=1648509829]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_8" type="Node3D" parent="BuiCo_TangHinh" unique_id=344116068 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.11, 0, 40.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -257.5, 0, -124.25)
 metadata/bush_radius = 2.48
 metadata/region_id = 3
 metadata/area_style = "urban_compound"
 metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_8" unique_id=1658880157]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_10" type="Node3D" parent="BuiCo_TangHinh" unique_id=247950788 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201.8, 0, -76.64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244.5, 0, -103.75)
 metadata/bush_radius = 2.39
 metadata/region_id = 3
 metadata/area_style = "urban_compound"
 metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_10" unique_id=1015284526]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_12" type="Node3D" parent="BuiCo_TangHinh" unique_id=1264648648 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -259.45, 0, -124.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -239.5, 0, -100.25)
 metadata/bush_radius = 2.74
 metadata/region_id = 3
 metadata/area_style = "urban_compound"
 metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_12" unique_id=588261241]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_51" type="Node3D" parent="BuiCo_TangHinh" unique_id=1737789159 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.2, 0, 113.01)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -214.5, 0, -77.75)
 metadata/bush_radius = 2.35
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_51" unique_id=1211526030]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_52" type="Node3D" parent="BuiCo_TangHinh" unique_id=262462183 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -194.73, 0, 121.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.5, 0, -74.25)
 metadata/bush_radius = 2.65
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_52" unique_id=389937598]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_53" type="Node3D" parent="BuiCo_TangHinh" unique_id=51374174 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -201.06, 0, 128.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226.5, 0, -33.75)
 metadata/bush_radius = 2.5
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_53" unique_id=1176294470]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_54" type="Node3D" parent="BuiCo_TangHinh" unique_id=332484422 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -187.52, 0, 117.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -221.5, 0, -30.25)
 metadata/bush_radius = 2.84
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_54" unique_id=1434547434]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_55" type="Node3D" parent="BuiCo_TangHinh" unique_id=852315933 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -188.66, 0, 124.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270.5, 0, 32.25)
 metadata/bush_radius = 2.6
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_55" unique_id=559158703]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_56" type="Node3D" parent="BuiCo_TangHinh" unique_id=370159367 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192.63, 0, 130.37)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265.5, 0, 35.75)
 metadata/bush_radius = 2.84
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "TÀNG KIM TRẤN"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_56" unique_id=534610763]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_57" type="Node3D" parent="BuiCo_TangHinh" unique_id=500461728 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.91, 0, 93.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -198.5, 0, 12.25)
 metadata/bush_radius = 2.76
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_57" unique_id=1424749736]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_58" type="Node3D" parent="BuiCo_TangHinh" unique_id=1086022339 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182.72, 0, 106.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -193.5, 0, 13.75)
 metadata/bush_radius = 2.76
-metadata/region_id = 4
-metadata/area_style = "ruin_rim"
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_58" unique_id=1702974038]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_59" type="Node3D" parent="BuiCo_TangHinh" unique_id=2123952189 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180.03, 0, 116.69)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -214.5, 0, 46.25)
 metadata/bush_radius = 2.99
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_59" unique_id=1507784539]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_60" type="Node3D" parent="BuiCo_TangHinh" unique_id=1632159476 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -181.66, 0, 126.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -209.5, 0, 49.75)
 metadata/bush_radius = 2.86
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_60" unique_id=985394058]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_61" type="Node3D" parent="BuiCo_TangHinh" unique_id=2095873147 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -237.84, 0, 126.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -177.5, 0, 56.25)
 metadata/bush_radius = 2.56
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_61" unique_id=429806701]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_62" type="Node3D" parent="BuiCo_TangHinh" unique_id=534923577 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -210.32, 0, 84.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.5, 0, 59.75)
 metadata/bush_radius = 2.53
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_62" unique_id=2109336404]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_63" type="Node3D" parent="BuiCo_TangHinh" unique_id=590076760 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -173.26, 0, 130.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270.5, 0, 66.25)
 metadata/bush_radius = 2.48
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_63" unique_id=733729913]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_64" type="Node3D" parent="BuiCo_TangHinh" unique_id=2074302660 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224.52, 0, 156.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -263.5, 0, 67.75)
 metadata/bush_radius = 2.59
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_64" unique_id=1972732241]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_65" type="Node3D" parent="BuiCo_TangHinh" unique_id=1241112545 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -193.87, 0, 76.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -209.5, 0, 84.25)
 metadata/bush_radius = 2.47
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_65" unique_id=720124323]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_66" type="Node3D" parent="BuiCo_TangHinh" unique_id=625606694 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -166.69, 0, 98.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.5, 0, 85.75)
 metadata/bush_radius = 2.56
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_66" unique_id=357600623]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_67" type="Node3D" parent="BuiCo_TangHinh" unique_id=1046562141 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -164.86, 0, 133.41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.5, 0, 99.25)
 metadata/bush_radius = 2.84
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_67" unique_id=776889688]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_68" type="Node3D" parent="BuiCo_TangHinh" unique_id=1579654365 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -179.33, 0, 31.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -161.5, 0, 106.75)
 metadata/bush_radius = 2.73
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_68" unique_id=318505115]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_69" type="Node3D" parent="BuiCo_TangHinh" unique_id=285387452 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -188.75, 0, 39.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -237.5, 0, 122.25)
 metadata/bush_radius = 2.38
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_69" unique_id=2086122173]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_70" type="Node3D" parent="BuiCo_TangHinh" unique_id=890557690 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.03, 0, 37.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -232.5, 0, 125.75)
 metadata/bush_radius = 2.63
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_70" unique_id=1967029177]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_71" type="Node3D" parent="BuiCo_TangHinh" unique_id=1175682407 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203.38, 0, 42.82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.5, 0, 130.25)
 metadata/bush_radius = 2.45
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_71" unique_id=824557362]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_72" type="Node3D" parent="BuiCo_TangHinh" unique_id=283867519 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.91, 0, 34.13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -179.5, 0, 133.75)
 metadata/bush_radius = 2.74
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_72" unique_id=1305289799]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_76" type="Node3D" parent="BuiCo_TangHinh" unique_id=1094827883 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.73, 0, 75.53)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -288.5, 0, 154.25)
 metadata/bush_radius = 2.78
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_76" unique_id=640453169]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_84" type="Node3D" parent="BuiCo_TangHinh" unique_id=1598403432 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -209.58, 0, 26.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283.5, 0, 155.75)
 metadata/bush_radius = 2.89
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_84" unique_id=1783979378]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_85" type="Node3D" parent="BuiCo_TangHinh" unique_id=1218329390 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.1, 0, 159.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -164.5, 0, 160.25)
 metadata/bush_radius = 2.57
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "MỎ KHO BÁU"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_85" unique_id=987664842]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_86" type="Node3D" parent="BuiCo_TangHinh" unique_id=649950774 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134.36, 0, 164.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -159.5, 0, 163.75)
 metadata/bush_radius = 2.7
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "MỎ KHO BÁU"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_86" unique_id=1214859524]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_87" type="Node3D" parent="BuiCo_TangHinh" unique_id=1833171501 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -130.7, 0, 170.53)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224.5, 0, 166.25)
 metadata/bush_radius = 2.44
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "MỎ KHO BÁU"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_87" unique_id=1477255104]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_124" type="Node3D" parent="BuiCo_TangHinh" unique_id=317525432 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.43, 0, 168.03)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -219.5, 0, 169.75)
 metadata/bush_radius = 2.58
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "MỎ KHO BÁU"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_124" unique_id=975493668]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_125" type="Node3D" parent="BuiCo_TangHinh" unique_id=398647024 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.73, 0, 194.73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.5, 0, 150.25)
 metadata/bush_radius = 2.9
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_125" unique_id=1402053075]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_126" type="Node3D" parent="BuiCo_TangHinh" unique_id=2069466876 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -99.9, 0, 199.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.5, 0, 155.75)
 metadata/bush_radius = 2.47
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_126" unique_id=2014961251]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_127" type="Node3D" parent="BuiCo_TangHinh" unique_id=1967862769 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.67, 0, 200.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.5, 0, 180.25)
 metadata/bush_radius = 2.37
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_127" unique_id=1761223791]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_128" type="Node3D" parent="BuiCo_TangHinh" unique_id=1086550488 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.93, 0, 197.71)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.5, 0, 185.75)
 metadata/bush_radius = 2.94
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_128" unique_id=773134302]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_129" type="Node3D" parent="BuiCo_TangHinh" unique_id=1189568826 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.08, 0, 203.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -186.5, 0, 190.25)
 metadata/bush_radius = 2.58
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_129" unique_id=900605565]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_130" type="Node3D" parent="BuiCo_TangHinh" unique_id=591347265 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.11, 0, 194.23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -181.5, 0, 197.75)
 metadata/bush_radius = 2.38
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_130" unique_id=1065931408]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_131" type="Node3D" parent="BuiCo_TangHinh" unique_id=88639289 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -123.42, 0, 172.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138.5, 0, 216.25)
 metadata/bush_radius = 2.75
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_131" unique_id=930588408]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_132" type="Node3D" parent="BuiCo_TangHinh" unique_id=1142870549 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -187.34, 0, 210.57)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -131.5, 0, 221.75)
 metadata/bush_radius = 2.75
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_132" unique_id=1698074512]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_133" type="Node3D" parent="BuiCo_TangHinh" unique_id=1265432057 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180.86, 0, 212.93)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190.5, 0, 238.25)
 metadata/bush_radius = 2.65
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_133" unique_id=627695500]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_134" type="Node3D" parent="BuiCo_TangHinh" unique_id=735872730 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -191.91, 0, 217.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -187.5, 0, 241.75)
 metadata/bush_radius = 2.59
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_134" unique_id=766600807]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_135" type="Node3D" parent="BuiCo_TangHinh" unique_id=1349540999 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -287.17, 0, 216.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -167.5, 0, 270.25)
 metadata/bush_radius = 2.68
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "ĐƯỜNG RAY"
+metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_135" unique_id=10529554]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_136" type="Node3D" parent="BuiCo_TangHinh" unique_id=1743255428 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280.28, 0, 216.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -162.5, 0, 273.75)
 metadata/bush_radius = 2.69
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
-metadata/nearest_poi = "ĐƯỜNG RAY"
+metadata/nearest_poi = "MỎ KHO BÁU"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_136" unique_id=1627009739]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_137" type="Node3D" parent="BuiCo_TangHinh" unique_id=837785439 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -296.98, 0, 231.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -284.5, 0, 200.25)
 metadata/bush_radius = 2.54
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_137" unique_id=944485680]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_138" type="Node3D" parent="BuiCo_TangHinh" unique_id=96872086 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -316.55, 0, 232.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -279.5, 0, 205.75)
 metadata/bush_radius = 2.41
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_138" unique_id=1965096359]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_139" type="Node3D" parent="BuiCo_TangHinh" unique_id=1528244062 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220.05, 0, 227.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244.5, 0, 208.25)
 metadata/bush_radius = 2.92
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_139" unique_id=284047888]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_140" type="Node3D" parent="BuiCo_TangHinh" unique_id=770214822 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224.18, 0, 232.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -241.5, 0, 213.75)
 metadata/bush_radius = 2.48
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_140" unique_id=858473940]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_141" type="Node3D" parent="BuiCo_TangHinh" unique_id=1744373778 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -230.4, 0, 229.63)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224.5, 0, 236.25)
 metadata/bush_radius = 2.4
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_141" unique_id=1999564840]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_142" type="Node3D" parent="BuiCo_TangHinh" unique_id=1021006683 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -237.22, 0, 228.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -219.5, 0, 237.75)
 metadata/bush_radius = 2.5
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_142" unique_id=475378399]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_143" type="Node3D" parent="BuiCo_TangHinh" unique_id=151705286 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -237.81, 0, 221.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -292.5, 0, 252.25)
 metadata/bush_radius = 2.55
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_143" unique_id=306289450]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_144" type="Node3D" parent="BuiCo_TangHinh" unique_id=248229502 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -239.66, 0, 206.74)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283.5, 0, 259.75)
 metadata/bush_radius = 2.64
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_144" unique_id=779734708]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_145" type="Node3D" parent="BuiCo_TangHinh" unique_id=1722554493 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -294.07, 0, 248.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -316.5, 0, 244.25)
 metadata/bush_radius = 2.36
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_145" unique_id=439834479]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_146" type="Node3D" parent="BuiCo_TangHinh" unique_id=488582018 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -296.41, 0, 254.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -311.5, 0, 245.75)
 metadata/bush_radius = 2.75
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_146" unique_id=752334197]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_147" type="Node3D" parent="BuiCo_TangHinh" unique_id=1208290957 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -308.57, 0, 252.61)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240.5, 0, 284.25)
 metadata/bush_radius = 2.9
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_147" unique_id=141818885]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
 
 [node name="StealthBush_148" type="Node3D" parent="BuiCo_TangHinh" unique_id=1798180442 groups=["stealth_bush_zone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -315.03, 0, 250.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -237.5, 0, 289.75)
 metadata/bush_radius = 2.39
 metadata/region_id = 4
 metadata/area_style = "ruin_rim"
 metadata/nearest_poi = "ĐƯỜNG RAY"
 
 [node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_148" unique_id=366497418]
-transform = Transform3D(1.2068965, 0, 0, 0, 1.0258621, 0, 0, 0, 1.2068965, 0, 0.6637931, 0)
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_mxeve")
 mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_301" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100001 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -261, 0, -123)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_301" unique_id=1900100002]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_302" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100003 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -243, 0, -99)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_302" unique_id=1900100004]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_303" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100005 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -216, 0, -73)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_303" unique_id=1900100006]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_304" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100007 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -223, 0, -35)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_304" unique_id=1900100008]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_305" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100009 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -269, 0, 37)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "GIÁO ĐƯỜNG HUYẾT SẮC"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_305" unique_id=1900100010]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_306" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100011 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195, 0, 10)
+metadata/bush_radius = 2.75
+metadata/region_id = 3
+metadata/area_style = "urban_compound"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_306" unique_id=1900100012]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_307" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100013 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -213, 0, 51)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_307" unique_id=1900100014]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_308" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100015 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -176, 0, 61)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_308" unique_id=1900100016]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_309" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100017 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 0, 62)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_309" unique_id=1900100018]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_310" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100019 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208, 0, 88)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_310" unique_id=1900100020]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_311" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100021 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -168, 0, 100)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_311" unique_id=1900100022]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_312" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100023 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -236, 0, 127)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_312" unique_id=1900100024]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_313" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100025 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183, 0, 135)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_313" unique_id=1900100026]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_314" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100027 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -287, 0, 158)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_314" unique_id=1900100028]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_315" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100029 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -163, 0, 165)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_315" unique_id=1900100030]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_316" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100031 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -223, 0, 171)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "TÀNG KIM TRẤN"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_316" unique_id=1900100032]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_317" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100033 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 0, 154)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_317" unique_id=1900100034]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_318" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100035 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125, 0, 184)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_318" unique_id=1900100036]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_319" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100037 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183, 0, 187)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_319" unique_id=1900100038]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_320" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100039 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, 220)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_320" unique_id=1900100040]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_321" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100041 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -194, 0, 237)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_321" unique_id=1900100042]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_322" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100043 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -166, 0, 275)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "MỎ KHO BÁU"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_322" unique_id=1900100044]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_323" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100045 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -281, 0, 202)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_323" unique_id=1900100046]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_324" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100047 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, 210)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_324" unique_id=1900100048]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_325" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100049 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -223, 0, 232)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_325" unique_id=1900100050]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_326" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100051 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283, 0, 255)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_326" unique_id=1900100052]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_327" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100053 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -315, 0, 248)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_327" unique_id=1900100054]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="StealthBush_328" type="Node3D" parent="BuiCo_TangHinh" unique_id=1900100055 groups=["stealth_bush_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -242, 0, 288)
+metadata/bush_radius = 2.75
+metadata/region_id = 4
+metadata/area_style = "ruin_rim"
+metadata/nearest_poi = "ĐƯỜNG RAY"
+
+[node name="BushVisual" type="MeshInstance3D" parent="BuiCo_TangHinh/StealthBush_328" unique_id=1900100056]
+transform = Transform3D(1.75, 0, 0, 0, 1.35, 0, 0, 0, 1.75, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_mxeve")
+mesh = SubResource("ArrayMesh_l7ly0")
+
+[node name="Cay_Va_TrangTri" type="Node3D" parent="." unique_id=1900200000]
+
+[node name="KnightStatue_GateL" parent="Cay_Va_TrangTri" unique_id=1900100057 instance=ExtResource("15_statue")]
+transform = Transform3D(1.1314, 0, 1.1314, 0, 1.6, 0, -1.1314, 0, 1.1314, -247, 0, -27)
+
+[node name="KnightStatue_GateR" parent="Cay_Va_TrangTri" unique_id=1900100058 instance=ExtResource("15_statue")]
+transform = Transform3D(1.1314, 0, 1.1314, 0, 1.6, 0, -1.1314, 0, 1.1314, -258, 0, -16)
+
+[node name="StreetLamp_Cath_1" parent="Cay_Va_TrangTri" unique_id=1900100059 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8839, 0, 0.8839, 0, 1.25, 0, -0.8839, 0, 0.8839, -236, 0, -20)
+
+[node name="StreetLamp_Cath_2" parent="Cay_Va_TrangTri" unique_id=1900100060 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8839, 0, 0.8839, 0, 1.25, 0, -0.8839, 0, 0.8839, -250, 0, -8)
+
+[node name="StreetLamp_Cath_N" parent="Cay_Va_TrangTri" unique_id=1900100061 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8839, 0, -0.8839, 0, 1.25, 0, 0.8839, 0, 0.8839, -242, 0, -94)
+
+[node name="CrimsonCypress_01" parent="Cay_Va_TrangTri" unique_id=1900100062 instance=ExtResource("21_cypress")]
+transform = Transform3D(1.1108, 0, 0.2976, 0, 1.15, 0, -0.2976, 0, 1.1108, -268, 0, -124)
+
+[node name="CrimsonCypress_02" parent="Cay_Va_TrangTri" unique_id=1900100063 instance=ExtResource("21_cypress")]
+transform = Transform3D(0.5071, 0, 1.0876, 0, 1.2, 0, -1.0876, 0, 0.5071, -224, 0, -88)
+
+[node name="CrimsonCypress_03" parent="Cay_Va_TrangTri" unique_id=1900100064 instance=ExtResource("21_cypress")]
+transform = Transform3D(-0.575, 0, 0.9959, 0, 1.15, 0, -0.9959, 0, -0.575, -300, 0, -20)
+
+[node name="CrimsonCypress_04" parent="Cay_Va_TrangTri" unique_id=1900100065 instance=ExtResource("21_cypress")]
+transform = Transform3D(-0.9526, 0, -0.55, 0, 1.1, 0, 0.55, 0, -0.9526, -274, 0, 14)
+
+[node name="CrimsonCypress_05" parent="Cay_Va_TrangTri" unique_id=1900100066 instance=ExtResource("21_cypress")]
+transform = Transform3D(0.881, 0, 0.7392, 0, 1.15, 0, -0.7392, 0, 0.881, -236, 0, 4)
+
+[node name="CrimsonCypress_06" parent="Cay_Va_TrangTri" unique_id=1900100067 instance=ExtResource("21_cypress")]
+transform = Transform3D(-1.1954, 0, 0.1046, 0, 1.2, 0, -0.1046, 0, -1.1954, -208, 0, -48)
+
+[node name="StreetLamp_TKT_1" parent="Cay_Va_TrangTri" unique_id=1900100068 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8485, 0, 0.8485, 0, 1.2, 0, -0.8485, 0, 0.8485, -216, 0, 98)
+
+[node name="StreetLamp_TKT_2" parent="Cay_Va_TrangTri" unique_id=1900100069 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8485, 0, -0.8485, 0, 1.2, 0, 0.8485, 0, 0.8485, -196, 0, 124)
+
+[node name="StreetLamp_TKT_3" parent="Cay_Va_TrangTri" unique_id=1900100070 instance=ExtResource("16_lamp")]
+transform = Transform3D(0.8485, 0, 0.8485, 0, 1.2, 0, -0.8485, 0, 0.8485, -236, 0, 132)
+
+[node name="MarketCounter_TKT_1" parent="Cay_Va_TrangTri" unique_id=1900100071 instance=ExtResource("17_market")]
+transform = Transform3D(0.8132, 0, -0.8132, 0, 1.15, 0, 0.8132, 0, 0.8132, -192, 0, 104)
+
+[node name="MarketCounter_TKT_2" parent="Cay_Va_TrangTri" unique_id=1900100072 instance=ExtResource("17_market")]
+transform = Transform3D(0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, 0.8132, -210, 0, 126)
+
+[node name="StonePlanter_TKT_1" parent="Cay_Va_TrangTri" unique_id=1900100073 instance=ExtResource("18_planter")]
+transform = Transform3D(0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, 0.8132, -182, 0, 116)
+
+[node name="StonePlanter_TKT_2" parent="Cay_Va_TrangTri" unique_id=1900100074 instance=ExtResource("18_planter")]
+transform = Transform3D(0.8132, 0, -0.8132, 0, 1.15, 0, 0.8132, 0, 0.8132, -238, 0, 88)
+
+[node name="Barricade_TKT_1" parent="Cay_Va_TrangTri" unique_id=1900100075 instance=ExtResource("20_barric")]
+transform = Transform3D(0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, 0.8132, -260, 0, 94)
+
+[node name="Barricade_TKT_2" parent="Cay_Va_TrangTri" unique_id=1900100076 instance=ExtResource("20_barric")]
+transform = Transform3D(0.8132, 0, -0.8132, 0, 1.15, 0, 0.8132, 0, 0.8132, -162, 0, 136)
+
+[node name="OakGreen_TKT_01" parent="Cay_Va_TrangTri" unique_id=1900100077 instance=ExtResource("22_oak_g")]
+transform = Transform3D(0.9959, 0, 0.575, 0, 1.15, 0, -0.575, 0, 0.9959, -216, 0, 54)
+
+[node name="OakGreen_TKT_02" parent="Cay_Va_TrangTri" unique_id=1900100078 instance=ExtResource("22_oak_g")]
+transform = Transform3D(-0.3762, 0, 1.0337, 0, 1.1, 0, -1.0337, 0, -0.3762, -172, 0, 84)
+
+[node name="OakGreen_TKT_03" parent="Cay_Va_TrangTri" unique_id=1900100079 instance=ExtResource("22_oak_g")]
+transform = Transform3D(-1.0806, 0, -0.3933, 0, 1.15, 0, 0.3933, 0, -1.0806, -290, 0, 124)
+
+[node name="OakGreen_TKT_04" parent="Cay_Va_TrangTri" unique_id=1900100080 instance=ExtResource("22_oak_g")]
+transform = Transform3D(0.3106, 0, 1.1591, 0, 1.2, 0, -1.1591, 0, 0.3106, -168, 0, 166)
+
+[node name="OakGreen_TKT_05" parent="Cay_Va_TrangTri" unique_id=1900100081 instance=ExtResource("22_oak_g")]
+transform = Transform3D(-0.9959, 0, 0.575, 0, 1.15, 0, -0.575, 0, -0.9959, -234, 0, 174)
+
+[node name="OakGold_TKT_01" parent="Cay_Va_TrangTri" unique_id=1900100082 instance=ExtResource("23_oak_y")]
+transform = Transform3D(0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, 0.8132, -152, 0, 108)
+
+[node name="OakGold_TKT_02" parent="Cay_Va_TrangTri" unique_id=1900100083 instance=ExtResource("23_oak_y")]
+transform = Transform3D(-0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, -0.8132, -268, 0, 170)
+
+[node name="MineCart_MKB_1" parent="Cay_Va_TrangTri" unique_id=1900100084 instance=ExtResource("19_cart")]
+transform = Transform3D(0.8839, 0, 0.8839, 0, 1.25, 0, -0.8839, 0, 0.8839, -164, 0, 220)
+
+[node name="MineCart_MKB_2" parent="Cay_Va_TrangTri" unique_id=1900100085 instance=ExtResource("19_cart")]
+transform = Transform3D(0.8839, 0, -0.8839, 0, 1.25, 0, 0.8839, 0, 0.8839, -198, 0, 254)
+
+[node name="MineCart_DR_1" parent="Cay_Va_TrangTri" unique_id=1900100086 instance=ExtResource("19_cart")]
+transform = Transform3D(0.8839, 0, 0.8839, 0, 1.25, 0, -0.8839, 0, 0.8839, -264, 0, 264)
+
+[node name="MineCart_DR_2" parent="Cay_Va_TrangTri" unique_id=1900100087 instance=ExtResource("19_cart")]
+transform = Transform3D(1.2074, 0, 0.3235, 0, 1.25, 0, -0.3235, 0, 1.2074, -288, 0, 230)
+
+[node name="Barricade_MKB_1" parent="Cay_Va_TrangTri" unique_id=1900100088 instance=ExtResource("20_barric")]
+transform = Transform3D(0.8132, 0, 0.8132, 0, 1.15, 0, -0.8132, 0, 0.8132, -124, 0, 198)
+
+[node name="Barricade_DR_1" parent="Cay_Va_TrangTri" unique_id=1900100089 instance=ExtResource("20_barric")]
+transform = Transform3D(0.8132, 0, -0.8132, 0, 1.15, 0, 0.8132, 0, 0.8132, -236, 0, 252)
+
+[node name="OakGreen_MKB_01" parent="Cay_Va_TrangTri" unique_id=1900100090 instance=ExtResource("22_oak_g")]
+transform = Transform3D(0.7392, 0, 0.881, 0, 1.15, 0, -0.881, 0, 0.7392, -172, 0, 196)
+
+[node name="OakGreen_MKB_02" parent="Cay_Va_TrangTri" unique_id=1900100091 instance=ExtResource("22_oak_g")]
+transform = Transform3D(-1.0806, 0, 0.3933, 0, 1.15, 0, -0.3933, 0, -1.0806, -132, 0, 228)
+
+[node name="OakGold_MKB_01" parent="Cay_Va_TrangTri" unique_id=1900100092 instance=ExtResource("23_oak_y")]
+transform = Transform3D(0.1002, 0, 1.1456, 0, 1.15, 0, -1.1456, 0, 0.1002, -170, 0, 282)
+
+[node name="OakGreen_DR_01" parent="Cay_Va_TrangTri" unique_id=1900100093 instance=ExtResource("22_oak_g")]
+transform = Transform3D(1.0806, 0, 0.3933, 0, 1.15, 0, -0.3933, 0, 1.0806, -280, 0, 198)
+
+[node name="OakGreen_DR_02" parent="Cay_Va_TrangTri" unique_id=1900100094 instance=ExtResource("22_oak_g")]
+transform = Transform3D(-0.881, 0, 0.7392, 0, 1.15, 0, -0.7392, 0, -0.881, -242, 0, 292)
+
+[node name="OakGold_DR_01" parent="Cay_Va_TrangTri" unique_id=1900100095 instance=ExtResource("23_oak_y")]
+transform = Transform3D(-0.7392, 0, -0.881, 0, 1.15, 0, 0.881, 0, -0.7392, -312, 0, 260)

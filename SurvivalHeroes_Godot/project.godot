@@ -12,12 +12,14 @@ config_version=5
 
 config/name="Survival Heroes 3D"
 config/description="Du an moi tinh: Boc tach ban do 2D -> dung Map 3D bang @tool GDScript + Clean Architecture C# + Photon Cloud"
-run/main_scene="res://scenes/playtest/PlaytestMap720.tscn"
+run/main_scene="res://scenes/ui/Login.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]
 
 GodotPhotonService="*res://scripts/network/PhotonBridge/GodotPhotonService.cs"
+Talo="*uid://bpmdn8oc34pg7"
+TaloService="*res://scripts/services/TaloService.cs"
 
 [display]
 
@@ -30,6 +32,10 @@ window/vsync/vsync_mode=0
 [dotnet]
 
 project/assembly_name="SurvivalHeroesFresh"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/talo/plugin.cfg")
 
 [physics]
 

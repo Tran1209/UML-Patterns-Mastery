@@ -1,9 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3 uid="uid://r523edl06hrq"]
 
-[ext_resource type="Script" path="res://scripts/playtest/Map720PlaytestController.gd" id="1_ctrl"]
+[ext_resource type="Script" uid="uid://du1d6nvfprd7h" path="res://scripts/playtest/Map720PlaytestController.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/world/Map720.tscn" id="2_map720"]
+[ext_resource type="Script" path="res://scripts/ui/ArenaHudHost.cs" id="3_hud_host"]
 
-[node name="PlaytestMap720" type="Node3D"]
+[node name="PlaytestMap720" type="Node3D" unique_id=1202724245]
 script = ExtResource("1_ctrl")
 
-[node name="Map720" parent="." instance=ExtResource("2_map720")]
+[node name="Map720" parent="." unique_id=896850711 instance=ExtResource("2_map720")]
+
+[node name="ArenaHudHost" type="Node" parent="."]
+script = ExtResource("3_hud_host")

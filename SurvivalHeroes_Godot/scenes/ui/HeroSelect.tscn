@@ -1,0 +1,1371 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HeroSelectController.cs" id="1_hero_ctrl"]
+[ext_resource type="Script" path="res://scripts/ui/HeroRadarChartView.cs" id="2_radar_view"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui/settings.png" id="3_icon_settings"]
+
+[sub_resource type="Environment" id="Env_hero_stage"]
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.66, 0.8, 1)
+ambient_light_energy = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedestal_stone"]
+albedo_color = Color(0.24, 0.27, 0.34, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_base"]
+top_radius = 1.08
+bottom_radius = 1.24
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_cap"]
+top_radius = 0.96
+bottom_radius = 1.02
+height = 0.06
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedestal_trim"]
+albedo_color = Color(0.85, 0.68, 0.3, 1)
+metallic = 0.65
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.92, 0.74, 0.28, 1)
+emission_energy_multiplier = 0.75
+
+[sub_resource type="TorusMesh" id="Mesh_pedestal_ring"]
+inner_radius = 0.88
+outer_radius = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_robe"]
+albedo_color = Color(0.14, 0.34, 0.72, 1)
+metallic = 0.08
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="Mesh_player_robe"]
+top_radius = 0.28
+bottom_radius = 0.55
+height = 1.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_gold"]
+albedo_color = Color(0.95, 0.78, 0.22, 1)
+metallic = 0.75
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_player_belt"]
+top_radius = 0.38
+bottom_radius = 0.4
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_skin"]
+albedo_color = Color(0.96, 0.8, 0.66, 1)
+roughness = 0.65
+
+[sub_resource type="SphereMesh" id="Mesh_player_head"]
+radius = 0.28
+height = 0.56
+
+[sub_resource type="CylinderMesh" id="Mesh_hat_brim"]
+top_radius = 0.55
+bottom_radius = 0.58
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="Mesh_hat_cone"]
+top_radius = 0.03
+bottom_radius = 0.34
+height = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_staff_wood"]
+albedo_color = Color(0.36, 0.22, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_staff_shaft"]
+top_radius = 0.045
+bottom_radius = 0.055
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_staff_crystal"]
+albedo_color = Color(0.3, 0.95, 1, 1)
+metallic = 0.1
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.2, 0.9, 1, 1)
+emission_energy_multiplier = 3.4
+
+[sub_resource type="SphereMesh" id="Mesh_staff_crystal"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnNormal"]
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnHover"]
+bg_color = Color(0.137255, 0.203922, 0.352941, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PanelNavy"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CrestBadge"]
+bg_color = Color(0.117647, 0.176471, 0.309804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SkillDescBox"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.0509804, 0.0823529, 0.156863, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.321569, 0.419608, 0.6, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_NameBox"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0823529, 0.12549, 0.219608, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_NameInputNormal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0470588, 0.0784314, 0.14902, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.415686, 0.501961, 0.654902, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_NameInputFocus"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0588235, 0.0941176, 0.180392, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_RandomBtn"]
+bg_color = Color(0.160784, 0.235294, 0.396078, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BackBtnNormal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.32)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BackBtnHover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.137255, 0.203922, 0.352941, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnNormal"]
+bg_color = Color(0.898039, 0.603922, 0.156863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.976471, 0.87451, 0.545098, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnPressed"]
+bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnHover"]
+bg_color = Color(0.956863, 0.682353, 0.219608, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(1, 0.945098, 0.721569, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SegFilled"]
+bg_color = Color(0.952941, 0.768627, 0.282353, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SegEmpty"]
+bg_color = Color(0.180392, 0.235294, 0.352941, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ClassCardNormal"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.380392, 0.466667, 0.631373, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ClassCardHover"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.129412, 0.192157, 0.337255, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ClassCardActive"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.160784, 0.239216, 0.415686, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.992157, 0.886275, 0.486275, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.952941, 0.788235, 0.411765, 0.38)
+shadow_size = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeWarrior"]
+bg_color = Color(0.210824, 0.154353, 0.0555294, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.878431, 0.643137, 0.231373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeMage"]
+bg_color = Color(0.0527059, 0.177882, 0.233412, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeAssassin"]
+bg_color = Color(0.158118, 0.08, 0.232471, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.658824, 0.333333, 0.968627, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeArcher"]
+bg_color = Color(0.0489412, 0.199529, 0.144, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.203922, 0.827451, 0.6, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SkillPreviewSelected"]
+bg_color = Color(0.00266667, 0.176, 0.265333, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.93, 0.58, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SkillPreviewNormal"]
+bg_color = Color(0.0746667, 0.252, 0.330667, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.788, 0.976, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="HeroSelect" type="Control" unique_id=1212378797]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hero_ctrl")
+
+[node name="BackgroundPlaceholder" type="ColorRect" parent="." unique_id=938277289]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.113725, 0.172549, 0.278431, 1)
+
+[node name="CenterSpotlightBackdrop" type="ColorRect" parent="." unique_id=1349662417]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_right = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.168627, 0.247059, 0.392157, 0.38)
+
+[node name="CenterStageViewport" type="SubViewportContainer" parent="." unique_id=1765819679]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -290.0
+offset_right = 240.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="HeroSubViewport" type="SubViewport" parent="CenterStageViewport" unique_id=1938733894]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(480, 510)
+render_target_update_mode = 4
+
+[node name="HeroStage3D" type="Node3D" parent="CenterStageViewport/HeroSubViewport" unique_id=1332059856]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=1092021069]
+environment = SubResource("Env_hero_stage")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=1871710010]
+transform = Transform3D(0.8678192, -0.2887048, 0.40440002, 0, 0.8138785, 0.58103514, -0.4968801, -0.5042334, 0.70629936, 2.5, 4.5, 3.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.35
+
+[node name="RimLight" type="OmniLight3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=2124947867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.3, -1.8)
+light_color = Color(0.35, 0.82, 1, 1)
+light_energy = 1.8
+omni_range = 8.0
+
+[node name="HeroCamera3D" type="Camera3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=1979134043]
+transform = Transform3D(1, 0, 0, 0, 0.9915619, 0.12963414, 0, -0.12963414, 0.9915619, 0, 1.56, 4.45)
+current = true
+fov = 38.0
+
+[node name="PedestalGroup" type="Node3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=1290546813]
+
+[node name="PedestalBase" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/PedestalGroup" unique_id=1944561234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+material_override = SubResource("Mat_pedestal_stone")
+mesh = SubResource("Mesh_pedestal_base")
+
+[node name="PedestalCap" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/PedestalGroup" unique_id=1723697043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("Mat_pedestal_stone")
+mesh = SubResource("Mesh_pedestal_cap")
+
+[node name="PedestalRing" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/PedestalGroup" unique_id=1589141795]
+transform = Transform3D(1, 0, 0, 0, 0.16, 0, 0, 0, 1, 0, 0.045, 0)
+material_override = SubResource("Mat_pedestal_trim")
+mesh = SubResource("Mesh_pedestal_ring")
+
+[node name="HeroModelPivot" type="Node3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D" unique_id=2010425631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+
+[node name="MageVisual3D" type="Node3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot" unique_id=1183164829]
+transform = Transform3D(0.97589743, 0, -0.21822962, 0, 1, 0, 0.21822962, 0, 0.97589743, 0, 0, 0)
+
+[node name="Robe" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=1237890695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_player_robe")
+
+[node name="GoldBelt" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=1509909281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+material_override = SubResource("Mat_player_gold")
+mesh = SubResource("Mesh_player_belt")
+
+[node name="Head" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=800975480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+material_override = SubResource("Mat_player_skin")
+mesh = SubResource("Mesh_player_head")
+
+[node name="HatBrim" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=733440756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_hat_brim")
+
+[node name="HatCone" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=783477013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_hat_cone")
+
+[node name="StaffGroup" type="Node3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D" unique_id=1882965033]
+transform = Transform3D(0.9902681, 0.13917276, 0, -0.13503873, 0.9608529, -0.2419218, -0.033668924, 0.23956744, 0.9702957, 0.56, 0.95, 0.25)
+
+[node name="StaffShaft" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D/StaffGroup" unique_id=1840517792]
+material_override = SubResource("Mat_staff_wood")
+mesh = SubResource("Mesh_staff_shaft")
+
+[node name="StaffCrystal" type="MeshInstance3D" parent="CenterStageViewport/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D/StaffGroup" unique_id=1558852439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+material_override = SubResource("Mat_staff_crystal")
+cast_shadow = 0
+mesh = SubResource("Mesh_staff_crystal")
+
+[node name="TopLeftHeader" type="HBoxContainer" parent="." unique_id=1789885992]
+layout_mode = 1
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 420.0
+offset_bottom = 66.0
+theme_override_constants/separation = 14
+
+[node name="BtnTopBack" type="Button" parent="TopLeftHeader" unique_id=1712457358]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+text = "←"
+
+[node name="TitleLabel" type="Label" parent="TopLeftHeader" unique_id=676712973]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.976471, 0.890196, 0.658824, 1)
+theme_override_colors/font_outline_color = Color(0.0862745, 0.105882, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 25
+text = "CHỌN NHÂN VẬT"
+vertical_alignment = 1
+
+[node name="TopRightBar" type="HBoxContainer" parent="." unique_id=960490761]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = 66.0
+grow_horizontal = 0
+alignment = 2
+
+[node name="SettingsButton" type="Button" parent="TopRightBar" unique_id=1576007887]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Cài Đặt"
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+icon = ExtResource("3_icon_settings")
+icon_alignment = 1
+
+[node name="LeftInfoPanel" type="PanelContainer" parent="." unique_id=1400875559]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 84.0
+offset_right = 392.0
+offset_bottom = -92.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelNavy")
+
+[node name="InfoVBox" type="VBoxContainer" parent="LeftInfoPanel" unique_id=2084638274]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ClassHeaderRow" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox" unique_id=1943718506]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ClassCrestBadge" type="PanelContainer" parent="LeftInfoPanel/InfoVBox/ClassHeaderRow" unique_id=1694409886]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_CrestBadge")
+
+[node name="CrestCodeLabel" type="Label" parent="LeftInfoPanel/InfoVBox/ClassHeaderRow/ClassCrestBadge" unique_id=8025918]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 17
+text = "PS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleCol" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/ClassHeaderRow" unique_id=1883970269]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="ClassTitleLabel" type="Label" parent="LeftInfoPanel/InfoVBox/ClassHeaderRow/TitleCol" unique_id=975277584]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.988235, 0.858824, 0.45098, 1)
+theme_override_colors/font_outline_color = Color(0.0862745, 0.105882, 0.164706, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 24
+text = "PHÁP SƯ"
+
+[node name="ClassEnglishLabel" type="Label" parent="LeftInfoPanel/InfoVBox/ClassHeaderRow/TitleCol" unique_id=1912466589]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678431, 0.752941, 0.878431, 1)
+theme_override_font_sizes/font_size = 12
+text = "MAGE"
+
+[node name="ClassDescLabel" type="Label" parent="LeftInfoPanel/InfoVBox" unique_id=1792392943]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.976471, 0.96)
+theme_override_font_sizes/font_size = 13
+text = "Bậc thầy điều khiển năng lượng Aether cổ đại, tung ra những đòn phép thuật tầm xa bùng nổ sát thương diện rộng."
+autowrap_mode = 3
+
+[node name="StatsRow" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox" unique_id=117041846]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RadarChart" type="Control" parent="LeftInfoPanel/InfoVBox/StatsRow" unique_id=348425997]
+custom_minimum_size = Vector2(132, 132)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_radar_view")
+
+[node name="StatBarsVBox" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow" unique_id=862257439]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+
+[node name="StatRow_0" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.890196, 0.921569, 0.972549, 1)
+theme_override_font_sizes/font_size = 12
+text = "Tấn công"
+
+[node name="SegBox" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Seg0" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg1" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg2" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg3" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg4" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_0/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="StatRow_1" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.890196, 0.921569, 0.972549, 1)
+theme_override_font_sizes/font_size = 12
+text = "Phòng thủ"
+
+[node name="SegBox" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Seg0" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg1" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg2" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="Seg3" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="Seg4" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_1/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="StatRow_2" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.890196, 0.921569, 0.972549, 1)
+theme_override_font_sizes/font_size = 12
+text = "Tốc độ"
+
+[node name="SegBox" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Seg0" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg1" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg2" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg3" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="Seg4" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_2/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="StatRow_3" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.890196, 0.921569, 0.972549, 1)
+theme_override_font_sizes/font_size = 12
+text = "Độ khó"
+
+[node name="SegBox" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Seg0" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg1" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg2" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegFilled")
+
+[node name="Seg3" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="Seg4" type="Panel" parent="LeftInfoPanel/InfoVBox/StatsRow/StatBarsVBox/StatRow_3/SegBox"]
+custom_minimum_size = Vector2(16, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_SegEmpty")
+
+[node name="SkillsHeaderLabel" type="Label" parent="LeftInfoPanel/InfoVBox" unique_id=1533307344]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 12
+text = "BỘ KỸ NĂNG"
+
+[node name="SkillsRow" type="HBoxContainer" parent="LeftInfoPanel/InfoVBox" unique_id=1573023374]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SkillCol_0" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/SkillsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BtnSkill" type="Button" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_0"]
+custom_minimum_size = Vector2(62, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_SkillPreviewSelected")
+theme_override_styles/pressed = SubResource("StyleBox_SkillPreviewSelected")
+theme_override_styles/hover = SubResource("StyleBox_SkillPreviewSelected")
+text = "Q"
+
+[node name="ShortLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_0"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.886275, 0.956863, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "Kỹ năng 1"
+horizontal_alignment = 1
+
+[node name="SkillCol_1" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/SkillsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BtnSkill" type="Button" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_1"]
+custom_minimum_size = Vector2(62, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_SkillPreviewNormal")
+theme_override_styles/pressed = SubResource("StyleBox_SkillPreviewSelected")
+theme_override_styles/hover = SubResource("StyleBox_SkillPreviewSelected")
+text = "W"
+
+[node name="ShortLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.886275, 0.956863, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "Kỹ năng 2"
+horizontal_alignment = 1
+
+[node name="SkillCol_2" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/SkillsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BtnSkill" type="Button" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_2"]
+custom_minimum_size = Vector2(62, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_SkillPreviewNormal")
+theme_override_styles/pressed = SubResource("StyleBox_SkillPreviewSelected")
+theme_override_styles/hover = SubResource("StyleBox_SkillPreviewSelected")
+text = "E"
+
+[node name="ShortLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.886275, 0.956863, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "Nội tại"
+horizontal_alignment = 1
+
+[node name="SkillCol_3" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/SkillsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BtnSkill" type="Button" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_3"]
+custom_minimum_size = Vector2(62, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_SkillPreviewNormal")
+theme_override_styles/pressed = SubResource("StyleBox_SkillPreviewSelected")
+theme_override_styles/hover = SubResource("StyleBox_SkillPreviewSelected")
+text = "R"
+
+[node name="ShortLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillsRow/SkillCol_3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.886275, 0.956863, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "Tuyệt chiêu"
+horizontal_alignment = 1
+
+[node name="SkillDescPanel" type="PanelContainer" parent="LeftInfoPanel/InfoVBox" unique_id=1325011524]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_SkillDescBox")
+
+[node name="SkillDescVBox" type="VBoxContainer" parent="LeftInfoPanel/InfoVBox/SkillDescPanel" unique_id=1309913131]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SkillNameLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillDescPanel/SkillDescVBox" unique_id=814513383]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 13
+text = "[Q] Lướt Chém Aether"
+
+[node name="SkillEffectLabel" type="Label" parent="LeftInfoPanel/InfoVBox/SkillDescPanel/SkillDescVBox" unique_id=681670488]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.894118, 0.968627, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "Dịch chuyển ngắn về phía trước và phóng luồng năng lượng xuyên mục tiêu."
+autowrap_mode = 3
+
+[node name="BottomCenterNameBox" type="PanelContainer" parent="." unique_id=1529143542]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -104.0
+offset_right = 168.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_NameBox")
+
+[node name="NameVBox" type="VBoxContainer" parent="BottomCenterNameBox" unique_id=1094748839]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NameTitleLabel" type="Label" parent="BottomCenterNameBox/NameVBox" unique_id=1217846619]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 12
+text = "TÊN NHÂN VẬT"
+horizontal_alignment = 1
+
+[node name="NameInputRow" type="HBoxContainer" parent="BottomCenterNameBox/NameVBox" unique_id=1010216410]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameInput" type="LineEdit" parent="BottomCenterNameBox/NameVBox/NameInputRow" unique_id=1048898041]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_NameInputNormal")
+theme_override_styles/focus = SubResource("StyleBox_NameInputFocus")
+text = "Trung Kiên"
+placeholder_text = "Nhập tên nhân vật..."
+alignment = 1
+max_length = 20
+
+[node name="BtnRandomName" type="Button" parent="BottomCenterNameBox/NameVBox/NameInputRow" unique_id=1682264301]
+custom_minimum_size = Vector2(58, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBox_RandomBtn")
+theme_override_styles/pressed = SubResource("StyleBox_RandomBtn")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+text = "NGẪU"
+
+[node name="RightClassPanel" type="VBoxContainer" parent="." unique_id=333630261]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = 104.0
+offset_right = -24.0
+offset_bottom = -114.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="BtnClass_warrior" type="Button" parent="RightClassPanel"]
+custom_minimum_size = Vector2(280, 86)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_ClassCardNormal")
+theme_override_styles/pressed = SubResource("StyleBox_ClassCardActive")
+theme_override_styles/hover = SubResource("StyleBox_ClassCardHover")
+
+[node name="Row" type="HBoxContainer" parent="RightClassPanel/BtnClass_warrior"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Badge" type="PanelContainer" parent="RightClassPanel/BtnClass_warrior/Row"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeWarrior")
+
+[node name="Emblem" type="Label" parent="RightClassPanel/BtnClass_warrior/Row/Badge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "CB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextCol" type="VBoxContainer" parent="RightClassPanel/BtnClass_warrior/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="VnName" type="Label" parent="RightClassPanel/BtnClass_warrior/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.980392, 0.988235, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "CHIẾN BINH"
+
+[node name="EnName" type="Label" parent="RightClassPanel/BtnClass_warrior/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.737255, 0.803922, 0.913725, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "WARRIOR"
+
+[node name="BtnClass_mage" type="Button" parent="RightClassPanel"]
+custom_minimum_size = Vector2(280, 86)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_ClassCardActive")
+theme_override_styles/pressed = SubResource("StyleBox_ClassCardActive")
+theme_override_styles/hover = SubResource("StyleBox_ClassCardActive")
+
+[node name="Row" type="HBoxContainer" parent="RightClassPanel/BtnClass_mage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Badge" type="PanelContainer" parent="RightClassPanel/BtnClass_mage/Row"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeMage")
+
+[node name="Emblem" type="Label" parent="RightClassPanel/BtnClass_mage/Row/Badge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "PS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextCol" type="VBoxContainer" parent="RightClassPanel/BtnClass_mage/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="VnName" type="Label" parent="RightClassPanel/BtnClass_mage/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.980392, 0.988235, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "PHÁP SƯ"
+
+[node name="EnName" type="Label" parent="RightClassPanel/BtnClass_mage/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.737255, 0.803922, 0.913725, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "MAGE"
+
+[node name="BtnClass_assassin" type="Button" parent="RightClassPanel"]
+custom_minimum_size = Vector2(280, 86)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_ClassCardNormal")
+theme_override_styles/pressed = SubResource("StyleBox_ClassCardActive")
+theme_override_styles/hover = SubResource("StyleBox_ClassCardHover")
+
+[node name="Row" type="HBoxContainer" parent="RightClassPanel/BtnClass_assassin"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Badge" type="PanelContainer" parent="RightClassPanel/BtnClass_assassin/Row"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeAssassin")
+
+[node name="Emblem" type="Label" parent="RightClassPanel/BtnClass_assassin/Row/Badge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "ST"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextCol" type="VBoxContainer" parent="RightClassPanel/BtnClass_assassin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="VnName" type="Label" parent="RightClassPanel/BtnClass_assassin/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.980392, 0.988235, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "SÁT THỦ"
+
+[node name="EnName" type="Label" parent="RightClassPanel/BtnClass_assassin/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.737255, 0.803922, 0.913725, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "ASSASSIN"
+
+[node name="BtnClass_archer" type="Button" parent="RightClassPanel"]
+custom_minimum_size = Vector2(280, 86)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_ClassCardNormal")
+theme_override_styles/pressed = SubResource("StyleBox_ClassCardActive")
+theme_override_styles/hover = SubResource("StyleBox_ClassCardHover")
+
+[node name="Row" type="HBoxContainer" parent="RightClassPanel/BtnClass_archer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Badge" type="PanelContainer" parent="RightClassPanel/BtnClass_archer/Row"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeArcher")
+
+[node name="Emblem" type="Label" parent="RightClassPanel/BtnClass_archer/Row/Badge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "XT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextCol" type="VBoxContainer" parent="RightClassPanel/BtnClass_archer/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="VnName" type="Label" parent="RightClassPanel/BtnClass_archer/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.980392, 0.988235, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "XẠ THỦ"
+
+[node name="EnName" type="Label" parent="RightClassPanel/BtnClass_archer/Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.737255, 0.803922, 0.913725, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "ARCHER"
+
+[node name="BtnBottomBack" type="Button" parent="." unique_id=1929858736]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -74.0
+offset_right = 204.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_hover_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_BackBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_BackBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_BackBtnHover")
+text = "←  QUAY LẠI"
+
+[node name="BtnEnterGame" type="Button" parent="." unique_id=1116183832]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = -86.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.988235, 0.901961, 1)
+theme_override_colors/font_outline_color = Color(0.419608, 0.231373, 0.0313726, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_EnterBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_EnterBtnPressed")
+theme_override_styles/hover = SubResource("StyleBox_EnterBtnHover")
+text = "VÀO GAME"

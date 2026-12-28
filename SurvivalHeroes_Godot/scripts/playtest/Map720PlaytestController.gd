@@ -51,7 +51,9 @@ var walk_bob_phase: float = 0.0
 var is_in_stealth_bush: bool = false
 var grayscale_enabled: bool = false
 var hud_visible: bool = true
+var hud_blocks_input: bool = false
 var poi_labels_visible: bool = false
+var debug_panels: Array[Control] = []
 
 var stealth_zones: Array[Dictionary] = []
 var pois_22: Array[Dictionary] = []
@@ -475,13 +477,13 @@ void fragment() {
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
 
-	# Bottom-center Stealth Banner (never collides with top HUD at any viewport width)
+	# Bottom-center Stealth Banner (raised above Bottom Dragon Action Bar)
 	stealth_banner = PanelContainer.new()
 	stealth_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	stealth_banner.offset_left = -185.0
 	stealth_banner.offset_right = 185.0
-	stealth_banner.offset_top = -56.0
-	stealth_banner.offset_bottom = -18.0
+	stealth_banner.offset_top = -134.0
+	stealth_banner.offset_bottom = -96.0
 	var sb_style := StyleBoxFlat.new()
 	sb_style.bg_color = Color(0.06, 0.24, 0.12, 0.86)
 	sb_style.border_color = Color(0.32, 0.95, 0.48, 0.90)
@@ -557,6 +559,12 @@ void fragment() {
 	minimap_hero_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	minimap_rect.add_child(minimap_hero_dot)
 
+	debug_panels = [top_panel, poi_panel, mm_panel]
+	if get_node_or_null("ArenaHudHost") != null:
+		hud_visible = false
+		for dp in debug_panels:
+			dp.visible = false
+
 
 func _on_minimap_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -573,6 +581,8 @@ func _on_minimap_gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if hud_blocks_input:
+		return
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo:
@@ -603,7 +613,11 @@ func _unhandled_input(event: InputEvent) -> void:
 							poi_lbls.visible = poi_labels_visible
 				KEY_H:
 					hud_visible = not hud_visible
-					if hud_root != null:
+					if debug_panels.size() > 0:
+						for dp in debug_panels:
+							if is_instance_valid(dp):
+								dp.visible = hud_visible
+					elif hud_root != null:
 						hud_root.visible = hud_visible
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -725,6 +739,12 @@ func _read_wasd_dir() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	if hero == null:
+		return
+	if hud_blocks_input:
+		rmb_held = false
+		has_move_target = false
+		hero.velocity = Vector3.ZERO
+		_update_camera(delta)
 		return
 	if dash_cd_timer > 0.0:
 		dash_cd_timer = maxf(0.0, dash_cd_timer - delta)

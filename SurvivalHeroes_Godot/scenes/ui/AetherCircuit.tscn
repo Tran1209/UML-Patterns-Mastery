@@ -1,0 +1,1307 @@
+[gd_scene format=3 uid="uid://dy7g5xmi1k4w6"]
+
+[ext_resource type="Script" uid="uid://cu278pp11phj2" path="res://scripts/ui/AetherCircuitController.cs" id="1_aether_ctrl"]
+[ext_resource type="Texture2D" uid="uid://kf1u3xxlkuem" path="res://assets/ui/icons/ui/mail.png" id="3_icon_mail"]
+[ext_resource type="Texture2D" uid="uid://082kh2elmcwp" path="res://assets/ui/icons/ui/settings.png" id="4_icon_settings"]
+[ext_resource type="Texture2D" uid="uid://dj7r3ld512c5a" path="res://assets/ui/icons/cores/set_day_chuyen.png" id="5_core_lightning"]
+[ext_resource type="Texture2D" uid="uid://ch62fjl5uww2r" path="res://assets/ui/icons/ui/currency_gold.png" id="6_icon_gold"]
+[ext_resource type="Texture2D" uid="uid://dspnsxqji5bgm" path="res://assets/ui/icons/ui/currency_diamond.png" id="7_icon_diamond"]
+[ext_resource type="Texture2D" uid="uid://dykpxpt5yc6ju" path="res://assets/ui/icons/ui/currency_token.png" id="8_icon_token"]
+[ext_resource type="Texture2D" uid="uid://dap61rbloudbq" path="res://assets/ui/aether_stone_board.png" id="9_stone_board"]
+[ext_resource type="Texture2D" uid="uid://cjdnjn8jv8rtg" path="res://assets/ui/icons/gems/hoa_4.png" id="10_gem_hoa4"]
+[ext_resource type="Texture2D" uid="uid://bbyhdkyqwqwcq" path="res://assets/ui/icons/gems/set_5.png" id="11_gem_set5"]
+[ext_resource type="Texture2D" uid="uid://1604riwhpagh" path="res://assets/ui/icons/gems/tg_4.png" id="12_gem_tg4"]
+[ext_resource type="Texture2D" uid="uid://bg530sem4846i" path="res://assets/ui/icons/gems/menh_4.png" id="13_gem_menh4"]
+[ext_resource type="Texture2D" uid="uid://byoiwmcjt3uih" path="res://assets/ui/icons/gems/gio_3.png" id="14_gem_gio3"]
+[ext_resource type="Texture2D" uid="uid://bht68aucqfoey" path="res://assets/ui/backgrounds/aether_bg.jpg" id="15_aether_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnNormal"]
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnHover"]
+bg_color = Color(0.137255, 0.203922, 0.352941, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_DropdownNormal"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CurrencyPill"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PlusBtn"]
+bg_color = Color(0.160784, 0.235294, 0.396078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PanelNavy"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_TabActive"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.180392, 0.243137, 0.388235, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_TabInactive"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.282353, 0.352941, 0.494118, 0.5)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_GemCard"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.105882, 0.156863, 0.278431, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.321569, 0.419608, 0.6, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeCyan"]
+bg_color = Color(0.054902, 0.454902, 0.564706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.403922, 0.909804, 0.976471, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeRed"]
+bg_color = Color(0.6, 0.105882, 0.168627, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.988235, 0.505882, 0.505882, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeBlue"]
+bg_color = Color(0.113725, 0.278431, 0.631373, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.576471, 0.772549, 0.992157, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeGold"]
+bg_color = Color(0.654902, 0.431373, 0.0470588, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.988235, 0.827451, 0.301961, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BadgeGreen"]
+bg_color = Color(0.0823529, 0.470588, 0.258824, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52549, 0.937255, 0.67451, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_CoreSlotNormal"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CoreSlotHover"]
+bg_color = Color(0.219608, 0.784314, 0.988235, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.992157, 0.921569, 0.580392, 0.92)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+shadow_color = Color(0.32, 0.88, 1, 0.45)
+shadow_size = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_SlotPlaceholder"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SlotHover"]
+bg_color = Color(1, 0.89, 0.45, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.55, 0.92)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_LevelBadge"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.137255, 0.192157, 0.317647, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85098, 0.654902, 0.290196, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CoreInfoCard"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0509804, 0.14902, 0.262745, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.219608, 0.741176, 0.972549, 0.28)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CraftBtnNormal"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.105882, 0.156863, 0.278431, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CraftBtnHover"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.156863, 0.227451, 0.388235, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SaveBtnNormal"]
+bg_color = Color(0.898039, 0.603922, 0.156863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.976471, 0.87451, 0.545098, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SaveBtnPressed"]
+bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SaveBtnHover"]
+bg_color = Color(0.956863, 0.682353, 0.219608, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(1, 0.945098, 0.721569, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[node name="AetherCircuit" type="Control" unique_id=1511227831]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_aether_ctrl")
+
+[node name="AetherBackground" type="TextureRect" parent="." unique_id=1961329782]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("15_aether_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TopLeftHeader" type="HBoxContainer" parent="." unique_id=957578708]
+layout_mode = 1
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 540.0
+offset_bottom = 66.0
+theme_override_constants/separation = 14
+
+[node name="BtnBack" type="Button" parent="TopLeftHeader" unique_id=2050386947]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+text = "←"
+
+[node name="TitleLabel" type="Label" parent="TopLeftHeader" unique_id=1567299059]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.976471, 0.890196, 0.658824, 1)
+theme_override_colors/font_outline_color = Color(0.0862745, 0.105882, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "MẠCH AETHER"
+vertical_alignment = 1
+
+[node name="PageDropdown" type="OptionButton" parent="TopLeftHeader" unique_id=1796340585]
+custom_minimum_size = Vector2(188, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBox_DropdownNormal")
+theme_override_styles/pressed = SubResource("StyleBox_DropdownNormal")
+theme_override_styles/hover = SubResource("StyleBox_DropdownNormal")
+selected = 0
+item_count = 3
+popup/item_0/text = "Trang 1: Pháp Sư"
+popup/item_0/id = 0
+popup/item_1/text = "Trang 2: Đấu Sĩ"
+popup/item_1/id = 1
+popup/item_2/text = "Trang 3: Sát Thủ"
+popup/item_2/id = 2
+
+[node name="TopRightBar" type="HBoxContainer" parent="." unique_id=1405250306]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -632.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = 66.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="GoldPill" type="PanelContainer" parent="TopRightBar" unique_id=397517025]
+custom_minimum_size = Vector2(158, 44)
+layout_mode = 2
+tooltip_text = "Vàng"
+theme_override_styles/panel = SubResource("StyleBox_CurrencyPill")
+
+[node name="Row" type="HBoxContainer" parent="TopRightBar/GoldPill" unique_id=1883688198]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="TopRightBar/GoldPill/Row" unique_id=418007989]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_icon_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopRightBar/GoldPill/Row" unique_id=848748733]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "25,400"
+horizontal_alignment = 1
+
+[node name="AddBtn" type="Button" parent="TopRightBar/GoldPill/Row" unique_id=604219053]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBox_PlusBtn")
+theme_override_styles/pressed = SubResource("StyleBox_PlusBtn")
+theme_override_styles/hover = SubResource("StyleBox_PlusBtn")
+text = "+"
+
+[node name="DiamondPill" type="PanelContainer" parent="TopRightBar" unique_id=2023842715]
+custom_minimum_size = Vector2(136, 44)
+layout_mode = 2
+tooltip_text = "Kim Cương"
+theme_override_styles/panel = SubResource("StyleBox_CurrencyPill")
+
+[node name="Row" type="HBoxContainer" parent="TopRightBar/DiamondPill" unique_id=248605225]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="TopRightBar/DiamondPill/Row" unique_id=1788783533]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_icon_diamond")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopRightBar/DiamondPill/Row" unique_id=1585988991]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "480"
+horizontal_alignment = 1
+
+[node name="AddBtn" type="Button" parent="TopRightBar/DiamondPill/Row" unique_id=486933861]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBox_PlusBtn")
+theme_override_styles/pressed = SubResource("StyleBox_PlusBtn")
+theme_override_styles/hover = SubResource("StyleBox_PlusBtn")
+text = "+"
+
+[node name="TokenPill" type="PanelContainer" parent="TopRightBar" unique_id=275134064]
+custom_minimum_size = Vector2(136, 44)
+layout_mode = 2
+tooltip_text = "Huy Hiệu"
+theme_override_styles/panel = SubResource("StyleBox_CurrencyPill")
+
+[node name="Row" type="HBoxContainer" parent="TopRightBar/TokenPill" unique_id=582095611]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="TopRightBar/TokenPill/Row" unique_id=52922998]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_icon_token")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopRightBar/TokenPill/Row" unique_id=709446820]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "120"
+horizontal_alignment = 1
+
+[node name="AddBtn" type="Button" parent="TopRightBar/TokenPill/Row" unique_id=146193484]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBox_PlusBtn")
+theme_override_styles/pressed = SubResource("StyleBox_PlusBtn")
+theme_override_styles/hover = SubResource("StyleBox_PlusBtn")
+text = "+"
+
+[node name="MailButton" type="Button" parent="TopRightBar" unique_id=764374245]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Hộp Thư"
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+icon = ExtResource("3_icon_mail")
+icon_alignment = 1
+
+[node name="SettingsButton" type="Button" parent="TopRightBar" unique_id=1818015290]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Cài Đặt"
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+icon = ExtResource("4_icon_settings")
+icon_alignment = 1
+
+[node name="LeftGemPanel" type="PanelContainer" parent="." unique_id=1834720867]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 84.0
+offset_right = 318.0
+offset_bottom = -20.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelNavy")
+
+[node name="LeftVBox" type="VBoxContainer" parent="LeftGemPanel" unique_id=1384256786]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FilterTabRow" type="HBoxContainer" parent="LeftGemPanel/LeftVBox" unique_id=1763892855]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabAll" type="Button" parent="LeftGemPanel/LeftVBox/FilterTabRow" unique_id=1357575993]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_TabActive")
+theme_override_styles/pressed = SubResource("StyleBox_TabActive")
+theme_override_styles/hover = SubResource("StyleBox_TabActive")
+text = "Tất cả"
+
+[node name="TabAtk" type="Button" parent="LeftGemPanel/LeftVBox/FilterTabRow" unique_id=174047959]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.752941, 0.807843, 0.901961, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_TabInactive")
+theme_override_styles/pressed = SubResource("StyleBox_TabActive")
+theme_override_styles/hover = SubResource("StyleBox_TabActive")
+text = "Công"
+
+[node name="TabMagic" type="Button" parent="LeftGemPanel/LeftVBox/FilterTabRow" unique_id=1857805136]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.752941, 0.807843, 0.901961, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_TabInactive")
+theme_override_styles/pressed = SubResource("StyleBox_TabActive")
+theme_override_styles/hover = SubResource("StyleBox_TabActive")
+text = "Phép"
+
+[node name="TabDef" type="Button" parent="LeftGemPanel/LeftVBox/FilterTabRow" unique_id=1410390268]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.752941, 0.807843, 0.901961, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_TabInactive")
+theme_override_styles/pressed = SubResource("StyleBox_TabActive")
+theme_override_styles/hover = SubResource("StyleBox_TabActive")
+text = "Thủ"
+
+[node name="GemScroll" type="ScrollContainer" parent="LeftGemPanel/LeftVBox" unique_id=498862738]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="GemListVBox" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll" unique_id=1802991638]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="GemCard0" type="Button" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox" unique_id=1216358378]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_GemCard")
+theme_override_styles/pressed = SubResource("StyleBox_GemCard")
+theme_override_styles/hover = SubResource("StyleBox_GemCard")
+
+[node name="Row" type="HBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0" unique_id=1101311922]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="PanelContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0/Row" unique_id=1009006608]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeCyan")
+
+[node name="Code" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0/Row/ColorBadge" unique_id=1901697728]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "V"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0/Row" unique_id=897805583]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0/Row/Info" unique_id=937187680]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ngọc Sét V"
+
+[node name="Desc" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard0/Row/Info" unique_id=1220938396]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.647059, 0.917647, 0.988235, 1)
+theme_override_font_sizes/font_size = 12
+text = "+14 Sát thương phép"
+
+[node name="GemCard1" type="Button" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox" unique_id=1725053428]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_GemCard")
+theme_override_styles/pressed = SubResource("StyleBox_GemCard")
+theme_override_styles/hover = SubResource("StyleBox_GemCard")
+
+[node name="Row" type="HBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1" unique_id=1294724426]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="PanelContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1/Row" unique_id=63250373]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeRed")
+
+[node name="Code" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1/Row/ColorBadge" unique_id=116017480]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "IV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1/Row" unique_id=865967040]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1/Row/Info" unique_id=2132658790]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ngọc Hỏa IV"
+
+[node name="Desc" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard1/Row/Info" unique_id=1244179313]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.721569, 0.721569, 1)
+theme_override_font_sizes/font_size = 12
+text = "+10% Bạo kích"
+
+[node name="GemCard2" type="Button" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox" unique_id=1956233976]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_GemCard")
+theme_override_styles/pressed = SubResource("StyleBox_GemCard")
+theme_override_styles/hover = SubResource("StyleBox_GemCard")
+
+[node name="Row" type="HBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2" unique_id=1107576450]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="PanelContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2/Row" unique_id=1681345619]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeBlue")
+
+[node name="Code" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2/Row/ColorBadge" unique_id=909940647]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "IV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2/Row" unique_id=445398153]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2/Row/Info" unique_id=1935501775]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ngọc Thời Gian IV"
+
+[node name="Desc" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard2/Row/Info" unique_id=1545434285]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.686275, 0.831373, 0.996078, 1)
+theme_override_font_sizes/font_size = 12
+text = "-5% Hồi chiêu"
+
+[node name="GemCard3" type="Button" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox" unique_id=706314688]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_GemCard")
+theme_override_styles/pressed = SubResource("StyleBox_GemCard")
+theme_override_styles/hover = SubResource("StyleBox_GemCard")
+
+[node name="Row" type="HBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3" unique_id=2105553252]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="PanelContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3/Row" unique_id=883265391]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeGold")
+
+[node name="Code" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3/Row/ColorBadge" unique_id=217998560]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "IV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3/Row" unique_id=1845100169]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3/Row/Info" unique_id=140165890]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ngọc Hộ Mệnh IV"
+
+[node name="Desc" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard3/Row/Info" unique_id=1703604130]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.568627, 1)
+theme_override_font_sizes/font_size = 12
+text = "+120 Máu tối đa"
+
+[node name="GemCard4" type="Button" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox" unique_id=610915580]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_GemCard")
+theme_override_styles/pressed = SubResource("StyleBox_GemCard")
+theme_override_styles/hover = SubResource("StyleBox_GemCard")
+
+[node name="Row" type="HBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4" unique_id=653738022]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ColorBadge" type="PanelContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4/Row" unique_id=2030778065]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_BadgeGreen")
+
+[node name="Code" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4/Row/ColorBadge" unique_id=1357003422]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "III"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4/Row" unique_id=992652570]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4/Row/Info" unique_id=739458966]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ngọc Gió III"
+
+[node name="Desc" type="Label" parent="LeftGemPanel/LeftVBox/GemScroll/GemListVBox/GemCard4/Row/Info" unique_id=2059911273]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.654902, 0.960784, 0.776471, 1)
+theme_override_font_sizes/font_size = 12
+text = "+4% Tốc độ chạy"
+
+[node name="CenterCircuitArea" type="Control" parent="." unique_id=1149516988]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -244.0
+offset_right = 230.0
+offset_bottom = 308.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StoneBoardTexture" type="TextureRect" parent="CenterCircuitArea" unique_id=666343224]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_stone_board")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BtnCoreSlot" type="Button" parent="CenterCircuitArea" unique_id=981428242]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 206.5
+offset_right = 265.0
+offset_bottom = 276.5
+tooltip_text = "LÕI: SÉT DÂY CHUYỀN — Đánh thường lan tia sét sang 2 mục tiêu (Bấm để đổi Lõi)"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_CoreSlotNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CoreSlotNormal")
+theme_override_styles/hover = SubResource("StyleBox_CoreSlotHover")
+icon = ExtResource("5_core_lightning")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot00" type="Button" parent="CenterCircuitArea" unique_id=1009963758]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 37.0
+offset_right = 254.0
+offset_bottom = 85.0
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 0.68)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+text = "+"
+
+[node name="Slot01" type="Button" parent="CenterCircuitArea" unique_id=977216089]
+layout_mode = 0
+offset_left = 78.5
+offset_top = 90.0
+offset_right = 126.5
+offset_bottom = 138.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("10_gem_hoa4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot02" type="Button" parent="CenterCircuitArea" unique_id=2077095930]
+layout_mode = 0
+offset_left = 25.5
+offset_top = 217.5
+offset_right = 73.5
+offset_bottom = 265.5
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("10_gem_hoa4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot03" type="Button" parent="CenterCircuitArea" unique_id=1185594849]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 136.0
+offset_right = 166.0
+offset_bottom = 178.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("11_gem_set5")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot04" type="Button" parent="CenterCircuitArea" unique_id=460593127]
+layout_mode = 0
+offset_left = 333.5
+offset_top = 90.0
+offset_right = 381.5
+offset_bottom = 138.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("11_gem_set5")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot05" type="Button" parent="CenterCircuitArea" unique_id=790429628]
+layout_mode = 0
+offset_left = 386.5
+offset_top = 217.5
+offset_right = 434.5
+offset_bottom = 265.5
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("11_gem_set5")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot06" type="Button" parent="CenterCircuitArea" unique_id=1321948289]
+layout_mode = 0
+offset_left = 294.0
+offset_top = 136.0
+offset_right = 336.0
+offset_bottom = 178.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("12_gem_tg4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot07" type="Button" parent="CenterCircuitArea" unique_id=422406204]
+layout_mode = 0
+offset_left = 333.5
+offset_top = 345.0
+offset_right = 381.5
+offset_bottom = 393.0
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 0.68)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+text = "+"
+
+[node name="Slot08" type="Button" parent="CenterCircuitArea" unique_id=1430957694]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 305.0
+offset_right = 166.0
+offset_bottom = 347.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("13_gem_menh4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot09" type="Button" parent="CenterCircuitArea" unique_id=1807543160]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 398.0
+offset_right = 254.0
+offset_bottom = 446.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("13_gem_menh4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot10" type="Button" parent="CenterCircuitArea" unique_id=2125094690]
+layout_mode = 0
+offset_left = 78.5
+offset_top = 345.0
+offset_right = 126.5
+offset_bottom = 393.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("14_gem_gio3")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Slot11" type="Button" parent="CenterCircuitArea" unique_id=1309968920]
+layout_mode = 0
+offset_left = 294.0
+offset_top = 305.0
+offset_right = 336.0
+offset_bottom = 347.0
+theme_override_styles/normal = SubResource("StyleBox_SlotPlaceholder")
+theme_override_styles/pressed = SubResource("StyleBox_SlotHover")
+theme_override_styles/hover = SubResource("StyleBox_SlotHover")
+icon = ExtResource("12_gem_tg4")
+icon_alignment = 1
+expand_icon = true
+
+[node name="RightStatsArea" type="VBoxContainer" parent="." unique_id=31771663]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -318.0
+offset_top = 84.0
+offset_right = -22.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="StatsPanel" type="PanelContainer" parent="RightStatsArea" unique_id=161840465]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_PanelNavy")
+
+[node name="StatsVBox" type="VBoxContainer" parent="RightStatsArea/StatsPanel" unique_id=333303072]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatsHeaderRow" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox" unique_id=452085017]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderLabel" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsHeaderRow" unique_id=1345095415]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_font_sizes/font_size = 14
+text = "TỔNG THUỘC TÍNH"
+vertical_alignment = 1
+
+[node name="CircuitLevelBadge" type="PanelContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsHeaderRow" unique_id=1395462616]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_LevelBadge")
+
+[node name="LevelValue" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsHeaderRow/CircuitLevelBadge" unique_id=554513340]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 12
+text = "Cấp Mạch: 42 / 50"
+
+[node name="CoreHighlightCard" type="PanelContainer" parent="RightStatsArea/StatsPanel/StatsVBox" unique_id=1846378273]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_CoreInfoCard")
+
+[node name="CoreCardVBox" type="VBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/CoreHighlightCard" unique_id=862524153]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CoreTitleLabel" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/CoreHighlightCard/CoreCardVBox" unique_id=841210423]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 14
+text = "LÕI: SÉT DÂY CHUYỀN"
+
+[node name="CoreDescLabel" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/CoreHighlightCard/CoreCardVBox" unique_id=2051093515]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.941176, 0.996078, 1)
+theme_override_font_sizes/font_size = 12
+text = "Đánh thường lan tia sét sang 2 mục tiêu"
+autowrap_mode = 3
+
+[node name="StatsListVBox" type="VBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox" unique_id=830412322]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="StatMagicDmg" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=1010602240]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMagicDmg" unique_id=1959994197]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Sát thương phép:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMagicDmg" unique_id=471993430]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+42"
+
+[node name="StatPhysDmg" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=530529019]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatPhysDmg" unique_id=1762697565]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Công vật lý:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatPhysDmg" unique_id=1187001533]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+0"
+
+[node name="StatCooldown" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=752770465]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatCooldown" unique_id=1067043155]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Giảm hồi chiêu:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatCooldown" unique_id=105292261]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+10%"
+
+[node name="StatMaxHp" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=1161744075]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMaxHp" unique_id=1059116911]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Máu tối đa:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMaxHp" unique_id=748908783]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+240"
+
+[node name="StatCrit" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=8727296]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatCrit" unique_id=1000240036]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Tỷ lệ bạo kích:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatCrit" unique_id=745658337]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+20%"
+
+[node name="StatMoveSpeed" type="HBoxContainer" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox" unique_id=1526251384]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMoveSpeed" unique_id=709212644]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.921569, 0.941176, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "Tốc độ chạy:"
+
+[node name="Value" type="Label" parent="RightStatsArea/StatsPanel/StatsVBox/StatsListVBox/StatMoveSpeed" unique_id=1292412321]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.466667, 1)
+theme_override_font_sizes/font_size = 15
+text = "+4%"
+
+[node name="BtnCraftGem" type="Button" parent="RightStatsArea/StatsPanel/StatsVBox" unique_id=1277862871]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_hover_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBox_CraftBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CraftBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CraftBtnHover")
+text = "GHÉP NGỌC"
+
+[node name="BtnSaveCircuit" type="Button" parent="RightStatsArea" unique_id=1694055892]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.988235, 0.901961, 1)
+theme_override_colors/font_outline_color = Color(0.419608, 0.231373, 0.0313726, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_SaveBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_SaveBtnPressed")
+theme_override_styles/hover = SubResource("StyleBox_SaveBtnHover")
+text = "LƯU MẠCH"

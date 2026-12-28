@@ -1,0 +1,481 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/LoginController.cs" id="1_login_ctrl"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui/settings.png" id="2_icon_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnNormal"]
+bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnHover"]
+bg_color = Color(0.137255, 0.203922, 0.352941, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_LoginCard"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.0823529, 0.12549, 0.227451, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_InputBox"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0627451, 0.101961, 0.184314, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.278431, 0.352941, 0.494118, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_Transparent"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitNormal"]
+bg_color = Color(0.898039, 0.603922, 0.156863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.976471, 0.87451, 0.545098, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitPressed"]
+bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.952941, 0.788235, 0.411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitHover"]
+bg_color = Color(0.956863, 0.682353, 0.219608, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(1, 0.945098, 0.721569, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SocialFacebook"]
+bg_color = Color(0.0941176, 0.466667, 0.94902, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.901961, 0.72549, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SocialGoogle"]
+bg_color = Color(0.988235, 0.988235, 0.992157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.654902, 0.290196, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_SocialApple"]
+bg_color = Color(0.0666667, 0.0862745, 0.133333, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.901961, 0.72549, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[node name="Login" type="Control" unique_id=58399298]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_login_ctrl")
+
+[node name="BackgroundPlaceholder" type="ColorRect" parent="." unique_id=1290853626]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.113725, 0.172549, 0.278431, 1)
+
+[node name="SettingsButton" type="Button" parent="." unique_id=1245036238]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = 64.0
+grow_horizontal = 0
+tooltip_text = "Cài Đặt"
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/pressed = SubResource("StyleBox_CircleBtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_CircleBtnHover")
+icon = ExtResource("2_icon_settings")
+icon_alignment = 1
+
+[node name="CenterWrapper" type="CenterContainer" parent="." unique_id=144798657]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterVBox" type="VBoxContainer" parent="CenterWrapper" unique_id=2088259643]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LoginCard" type="PanelContainer" parent="CenterWrapper/CenterVBox" unique_id=1704385260]
+custom_minimum_size = Vector2(468, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_LoginCard")
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard" unique_id=1500451673]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="GameTitleLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1763631565]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.478431, 1)
+theme_override_colors/font_outline_color = Color(0.172549, 0.105882, 0.0352941, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "RUINS OF AVALON"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=279860371]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.945098, 0.960784, 0.976471, 1)
+theme_override_font_sizes/font_size = 15
+text = "ĐĂNG NHẬP TÀI KHOẢN"
+horizontal_alignment = 1
+
+[node name="UsernameField" type="PanelContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=886462243]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_InputBox")
+
+[node name="Row" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/UsernameField" unique_id=1556181707]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TagLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/UsernameField/Row" unique_id=1024999649]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.654902, 0.290196, 1)
+theme_override_font_sizes/font_size = 13
+text = "ID"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UsernameInput" type="LineEdit" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/UsernameField/Row" unique_id=1371314479]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_placeholder_color = Color(0.54902, 0.619608, 0.741176, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_Transparent")
+theme_override_styles/focus = SubResource("StyleBox_Transparent")
+placeholder_text = "Tên đăng nhập hoặc Email"
+
+[node name="PasswordField" type="PanelContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1295933419]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_InputBox")
+
+[node name="Row" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/PasswordField" unique_id=1259610075]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TagLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/PasswordField/Row" unique_id=836896207]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.654902, 0.290196, 1)
+theme_override_font_sizes/font_size = 13
+text = "MK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PasswordInput" type="LineEdit" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/PasswordField/Row" unique_id=1484331134]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_placeholder_color = Color(0.54902, 0.619608, 0.741176, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_Transparent")
+theme_override_styles/focus = SubResource("StyleBox_Transparent")
+placeholder_text = "Mật khẩu •••••••"
+secret = true
+
+[node name="BtnTogglePassword" type="Button" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/PasswordField/Row" unique_id=2136836125]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.654902, 0.290196, 1)
+theme_override_colors/font_hover_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 12
+text = "HIỆN"
+flat = true
+
+[node name="ConfirmPasswordField" type="PanelContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1463630686]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_InputBox")
+
+[node name="Row" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/ConfirmPasswordField" unique_id=1086549409]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TagLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/ConfirmPasswordField/Row" unique_id=979948505]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.654902, 0.290196, 1)
+theme_override_font_sizes/font_size = 13
+text = "MK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmPasswordInput" type="LineEdit" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/ConfirmPasswordField/Row" unique_id=364699765]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_placeholder_color = Color(0.54902, 0.619608, 0.741176, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_Transparent")
+theme_override_styles/focus = SubResource("StyleBox_Transparent")
+placeholder_text = "Nhập lại mật khẩu"
+secret = true
+
+[node name="EmailField" type="PanelContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=2047241746]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_InputBox")
+
+[node name="Row" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/EmailField" unique_id=45250184]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TagLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/EmailField/Row" unique_id=1592418725]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.654902, 0.290196, 1)
+theme_override_font_sizes/font_size = 13
+text = "@"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EmailInput" type="LineEdit" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/EmailField/Row" unique_id=1341597100]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_placeholder_color = Color(0.54902, 0.619608, 0.741176, 0.85)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_Transparent")
+theme_override_styles/focus = SubResource("StyleBox_Transparent")
+placeholder_text = "Email (tuỳ chọn khôi phục mật khẩu)"
+
+[node name="OptionsRow" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1107122570]
+layout_mode = 2
+
+[node name="RememberCheck" type="CheckBox" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/OptionsRow" unique_id=1694977498]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.878431, 0.905882, 0.952941, 1)
+theme_override_font_sizes/font_size = 13
+button_pressed = true
+text = "Ghi nhớ mật khẩu"
+
+[node name="BtnForgotPassword" type="Button" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/OptionsRow" unique_id=2089737378]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92549, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "Quên mật khẩu?"
+flat = true
+
+[node name="StatusLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1175910535]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.988235, 0.505882, 0.505882, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnSubmit" type="Button" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=718668634]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.988235, 0.901961, 1)
+theme_override_colors/font_outline_color = Color(0.419608, 0.231373, 0.0313726, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_SubmitNormal")
+theme_override_styles/pressed = SubResource("StyleBox_SubmitPressed")
+theme_override_styles/hover = SubResource("StyleBox_SubmitHover")
+text = "ĐĂNG NHẬP"
+
+[node name="SwitchModeRow" type="HBoxContainer" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox" unique_id=1173054719]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="SwitchPromptLabel" type="Label" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/SwitchModeRow" unique_id=287091878]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878431, 0.905882, 0.952941, 1)
+theme_override_font_sizes/font_size = 14
+text = "Chưa có tài khoản?"
+
+[node name="BtnSwitchMode" type="Button" parent="CenterWrapper/CenterVBox/LoginCard/CardVBox/SwitchModeRow" unique_id=1749384086]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.788235, 0.411765, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92549, 0.658824, 1)
+theme_override_font_sizes/font_size = 14
+text = "Đăng ký ngay"
+flat = true
+
+[node name="SocialRow" type="HBoxContainer" parent="CenterWrapper/CenterVBox" unique_id=902484422]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BtnFacebook" type="Button" parent="CenterWrapper/CenterVBox/SocialRow" unique_id=773672128]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_SocialFacebook")
+theme_override_styles/pressed = SubResource("StyleBox_SocialFacebook")
+theme_override_styles/hover = SubResource("StyleBox_SocialFacebook")
+text = "f"
+
+[node name="BtnGoogle" type="Button" parent="CenterWrapper/CenterVBox/SocialRow" unique_id=637555392]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.262745, 0.207843, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_SocialGoogle")
+theme_override_styles/pressed = SubResource("StyleBox_SocialGoogle")
+theme_override_styles/hover = SubResource("StyleBox_SocialGoogle")
+text = "G"
+
+[node name="BtnApple" type="Button" parent="CenterWrapper/CenterVBox/SocialRow" unique_id=847166479]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_SocialApple")
+theme_override_styles/pressed = SubResource("StyleBox_SocialApple")
+theme_override_styles/hover = SubResource("StyleBox_SocialApple")
+text = "AP"
+
+[node name="VersionLabel" type="Label" parent="." unique_id=1400327681]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -36.0
+offset_right = 140.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.847059, 0.878431, 0.92549, 0.78)
+theme_override_font_sizes/font_size = 13
+text = "v1.0.4"
+
+[node name="BtnTerms" type="Button" parent="." unique_id=472184597]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -212.0
+offset_top = -40.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.847059, 0.878431, 0.92549, 0.85)
+theme_override_colors/font_hover_color = Color(0.992157, 0.901961, 0.541176, 1)
+theme_override_font_sizes/font_size = 13
+text = "Điều khoản & Chính sách"
+flat = true

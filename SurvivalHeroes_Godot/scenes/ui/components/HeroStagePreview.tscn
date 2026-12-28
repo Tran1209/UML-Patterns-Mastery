@@ -1,0 +1,268 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HeroStagePreview.cs" id="1_stage_preview"]
+
+[sub_resource type="Environment" id="Env_hero_stage"]
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.66, 0.8, 1)
+ambient_light_energy = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedestal_stone"]
+albedo_color = Color(0.24, 0.27, 0.34, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_base"]
+top_radius = 1.08
+bottom_radius = 1.24
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_cap"]
+top_radius = 0.96
+bottom_radius = 1.02
+height = 0.06
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedestal_trim"]
+albedo_color = Color(0.85, 0.68, 0.3, 1)
+metallic = 0.65
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.92, 0.74, 0.28, 1)
+emission_energy_multiplier = 0.75
+
+[sub_resource type="TorusMesh" id="Mesh_pedestal_ring"]
+inner_radius = 0.88
+outer_radius = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_robe"]
+albedo_color = Color(0.14, 0.34, 0.72, 1)
+metallic = 0.08
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="Mesh_player_robe"]
+top_radius = 0.28
+bottom_radius = 0.55
+height = 1.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_gold"]
+albedo_color = Color(0.95, 0.78, 0.22, 1)
+metallic = 0.75
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_player_belt"]
+top_radius = 0.38
+bottom_radius = 0.4
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_player_skin"]
+albedo_color = Color(0.96, 0.8, 0.66, 1)
+roughness = 0.65
+
+[sub_resource type="SphereMesh" id="Mesh_player_head"]
+radius = 0.28
+height = 0.56
+
+[sub_resource type="CylinderMesh" id="Mesh_hat_brim"]
+top_radius = 0.55
+bottom_radius = 0.58
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="Mesh_hat_cone"]
+top_radius = 0.03
+bottom_radius = 0.34
+height = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_staff_wood"]
+albedo_color = Color(0.36, 0.22, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_staff_shaft"]
+top_radius = 0.045
+bottom_radius = 0.055
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_staff_crystal"]
+albedo_color = Color(0.3, 0.95, 1, 1)
+metallic = 0.1
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.2, 0.9, 1, 1)
+emission_energy_multiplier = 3.4
+
+[sub_resource type="SphereMesh" id="Mesh_staff_crystal"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="Gradient" id="Grad_contact_shadow"]
+offsets = PackedFloat32Array(0, 0.42, 0.72, 1)
+colors = PackedColorArray(0.01, 0.01, 0.01, 0.85, 0.02, 0.02, 0.02, 0.58, 0.02, 0.02, 0.02, 0.18, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_contact_shadow"]
+gradient = SubResource("Grad_contact_shadow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_contact_shadow"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = SubResource("Tex_contact_shadow")
+
+[sub_resource type="QuadMesh" id="Mesh_contact_shadow"]
+size = Vector2(2.15, 2.15)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ClassBadge"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.06, 0.09, 0.17, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="HeroStagePreview" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_stage_preview")
+
+[node name="StageViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="HeroSubViewport" type="SubViewport" parent="StageViewportContainer"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(380, 420)
+render_target_update_mode = 4
+
+[node name="HeroStage3D" type="Node3D" parent="StageViewportContainer/HeroSubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+environment = SubResource("Env_hero_stage")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+transform = Transform3D(0.8678192, -0.2887048, 0.40440002, 0, 0.8138785, 0.58103514, -0.4968801, -0.5042334, 0.70629936, 2.5, 4.5, 3.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.35
+
+[node name="RimLight" type="OmniLight3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.3, -1.8)
+light_color = Color(0.35, 0.82, 1, 1)
+light_energy = 1.8
+omni_range = 8.0
+
+[node name="HeroCamera3D" type="Camera3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+transform = Transform3D(1, 0, 0, 0, 0.9915619, 0.12963414, 0, -0.12963414, 0.9915619, 0, 1.52, 5.65)
+current = true
+fov = 38.0
+
+[node name="PedestalGroup" type="Node3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+
+[node name="PedestalBase" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+material_override = SubResource("Mat_pedestal_stone")
+mesh = SubResource("Mesh_pedestal_base")
+
+[node name="PedestalCap" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("Mat_pedestal_stone")
+mesh = SubResource("Mesh_pedestal_cap")
+
+[node name="PedestalRing" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 0.16, 0, 0, 0, 1, 0, 0.045, 0)
+material_override = SubResource("Mat_pedestal_trim")
+mesh = SubResource("Mesh_pedestal_ring")
+
+[node name="GroundShadow" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+visible = false
+cast_shadow = 0
+material_override = SubResource("Mat_contact_shadow")
+mesh = SubResource("Mesh_contact_shadow")
+
+[node name="HeroModelPivot" type="Node3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+
+[node name="MageVisual3D" type="Node3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot"]
+transform = Transform3D(0.97589743, 0, -0.21822962, 0, 1, 0, 0.21822962, 0, 0.97589743, 0, 0, 0)
+
+[node name="Robe" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_player_robe")
+
+[node name="GoldBelt" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+material_override = SubResource("Mat_player_gold")
+mesh = SubResource("Mesh_player_belt")
+
+[node name="Head" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+material_override = SubResource("Mat_player_skin")
+mesh = SubResource("Mesh_player_head")
+
+[node name="HatBrim" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_hat_brim")
+
+[node name="HatCone" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+material_override = SubResource("Mat_player_robe")
+mesh = SubResource("Mesh_hat_cone")
+
+[node name="StaffGroup" type="Node3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D"]
+transform = Transform3D(0.9902681, 0.13917276, 0, -0.13503873, 0.9608529, -0.2419218, -0.033668924, 0.23956744, 0.9702957, 0.56, 0.95, 0.25)
+
+[node name="StaffShaft" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D/StaffGroup"]
+material_override = SubResource("Mat_staff_wood")
+mesh = SubResource("Mesh_staff_shaft")
+
+[node name="StaffCrystal" type="MeshInstance3D" parent="StageViewportContainer/HeroSubViewport/HeroStage3D/HeroModelPivot/MageVisual3D/StaffGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+material_override = SubResource("Mat_staff_crystal")
+mesh = SubResource("Mesh_staff_crystal")
+
+[node name="ClassBadgePanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -96.0
+offset_top = -34.0
+offset_right = 96.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_ClassBadge")
+
+[node name="ClassBadgeLabel" type="Label" parent="ClassBadgePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "PHÁP SƯ (MAGE)"
+horizontal_alignment = 1
+vertical_alignment = 1
