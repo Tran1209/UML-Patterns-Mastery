@@ -366,25 +366,39 @@ static func build_visual(archetype: String, scale_val: float, is_boss: bool, the
 			_add_box(weapon_pivot, Vector3(0.38, 0.36, 0.54), Vector3(0.26, 0.90, -0.10), _mat(Color(0.48, 0.50, 0.54), 0.4, 0.75), Vector3(-18, 0, -25), mats)
 
 		"boss_magma_colossus":
-			var basalt := _mat(Color(0.20, 0.20, 0.22), 0.72)
-			var magma := _mat(Color(1.0, 0.46, 0.04), 0.18, 0.0, Color(1.0, 0.42, 0.02), 3.5)
-			var gold_cry := _mat(Color(1.0, 0.82, 0.16), 0.22, 0.85, Color(1.0, 0.76, 0.12), 1.4)
-			var chest_gold := _mat(Color(0.74, 0.54, 0.18), 0.40, 0.72)
-			_add_cyl(body, 0.28, 0.24, 0.92, Vector3(-0.34, 0.46, 0), basalt, Vector3.ZERO, mats)
-			_add_cyl(body, 0.28, 0.24, 0.92, Vector3(0.34, 0.46, 0), basalt, Vector3.ZERO, mats)
-			_add_box(body, Vector3(1.24, 1.15, 0.84), Vector3(0, 1.48, 0), basalt, Vector3.ZERO, mats)
-			_add_box(body, Vector3(0.68, 0.75, 0.86), Vector3(0, 1.46, 0), magma, Vector3.ZERO, mats) # Molten Core
-			_add_sphere(body, 0.34, Vector3(0, 2.18, 0.12), basalt, Vector3.ONE, mats)
-			_add_eyes(body, 2.22, 0.42, 0.10, 0.05, Color(1.0, 0.74, 0.10), mats)
-			# Gold Crystal Spires + Embedded Treasure Chest on Shoulders/Back
-			_add_cyl(body, 0.02, 0.20, 0.72, Vector3(-0.68, 2.24, 0), gold_cry, Vector3(0, 0, 20), mats)
-			_add_cyl(body, 0.02, 0.20, 0.72, Vector3(0.68, 2.24, 0), gold_cry, Vector3(0, 0, -20), mats)
-			_add_box(body, Vector3(0.62, 0.44, 0.44), Vector3(0.20, 2.38, -0.34), chest_gold, Vector3(-16, 12, 0), mats)
+			var basalt := _mat(Color(0.18, 0.18, 0.20), 0.74)
+			var magma := _mat(Color(1.0, 0.44, 0.04), 0.18, 0.0, Color(1.0, 0.40, 0.02), 3.6)
+			var gold_cry := _mat(Color(1.0, 0.82, 0.16), 0.22, 0.86, Color(1.0, 0.74, 0.10), 1.5)
+			var chest_gold := _mat(Color(0.74, 0.54, 0.18), 0.38, 0.75)
+			var rail_iron := _mat(Color(0.42, 0.44, 0.48), 0.42, 0.82)
+			# Rocky legs + magma knee veins
+			_add_cyl(body, 0.30, 0.25, 0.92, Vector3(-0.36, 0.46, 0), basalt, Vector3.ZERO, mats)
+			_add_cyl(body, 0.30, 0.25, 0.92, Vector3(0.36, 0.46, 0), basalt, Vector3.ZERO, mats)
+			_add_box(body, Vector3(0.34, 0.12, 0.34), Vector3(-0.36, 0.52, 0.06), magma, Vector3.ZERO, mats)
+			_add_box(body, Vector3(0.34, 0.12, 0.34), Vector3(0.36, 0.52, 0.06), magma, Vector3.ZERO, mats)
+			# Boulder Torso + Glowing Magma Fissures
+			_add_box(body, Vector3(1.28, 1.12, 0.84), Vector3(0, 1.48, 0), basalt, Vector3.ZERO, mats)
+			_add_box(body, Vector3(0.58, 0.72, 0.86), Vector3(0, 1.44, 0), magma, Vector3.ZERO, mats)
+			_add_box(body, Vector3(1.30, 0.14, 0.62), Vector3(0, 1.62, 0.06), magma, Vector3(0, 0, 14), mats)
+			# Rocky Boulder Shoulders + Head + Jaw
+			_add_sphere(body, 0.44, Vector3(-0.76, 1.84, 0), basalt, Vector3(1.1, 0.95, 1.0), mats)
+			_add_sphere(body, 0.44, Vector3(0.76, 1.84, 0), basalt, Vector3(1.1, 0.95, 1.0), mats)
+			_add_box(body, Vector3(0.56, 0.50, 0.52), Vector3(0, 2.22, 0.14), basalt, Vector3.ZERO, mats)
+			_add_box(body, Vector3(0.36, 0.12, 0.14), Vector3(0, 2.08, 0.38), magma, Vector3.ZERO, mats) # Molten Maw
+			_add_eyes(body, 2.30, 0.41, 0.12, 0.052, Color(1.0, 0.76, 0.10), mats)
+			# Gold Crystal Spires + Embedded Treasure Chest + Bent Iron Mine Rail Track on Back
+			for x_s in [-0.74, -0.52, 0.52, 0.74]:
+				var tilt: float = 22.0 if x_s < 0.0 else -22.0
+				_add_cyl(body, 0.02, 0.18, 0.74, Vector3(x_s, 2.32, 0.0), gold_cry, Vector3(0, 0, tilt), mats)
+			_add_box(body, Vector3(0.66, 0.46, 0.46), Vector3(0.24, 2.40, -0.34), chest_gold, Vector3(-16, 12, 0), mats)
+			_add_box(body, Vector3(0.08, 0.85, 0.08), Vector3(-0.34, 2.46, -0.32), rail_iron, Vector3(-22, 0, 18), mats)
+			_add_box(body, Vector3(0.08, 0.85, 0.08), Vector3(-0.14, 2.46, -0.32), rail_iron, Vector3(-22, 0, 18), mats)
 			# Giant Molten Fists
-			weapon_pivot.position = Vector3(0.84, 1.55, 0.18)
-			_add_box(weapon_pivot, Vector3(0.46, 0.95, 0.46), Vector3(0, -0.22, 0.18), basalt, Vector3(18, 0, 0), mats)
-			_add_box(weapon_pivot, Vector3(0.48, 0.28, 0.48), Vector3(0, -0.58, 0.28), magma, Vector3(18, 0, 0), mats)
-			_add_box(body, Vector3(0.46, 0.95, 0.46), Vector3(-0.84, 1.32, 0.28), basalt, Vector3(18, 0, 0), mats)
+			weapon_pivot.position = Vector3(0.88, 1.56, 0.18)
+			_add_box(weapon_pivot, Vector3(0.48, 0.98, 0.48), Vector3(0, -0.22, 0.18), basalt, Vector3(18, 0, 0), mats)
+			_add_box(weapon_pivot, Vector3(0.50, 0.30, 0.50), Vector3(0, -0.60, 0.30), magma, Vector3(18, 0, 0), mats)
+			_add_box(body, Vector3(0.48, 0.98, 0.48), Vector3(-0.88, 1.32, 0.28), basalt, Vector3(18, 0, 0), mats)
+			_add_box(body, Vector3(0.50, 0.30, 0.50), Vector3(-0.88, 0.94, 0.40), magma, Vector3(18, 0, 0), mats)
 
 		# ==================== ZONE 1 (TIER 4 - NE TRIBAL & ANCIENT RUINS) ====================
 		"tribal_warrior":
@@ -437,33 +451,48 @@ static func build_visual(archetype: String, scale_val: float, is_boss: bool, the
 			_add_box(body, Vector3(0.38, 0.78, 0.38), Vector3(-0.72, 0.88, 0.18), moss_stone, Vector3.ZERO, mats)
 
 		"boss_ancient_wyrm":
-			var scale_stone := _mat(Color(0.28, 0.42, 0.38), 0.62, 0.20)
-			var belly := _mat(Color(0.58, 0.62, 0.48), 0.72)
-			var wing_mem := _mat(Color(0.42, 0.36, 0.28), 0.80)
+			var scale_stone := _mat(Color(0.24, 0.38, 0.36), 0.58, 0.24)
+			var moss_ridge := _mat(Color(0.32, 0.52, 0.30), 0.85)
+			var belly := _mat(Color(0.58, 0.62, 0.46), 0.72)
+			var wing_bone := _mat(Color(0.28, 0.32, 0.28), 0.65)
+			var wing_mem := _mat(Color(0.40, 0.34, 0.26), 0.82)
 			var rune_jade := _mat(Color(0.18, 0.98, 0.88), 0.15, 0.0, Color(0.15, 0.98, 0.88), 3.6)
-			# Dragon torso, neck, head, horns, tail
-			_add_cap(body, 0.52, 1.75, Vector3(0, 1.15, -0.10), scale_stone, Vector3(72, 0, 0), mats)
-			_add_box(body, Vector3(0.56, 0.92, 0.32), Vector3(0, 1.15, 0.44), belly, Vector3(-16, 0, 0), mats)
-			_add_box(body, Vector3(0.34, 0.46, 0.10), Vector3(0, 1.18, 0.58), rune_jade, Vector3(-16, 0, 0), mats)
-			_add_cap(body, 0.26, 0.95, Vector3(0, 1.98, 0.42), scale_stone, Vector3(16, 0, 0), mats) # Neck
-			_add_box(body, Vector3(0.48, 0.42, 0.82), Vector3(0, 2.48, 0.72), scale_stone, Vector3.ZERO, mats) # Head
-			_add_cyl(body, 0.02, 0.11, 0.62, Vector3(-0.22, 2.86, 0.48), rune_jade, Vector3(-28, 0, 18), mats) # Horn L
-			_add_cyl(body, 0.02, 0.11, 0.62, Vector3(0.22, 2.86, 0.48), rune_jade, Vector3(-28, 0, -18), mats) # Horn R
-			_add_eyes(body, 2.56, 1.12, 0.14, 0.055, Color(0.20, 1.0, 0.90), mats)
-			# Legs & Tail
-			for lx in [-0.44, 0.44]:
-				for lz in [-0.55, 0.36]:
-					_add_cyl(body, 0.17, 0.14, 0.95, Vector3(lx, 0.48, lz), scale_stone, Vector3.ZERO, mats)
-			_add_cyl(body, 0.06, 0.28, 1.75, Vector3(0, 0.62, -1.45), scale_stone, Vector3(-74, 0, 0), mats)
-			# Articulated Wings
+			# Sculpted Dragon torso, chest scales, dorsal moss spikes, arched neck, horned snout & jaw
+			_add_cap(body, 0.54, 1.85, Vector3(0, 1.18, -0.08), scale_stone, Vector3(70, 0, 0), mats)
+			_add_box(body, Vector3(0.58, 0.96, 0.34), Vector3(0, 1.16, 0.44), belly, Vector3(-16, 0, 0), mats)
+			_add_box(body, Vector3(0.36, 0.52, 0.12), Vector3(0, 1.22, 0.58), rune_jade, Vector3(-16, 0, 0), mats)
+			# Dorsal mossy stone crest along spine
+			for z_sp in [-0.65, -0.25, 0.15]:
+				_add_cyl(body, 0.02, 0.14, 0.42, Vector3(0, 1.72, z_sp), moss_ridge, Vector3(-24, 0, 0), mats)
+			_add_cap(body, 0.27, 1.05, Vector3(0, 2.02, 0.46), scale_stone, Vector3(18, 0, 0), mats) # Neck
+			_add_box(body, Vector3(0.50, 0.36, 0.86), Vector3(0, 2.54, 0.78), scale_stone, Vector3.ZERO, mats) # Upper Snout
+			_add_box(body, Vector3(0.38, 0.14, 0.66), Vector3(0, 2.28, 0.80), scale_stone, Vector3(14, 0, 0), mats) # Lower Jaw
+			_add_box(body, Vector3(0.26, 0.10, 0.44), Vector3(0, 2.38, 0.86), rune_jade, Vector3.ZERO, mats) # Jade Flame Maw
+			_add_cyl(body, 0.02, 0.12, 0.72, Vector3(-0.24, 2.92, 0.52), rune_jade, Vector3(-32, 0, 20), mats) # Horn L
+			_add_cyl(body, 0.02, 0.12, 0.72, Vector3(0.24, 2.92, 0.52), rune_jade, Vector3(-32, 0, -20), mats) # Horn R
+			_add_eyes(body, 2.60, 1.18, 0.16, 0.058, Color(0.20, 1.0, 0.90), mats)
+			# Legs, Claws & Segmented Tail
+			for lx in [-0.46, 0.46]:
+				for lz in [-0.55, 0.38]:
+					_add_cyl(body, 0.18, 0.14, 0.95, Vector3(lx, 0.48, lz), scale_stone, Vector3.ZERO, mats)
+					_add_box(body, Vector3(0.32, 0.12, 0.42), Vector3(lx, 0.06, lz + 0.12), wing_bone, Vector3.ZERO, mats)
+			_add_cyl(body, 0.12, 0.28, 1.25, Vector3(0, 0.72, -1.25), scale_stone, Vector3(-72, 0, 0), mats)
+			_add_cyl(body, 0.03, 0.12, 1.05, Vector3(0, 0.46, -2.18), scale_stone, Vector3(-84, 0, 0), mats)
+			# Sculpted 2-Segment Ribbed Dragon Wings (Inner + Outer Wing + Bone Struts)
 			var wl := Node3D.new()
 			wl.position = Vector3(-0.46, 1.66, -0.05)
 			body.add_child(wl)
-			_add_box(wl, Vector3(1.95, 0.08, 1.15), Vector3(-0.98, 0.42, -0.15), wing_mem, Vector3(16, 0, -24), mats)
+			_add_cyl(wl, 0.06, 0.09, 1.25, Vector3(-0.52, 0.38, -0.10), wing_bone, Vector3(0, 0, 56), mats)
+			_add_cyl(wl, 0.04, 0.06, 1.35, Vector3(-1.42, 0.56, -0.22), wing_bone, Vector3(0, 0, 82), mats)
+			_add_box(wl, Vector3(1.10, 0.05, 0.95), Vector3(-0.56, 0.24, -0.28), wing_mem, Vector3(18, -10, -28), mats)
+			_add_box(wl, Vector3(1.20, 0.04, 0.76), Vector3(-1.48, 0.38, -0.34), wing_mem, Vector3(12, -18, -12), mats)
 			var wr := Node3D.new()
 			wr.position = Vector3(0.46, 1.66, -0.05)
 			body.add_child(wr)
-			_add_box(wr, Vector3(1.95, 0.08, 1.15), Vector3(0.98, 0.42, -0.15), wing_mem, Vector3(16, 0, 24), mats)
+			_add_cyl(wr, 0.06, 0.09, 1.25, Vector3(0.52, 0.38, -0.10), wing_bone, Vector3(0, 0, -56), mats)
+			_add_cyl(wr, 0.04, 0.06, 1.35, Vector3(1.42, 0.56, -0.22), wing_bone, Vector3(0, 0, -82), mats)
+			_add_box(wr, Vector3(1.10, 0.05, 0.95), Vector3(0.56, 0.24, -0.28), wing_mem, Vector3(18, 10, 28), mats)
+			_add_box(wr, Vector3(1.20, 0.04, 0.76), Vector3(1.48, 0.38, -0.34), wing_mem, Vector3(12, 18, 12), mats)
 			res["wing_l"] = wl
 			res["wing_r"] = wr
 			weapon_pivot.position = Vector3(0, 2.38, 1.05)

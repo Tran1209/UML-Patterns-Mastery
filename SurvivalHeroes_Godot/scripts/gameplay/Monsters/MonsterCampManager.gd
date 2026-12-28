@@ -79,9 +79,9 @@ func _spawn_all_zones() -> void:
 				add_child(mob)
 				all_monsters.append(mob)
 
-		# Spawn the Region Boss at its landmark arena
+		# Spawn the Region Boss at its landmark arena (prefer wide 3.2m clearance for Boss wings/auras)
 		var boss_anchor: Vector2 = z["boss_anchor"] as Vector2
-		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 2.0, 30.0)
+		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 3.2, 34.0)
 		var boss_cfg: Dictionary = z["boss"]
 		var boss = MonsterEntityScript.new()
 		boss.setup(z, boss_cfg, boss_pos, true, camp_counter, self)

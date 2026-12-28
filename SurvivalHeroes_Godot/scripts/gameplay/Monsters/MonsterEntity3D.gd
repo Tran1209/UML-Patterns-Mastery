@@ -65,6 +65,7 @@ var _wing_l: Node3D = null
 var _wing_r: Node3D = null
 var _hover_mode: bool = false
 var _materials: Array[StandardMaterial3D] = []
+var _orig_mat_em: Array[Dictionary] = []
 
 var _hp_bar_root: Node3D = null
 var _hp_fill_mesh: MeshInstance3D = null
@@ -169,6 +170,13 @@ func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_
 	_wing_r = rig["wing_r"] as Node3D
 	_hover_mode = bool(rig["hover"])
 	_materials = rig["materials"]
+	_orig_mat_em.clear()
+	for m in _materials:
+		_orig_mat_em.append({
+			"enabled": m.emission_enabled,
+			"color": m.emission,
+			"energy": m.emission_energy_multiplier,
+		})
 	add_child(_visual_root)
 
 	_build_overhead_bar()
@@ -221,11 +229,14 @@ func _build_overhead_bar() -> void:
 	_hp_fill_mesh.material_override = _hp_fill_mat
 	_hp_bar_root.add_child(_hp_fill_mesh)
 
-	# Name + Tier + HP Label3D (positioned cleanly above HP bar)
+	# Name + Tier + HP Label3D (screen-space anchored cleanly above HP bar at -55deg camera pitch)
 	_name_label = Label3D.new()
-	_name_label.position = Vector3(0.0, 0.58 if is_boss else 0.44, 0.0)
+	_name_label.position = Vector3(0.0, 0.0, 0.0)
+	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_name_label.offset = Vector2(0.0, 26.0 if is_boss else 18.0)
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_name_label.no_depth_test = true
+	_name_label.render_priority = 20
 	_name_label.font_size = 34 if is_boss else 24
 	_name_label.pixel_size = 0.0095 if is_boss else 0.0085
 	_name_label.outline_size = 8
@@ -347,16 +358,19 @@ func _respawn() -> void:
 
 
 func _set_hit_flash(on: bool) -> void:
-	for m in _materials:
-		if is_instance_valid(m):
-			if on:
-				m.emission_enabled = true
-				m.emission = Color(1.0, 0.92, 0.82)
-				m.emission_energy_multiplier = 1.6
-			else:
-				# Restore gentle emission only if color was bright emissive; simpler: dim back cleanly
-				if m.emission_energy_multiplier <= 1.7:
-					m.emission_enabled = false
+	for idx in range(_materials.size()):
+		var m: StandardMaterial3D = _materials[idx]
+		if not is_instance_valid(m):
+			continue
+		if on:
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.92, 0.82)
+			m.emission_energy_multiplier = 1.65
+		elif idx < _orig_mat_em.size():
+			var orig: Dictionary = _orig_mat_em[idx]
+			m.emission_enabled = bool(orig["enabled"])
+			m.emission = orig["color"] as Color
+			m.emission_energy_multiplier = float(orig["energy"])
 
 
 func _physics_process(delta: float) -> void:

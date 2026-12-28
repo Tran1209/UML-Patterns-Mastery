@@ -1037,7 +1037,7 @@ func _show_announcement(text: String) -> void:
 
 
 func teleport_hero_to(target_xz: Vector2) -> void:
-	if hero == null:
+	if hero == null or hero_dead:
 		return
 	var clamped_x := clampf(target_xz.x, -345.0, 345.0)
 	var clamped_z := clampf(target_xz.y, -345.0, 345.0)
