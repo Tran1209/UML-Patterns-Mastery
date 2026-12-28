@@ -4,9 +4,12 @@ class_name MonsterEntity3D
 const VisualBuilderScript = preload("res://scripts/gameplay/Monsters/MonsterVisualBuilder.gd")
 
 ## Survival-RPG Monster & Region Boss Entity for 720m Map Solmourne.
-## Supports: Patrol/Aggro/Leash/Respawn FSM, Pack Assist, Bush Stealth Respect,
-## Ranged Projectiles, Telegraphed Ground AoE Skills, Ally Healing, Lifesteal,
-## Boss Phase-2 Enrage (<40% HP), Status Effects, and zero-lag 3D Overhead HP Bar.
+## Features:
+##   - Full articulated procedural skeletal animation (walk/run stride, quadruped trot, hover sway,
+##     organic breathing, head tracking, 3-phase attack choreography, Boss skill charge & slam,
+##     hit-stagger recoil, Phase-2 Enrage roar, and smooth death collapse).
+##   - Patrol/Aggro/Leash/Respawn FSM, Pack Assist, Bush Stealth Respect, Ranged Projectiles,
+##     Multi-Pattern Telegraphed Ground AoE Skills, Ally Healing, Lifesteal, and 3D Overhead HP Bar.
 
 enum AIState {
 	IDLE_PATROL,
@@ -59,13 +62,28 @@ var phase2_enraged: bool = false
 var _camp_manager: Node = null
 var _visual_root: Node3D = null
 var _body_node: Node3D = null
+var _torso_node: Node3D = null
+var _head_pivot: Node3D = null
+var _arm_l: Node3D = null
+var _arm_r: Node3D = null
 var _weapon_pivot: Node3D = null
+var _leg_l: Node3D = null
+var _leg_r: Node3D = null
+var _leg_bl: Node3D = null
+var _leg_br: Node3D = null
+var _tail_pivot: Node3D = null
 var _halo_node: Node3D = null
 var _wing_l: Node3D = null
 var _wing_r: Node3D = null
+var _boss_ring: MeshInstance3D = null
+var _charge_anchor: Node3D = null
+var _charge_orb: MeshInstance3D = null
 var _hover_mode: bool = false
+var _quadruped_mode: bool = false
 var _materials: Array[StandardMaterial3D] = []
 var _orig_mat_em: Array[Dictionary] = []
+var _torso_base_pos: Vector3 = Vector3.ZERO
+var _body_base_scale: Vector3 = Vector3.ONE
 
 var _hp_bar_root: Node3D = null
 var _hp_fill_mesh: MeshInstance3D = null
@@ -81,16 +99,25 @@ var _patrol_timer: float = 1.5
 var _patrol_target: Vector3 = Vector3.ZERO
 var _respawn_timer: float = 0.0
 var _hit_flash_timer: float = 0.0
-var _swing_timer: float = 0.0
-var _anim_phase: float = 0.0
 
-# Active windup telegraph state
+# Smooth articulated animation state
+var _anim_phase: float = 0.0
+var _breath_phase: float = 0.0
+var _move_blend: float = 0.0
+var _attack_anim_t: float = 1.0
+var _attack_anim_dur: float = 0.50
+var _attack_dir_sign: float = 1.0
+var _recoil_timer: float = 0.0
+var _slam_impact_timer: float = 0.0
+var _roar_timer: float = 0.0
+var _death_anim_timer: float = 0.0
+var _death_anim_active: bool = false
+var _skill_pattern_idx: int = 0
+
+# Active windup telegraph state (supports primary + satellite Boss patterns)
 var _windup_timer: float = 0.0
 var _windup_total: float = 0.95
-var _windup_center: Vector3 = Vector3.ZERO
-var _windup_radius: float = 5.0
-var _telegraph_outer: MeshInstance3D = null
-var _telegraph_inner: MeshInstance3D = null
+var _windup_zones: Array[Dictionary] = [] # [{ "center": Vector3, "radius": float, "outer": MeshInstance3D, "inner": MeshInstance3D }]
 
 # Debuffs applied by Hero
 var _slow_timer: float = 0.0
@@ -139,6 +166,7 @@ func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_
 	skill_radius = float(unit_cfg.get("skill_radius", 4.5 if not is_boss else 7.2))
 	skill_windup = float(unit_cfg.get("skill_windup", 0.90))
 	respawn_duration = 90.0 if is_boss else 28.0
+	_attack_anim_dur = 0.62 if is_boss else 0.48
 
 	name = "%s_%d" % [monster_id, p_camp_id]
 	add_to_group("farm_monster")
@@ -160,16 +188,32 @@ func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_
 	col.position = Vector3(0.0, cap.height * 0.5, 0.0)
 	add_child(col)
 
-	# Build stylized concept-accurate 3D rig
+	# Build articulated stylized 3D rig
 	var rig: Dictionary = VisualBuilderScript.build_visual(archetype, visual_scale, is_boss, theme_color)
 	_visual_root = rig["root"] as Node3D
 	_body_node = rig["body"] as Node3D
+	_torso_node = rig.get("torso", null) as Node3D
+	_head_pivot = rig.get("head_pivot", null) as Node3D
+	_arm_l = rig.get("arm_l", null) as Node3D
+	_arm_r = rig.get("arm_r", null) as Node3D
 	_weapon_pivot = rig["weapon_pivot"] as Node3D
-	_halo_node = rig["halo_node"] as Node3D
-	_wing_l = rig["wing_l"] as Node3D
-	_wing_r = rig["wing_r"] as Node3D
+	_leg_l = rig.get("leg_l", null) as Node3D
+	_leg_r = rig.get("leg_r", null) as Node3D
+	_leg_bl = rig.get("leg_bl", null) as Node3D
+	_leg_br = rig.get("leg_br", null) as Node3D
+	_tail_pivot = rig.get("tail_pivot", null) as Node3D
+	_halo_node = rig.get("halo_node", null) as Node3D
+	_wing_l = rig.get("wing_l", null) as Node3D
+	_wing_r = rig.get("wing_r", null) as Node3D
+	_boss_ring = rig.get("boss_ring", null) as MeshInstance3D
+	_charge_anchor = rig.get("charge_anchor", null) as Node3D
 	_hover_mode = bool(rig["hover"])
+	_quadruped_mode = bool(rig.get("quadruped", false))
 	_materials = rig["materials"]
+	if _torso_node != null:
+		_torso_base_pos = _torso_node.position
+	if _body_node != null:
+		_body_base_scale = _body_node.scale
 	_orig_mat_em.clear()
 	for m in _materials:
 		_orig_mat_em.append({
@@ -182,6 +226,7 @@ func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_
 	_build_overhead_bar()
 	_patrol_target = home_pos
 	_anim_phase = randf() * TAU
+	_breath_phase = randf() * TAU
 	_skill_timer = randf_range(2.8, 5.2)
 
 
@@ -193,7 +238,7 @@ func _ready() -> void:
 func _build_overhead_bar() -> void:
 	_hp_bar_root = Node3D.new()
 	_hp_bar_root.name = "OverheadUI"
-	var bar_y: float = (2.75 if is_boss else 2.25) * visual_scale + 0.45
+	var bar_y: float = (2.82 if is_boss else 2.28) * visual_scale + 0.48
 	_hp_bar_root.position = Vector3(0.0, bar_y, 0.0)
 	add_child(_hp_bar_root)
 
@@ -288,6 +333,7 @@ func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = 
 	var dmg: float = maxf(1.0, amount)
 	current_hp = maxf(0.0, current_hp - dmg)
 	_hit_flash_timer = 0.14
+	_recoil_timer = 0.24 if not is_boss else 0.15
 	_set_hit_flash(true)
 
 	if _camp_manager != null and _camp_manager.has_method("spawn_floating_text"):
@@ -302,12 +348,16 @@ func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = 
 
 	# Light knockback on non-boss mobs
 	if not is_boss and knockback_dir.length_squared() > 0.01:
-		var kb := knockback_dir.normalized() * 0.45
+		var kb := knockback_dir.normalized() * 0.42
 		global_position += Vector3(kb.x, 0.0, kb.z)
 
 	# Boss Phase 2 Enrage at <= 40% HP
 	if is_boss and not phase2_enraged and current_hp > 0.0 and current_hp <= max_hp * 0.40:
 		phase2_enraged = true
+		_roar_timer = 0.82
+		_update_boss_ring_color(Color(1.0, 0.14, 0.12))
+		if _camp_manager != null and _camp_manager.has_method("spawn_aoe_burst"):
+			_camp_manager.call("spawn_aoe_burst", global_position + Vector3(0.0, 0.14, 0.0), 6.2, Color(1.0, 0.18, 0.12))
 		if _camp_manager != null and _camp_manager.has_method("spawn_floating_text"):
 			_camp_manager.call("spawn_floating_text", global_position + Vector3(0.0, 3.6 * visual_scale, 0.0), "🔥 CUỒNG NỘ GIAI ĐOẠN 2!", Color(1.0, 0.22, 0.18))
 		if _camp_manager != null and _camp_manager.has_method("notify_announcement"):
@@ -335,10 +385,14 @@ func _die() -> void:
 	state = AIState.DEAD_RESPAWN
 	_respawn_timer = respawn_duration
 	_clear_telegraph()
+	_clear_charge_orb()
 	_set_hit_flash(false)
 	velocity = Vector3.ZERO
-	visible = false
 	collision_layer = 0
+	if _hp_bar_root != null:
+		_hp_bar_root.visible = false
+	_death_anim_active = true
+	_death_anim_timer = 0.72
 	if _camp_manager != null and _camp_manager.has_method("on_monster_killed"):
 		_camp_manager.call("on_monster_killed", self)
 
@@ -351,10 +405,33 @@ func _respawn() -> void:
 	_burn_timer = 0.0
 	_attack_timer = 0.4
 	_skill_timer = randf_range(3.0, 5.5)
+	_death_anim_active = false
+	_death_anim_timer = 0.0
+	_roar_timer = 0.0
+	_recoil_timer = 0.0
+	_slam_impact_timer = 0.0
+	_attack_anim_t = 1.0
 	global_position = home_pos
 	visible = true
 	collision_layer = 2
+	if _hp_bar_root != null:
+		_hp_bar_root.visible = true
+	if _body_node != null:
+		_body_node.rotation = Vector3.ZERO
+		_body_node.position = Vector3.ZERO
+		_body_node.scale = _body_base_scale
+	_update_boss_ring_color(theme_color)
 	_refresh_hp_bar()
+
+
+func _update_boss_ring_color(col: Color) -> void:
+	if _boss_ring == null or not is_instance_valid(_boss_ring):
+		return
+	var m := _boss_ring.material_override as StandardMaterial3D
+	if m != null:
+		m.albedo_color = Color(col.r, col.g, col.b, 0.85)
+		m.emission = col
+		m.emission_energy_multiplier = 2.8 if phase2_enraged else 2.1
 
 
 func _set_hit_flash(on: bool) -> void:
@@ -375,6 +452,19 @@ func _set_hit_flash(on: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == AIState.DEAD_RESPAWN:
+		# Smooth dramatic collapse animation before disappearing
+		if _death_anim_active:
+			_death_anim_timer -= delta
+			var t: float = clampf(1.0 - (_death_anim_timer / 0.72), 0.0, 1.0)
+			var ease_t: float = t * t
+			if _body_node != null:
+				_body_node.rotation_degrees.x = lerpf(0.0, 82.0, ease_t)
+				_body_node.position.y = lerpf(0.0, -0.35 * visual_scale, ease_t)
+				var shrink: float = lerpf(1.0, 0.15, maxf(0.0, (t - 0.45) / 0.55))
+				_body_node.scale = _body_base_scale * shrink
+			if _death_anim_timer <= 0.0:
+				_death_anim_active = false
+				visible = false
 		_respawn_timer -= delta
 		if _respawn_timer <= 0.0:
 			_respawn()
@@ -398,6 +488,12 @@ func _physics_process(delta: float) -> void:
 		_skill_timer = maxf(0.0, _skill_timer - delta)
 	if _slow_timer > 0.0:
 		_slow_timer = maxf(0.0, _slow_timer - delta)
+	if _recoil_timer > 0.0:
+		_recoil_timer = maxf(0.0, _recoil_timer - delta)
+	if _slam_impact_timer > 0.0:
+		_slam_impact_timer = maxf(0.0, _slam_impact_timer - delta)
+	if _roar_timer > 0.0:
+		_roar_timer = maxf(0.0, _roar_timer - delta)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0:
@@ -411,8 +507,8 @@ func _physics_process(delta: float) -> void:
 			if not is_alive():
 				return
 
-	# Animate procedural rig smoothly
-	_animate_rig(delta)
+	# Animate articulated skeletal rig smoothly
+	_animate_rig(delta, hero_node)
 
 	var hero_stealthed: bool = bool(_camp_manager.call("is_hero_stealthed"))
 	var hero_alive: bool = bool(_camp_manager.call("is_hero_alive"))
@@ -432,6 +528,7 @@ func _physics_process(delta: float) -> void:
 			if dist_home <= 1.2:
 				current_hp = max_hp
 				phase2_enraged = false
+				_update_boss_ring_color(theme_color)
 				_refresh_hp_bar()
 				state = AIState.IDLE_PATROL
 				velocity = Vector3.ZERO
@@ -440,18 +537,26 @@ func _physics_process(delta: float) -> void:
 
 		AIState.WINDUP_SKILL:
 			velocity = Vector3.ZERO
+			_face_toward(hero_node.global_position, delta * 0.65)
 			_windup_timer -= delta
 			var prog: float = clampf(1.0 - (_windup_timer / maxf(0.05, _windup_total)), 0.0, 1.0)
-			if _telegraph_inner != null:
-				_telegraph_inner.scale = Vector3(prog, 1.0, prog)
+			for wz in _windup_zones:
+				var inner: MeshInstance3D = wz.get("inner", null) as MeshInstance3D
+				if inner != null and is_instance_valid(inner):
+					inner.scale = Vector3(maxf(0.05, prog), 1.0, maxf(0.05, prog))
+			if _charge_orb != null and is_instance_valid(_charge_orb):
+				var orb_s: float = lerpf(0.18, 1.35 if is_boss else 0.80, prog) * (1.0 + sin(prog * 22.0) * 0.12)
+				_charge_orb.scale = Vector3.ONE * orb_s
 			if _windup_timer <= 0.0:
 				_execute_telegraphed_skill()
 				_clear_telegraph()
+				_clear_charge_orb()
 				state = AIState.AGGRO_CHASE
 
 		AIState.AGGRO_CHASE:
 			if not hero_alive or dist_home > leash_range or (hero_stealthed and not can_see_hero and dist_to_hero > 6.5):
 				_clear_telegraph()
+				_clear_charge_orb()
 				state = AIState.LEASH_RETURN
 				if _camp_manager.has_method("spawn_floating_text"):
 					_camp_manager.call("spawn_floating_text", global_position + Vector3(0.0, 2.4 * visual_scale, 0.0), "↩ QUAY VỀ BÃI", Color(0.75, 0.85, 1.0))
@@ -487,7 +592,7 @@ func _tick_patrol(delta: float) -> void:
 	_patrol_timer -= delta
 	var d_pat: float = Vector2(global_position.x - _patrol_target.x, global_position.z - _patrol_target.z).length()
 	if _patrol_timer <= 0.0 or d_pat <= 0.7:
-		_patrol_timer = randf_range(2.2, 4.8)
+		_patrol_timer = randf_range(2.4, 5.2)
 		var ang: float = randf() * TAU
 		var r: float = randf_range(0.0, 3.2 if not is_boss else 2.2)
 		_patrol_target = home_pos + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
@@ -513,26 +618,73 @@ func _face_toward(target: Vector3, delta: float) -> void:
 	var dz: float = target.z - global_position.z
 	if dx * dx + dz * dz > 0.001 and _visual_root != null:
 		var yaw: float = atan2(dx, dz)
-		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, yaw, clampf(delta * 10.0, 0.0, 1.0))
+		var turn_spd: float = 6.5 if is_boss else 9.5
+		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, yaw, clampf(delta * turn_spd, 0.0, 1.0))
 
 
 func _perform_basic_attack(hero_pos: Vector3) -> void:
 	var cd_mult: float = 0.78 if phase2_enraged else 1.0
 	_attack_timer = attack_cd * cd_mult
-	_swing_timer = 0.28
+	_attack_anim_t = 0.0
+	_attack_dir_sign = -_attack_dir_sign
 	var dmg: float = attack_damage * (1.15 if phase2_enraged else 1.0)
 
 	if is_ranged or is_ranged_boss:
-		var origin: Vector3 = global_position + Vector3(0.0, 1.35 * visual_scale, 0.0)
+		var origin: Vector3 = global_position + Vector3(0.0, 1.45 * visual_scale, 0.0)
 		var dir: Vector3 = Vector3(hero_pos.x - global_position.x, 0.0, hero_pos.z - global_position.z).normalized()
 		var speed: float = 15.5 if is_boss else 12.5
 		if _camp_manager.has_method("spawn_enemy_projectile"):
 			_camp_manager.call("spawn_enemy_projectile", origin, dir, speed, attack_range + 4.5, dmg, proj_color, status_effect, self)
 	else:
+		if _camp_manager.has_method("spawn_slash_arc") and _visual_root != null:
+			var fwd := Vector3(sin(_visual_root.rotation.y), 0.0, cos(_visual_root.rotation.y))
+			_camp_manager.call("spawn_slash_arc", global_position + fwd * (1.15 * visual_scale) + Vector3(0, 1.15 * visual_scale, 0), _visual_root.rotation.y, 1.55 * visual_scale, theme_color)
 		if _camp_manager.has_method("damage_hero"):
 			var dealt: float = float(_camp_manager.call("damage_hero", dmg, status_effect, display_name))
 			if dealt > 0.0 and lifesteal_ratio > 0.0:
 				heal_amount(dealt * lifesteal_ratio)
+
+
+func _spawn_telegraph_circle(center: Vector3, radius: float, tele_col: Color) -> Dictionary:
+	var outer := MeshInstance3D.new()
+	var om := CylinderMesh.new()
+	om.top_radius = radius
+	om.bottom_radius = radius
+	om.height = 0.04
+	om.radial_segments = 32
+	outer.mesh = om
+	var omat := StandardMaterial3D.new()
+	omat.albedo_color = Color(tele_col.r, tele_col.g, tele_col.b, 0.22)
+	omat.emission_enabled = true
+	omat.emission = tele_col
+	omat.emission_energy_multiplier = 1.5
+	omat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outer.material_override = omat
+	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(outer)
+	outer.global_position = center
+
+	var inner := MeshInstance3D.new()
+	var im := CylinderMesh.new()
+	im.top_radius = radius
+	im.bottom_radius = radius
+	im.height = 0.06
+	im.radial_segments = 32
+	inner.mesh = im
+	var imat := StandardMaterial3D.new()
+	imat.albedo_color = Color(tele_col.r, tele_col.g, tele_col.b, 0.46)
+	imat.emission_enabled = true
+	imat.emission = tele_col
+	imat.emission_energy_multiplier = 2.4
+	imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	imat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inner.material_override = imat
+	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inner.scale = Vector3(0.05, 1.0, 0.05)
+	get_parent().add_child(inner)
+	inner.global_position = center + Vector3(0.0, 0.02, 0.0)
+	return {"center": center, "radius": radius, "outer": outer, "inner": inner}
 
 
 func _begin_telegraphed_skill(hero_pos: Vector3) -> void:
@@ -541,102 +693,266 @@ func _begin_telegraphed_skill(hero_pos: Vector3) -> void:
 	_skill_timer = skill_cd_base * cd_mult
 	_windup_total = skill_windup * (0.85 if phase2_enraged else 1.0)
 	_windup_timer = _windup_total
-	_windup_radius = skill_radius * (1.18 if phase2_enraged else 1.0)
-	_windup_center = Vector3(hero_pos.x, home_pos.y + 0.09, hero_pos.z) if (is_ranged_boss or is_ranged) else Vector3(global_position.x, home_pos.y + 0.09, global_position.z)
+	var main_radius: float = skill_radius * (1.15 if phase2_enraged else 1.0)
+	var main_center := Vector3(hero_pos.x, home_pos.y + 0.09, hero_pos.z) if (is_ranged_boss or is_ranged) else Vector3(global_position.x, home_pos.y + 0.09, global_position.z)
 
-	# Build expanding 3D Ground Warning Telegraph (Outer ring + growing Inner fill)
 	_clear_telegraph()
-	var tele_col: Color = Color(1.0, 0.16, 0.14) if is_boss else Color(1.0, 0.52, 0.12)
+	var tele_col: Color = Color(1.0, 0.14, 0.14) if is_boss else Color(1.0, 0.52, 0.12)
 
-	_telegraph_outer = MeshInstance3D.new()
-	var om := CylinderMesh.new()
-	om.top_radius = _windup_radius
-	om.bottom_radius = _windup_radius
-	om.height = 0.04
-	om.radial_segments = 28
-	_telegraph_outer.mesh = om
-	var omat := StandardMaterial3D.new()
-	omat.albedo_color = Color(tele_col.r, tele_col.g, tele_col.b, 0.24)
-	omat.emission_enabled = true
-	omat.emission = tele_col
-	omat.emission_energy_multiplier = 1.4
-	omat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_telegraph_outer.material_override = omat
-	_telegraph_outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	get_parent().add_child(_telegraph_outer)
-	_telegraph_outer.global_position = _windup_center
+	# Boss alternates between Cataclysm Nova (Pattern 0) & Triple Eruption Barrage (Pattern 1)
+	if is_boss and (_skill_pattern_idx % 2 == 1 or phase2_enraged):
+		_windup_zones.append(_spawn_telegraph_circle(main_center, main_radius * 0.82, tele_col))
+		var dir_to_h := Vector3(hero_pos.x - global_position.x, 0.0, hero_pos.z - global_position.z)
+		if dir_to_h.length_squared() < 0.01:
+			dir_to_h = Vector3.FORWARD
+		dir_to_h = dir_to_h.normalized()
+		var side_v := Vector3(-dir_to_h.z, 0.0, dir_to_h.x)
+		var sub_r: float = main_radius * 0.56
+		_windup_zones.append(_spawn_telegraph_circle(Vector3(hero_pos.x, home_pos.y + 0.09, hero_pos.z) + side_v * 4.6, sub_r, tele_col))
+		_windup_zones.append(_spawn_telegraph_circle(Vector3(hero_pos.x, home_pos.y + 0.09, hero_pos.z) - side_v * 4.6, sub_r, tele_col))
+	else:
+		_windup_zones.append(_spawn_telegraph_circle(main_center, main_radius, tele_col))
+	_skill_pattern_idx += 1
 
-	_telegraph_inner = MeshInstance3D.new()
-	var im := CylinderMesh.new()
-	im.top_radius = _windup_radius
-	im.bottom_radius = _windup_radius
-	im.height = 0.06
-	im.radial_segments = 28
-	_telegraph_inner.mesh = im
-	var imat := StandardMaterial3D.new()
-	imat.albedo_color = Color(tele_col.r, tele_col.g, tele_col.b, 0.45)
-	imat.emission_enabled = true
-	imat.emission = tele_col
-	imat.emission_energy_multiplier = 2.2
-	imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	imat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_telegraph_inner.material_override = imat
-	_telegraph_inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_telegraph_inner.scale = Vector3(0.05, 1.0, 0.05)
-	get_parent().add_child(_telegraph_inner)
-	_telegraph_inner.global_position = _windup_center + Vector3(0.0, 0.02, 0.0)
+	# Spawn pulsing Charge Energy Orb at Boss hands / maw
+	_clear_charge_orb()
+	if _charge_anchor != null:
+		_charge_orb = MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.42
+		sm.height = 0.84
+		_charge_orb.mesh = sm
+		var cm := StandardMaterial3D.new()
+		cm.albedo_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.88)
+		cm.emission_enabled = true
+		cm.emission = Color(1.0, 0.25, 0.15) if phase2_enraged else theme_color
+		cm.emission_energy_multiplier = 4.2
+		cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_charge_orb.material_override = cm
+		_charge_orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_charge_orb.scale = Vector3.ONE * 0.18
+		_charge_anchor.add_child(_charge_orb)
 
 
 func _execute_telegraphed_skill() -> void:
-	_swing_timer = 0.35
+	_slam_impact_timer = 0.44
 	var mult: float = (1.65 if is_boss else 1.35) * (1.20 if phase2_enraged else 1.0)
 	var skill_dmg: float = attack_damage * mult
-	if _camp_manager != null and _camp_manager.has_method("spawn_aoe_burst"):
-		_camp_manager.call("spawn_aoe_burst", _windup_center, _windup_radius, theme_color)
 	var hero_node: Node3D = _camp_manager.call("get_hero_node") as Node3D
-	if hero_node != null:
-		var d: float = Vector2(hero_node.global_position.x - _windup_center.x, hero_node.global_position.z - _windup_center.z).length()
-		if d <= _windup_radius + 0.55:
-			var dealt: float = float(_camp_manager.call("damage_hero", skill_dmg, status_effect, display_name))
-			if dealt > 0.0 and lifesteal_ratio > 0.0:
-				heal_amount(dealt * lifesteal_ratio)
+	var hit_hero: bool = false
+	for wz in _windup_zones:
+		var c: Vector3 = wz["center"] as Vector3
+		var r: float = float(wz["radius"])
+		if _camp_manager != null and _camp_manager.has_method("spawn_aoe_burst"):
+			_camp_manager.call("spawn_aoe_burst", c, r, Color(1.0, 0.20, 0.14) if phase2_enraged else theme_color)
+		if hero_node != null and not hit_hero:
+			var d: float = Vector2(hero_node.global_position.x - c.x, hero_node.global_position.z - c.z).length()
+			if d <= r + 0.55:
+				hit_hero = true
+				var dealt: float = float(_camp_manager.call("damage_hero", skill_dmg, status_effect, display_name))
+				if dealt > 0.0 and lifesteal_ratio > 0.0:
+					heal_amount(dealt * lifesteal_ratio)
 
 
 func _clear_telegraph() -> void:
-	if _telegraph_outer != null and is_instance_valid(_telegraph_outer):
-		_telegraph_outer.queue_free()
-	_telegraph_outer = null
-	if _telegraph_inner != null and is_instance_valid(_telegraph_inner):
-		_telegraph_inner.queue_free()
-	_telegraph_inner = null
+	for wz in _windup_zones:
+		var o: Node = wz.get("outer", null)
+		var inn: Node = wz.get("inner", null)
+		if o != null and is_instance_valid(o):
+			o.queue_free()
+		if inn != null and is_instance_valid(inn):
+			inn.queue_free()
+	_windup_zones.clear()
 
 
-func _animate_rig(delta: float) -> void:
+func _clear_charge_orb() -> void:
+	if _charge_orb != null and is_instance_valid(_charge_orb):
+		_charge_orb.queue_free()
+	_charge_orb = null
+
+
+## Smooth multi-part articulated procedural animation system
+func _animate_rig(delta: float, hero_node: Node3D) -> void:
 	if _body_node == null:
 		return
-	var moving: bool = velocity.length_squared() > 0.25
-	_anim_phase += delta * (9.5 if moving else 3.2)
-	if _hover_mode:
-		_body_node.position.y = 0.28 + sin(_anim_phase) * 0.16
-	elif moving:
-		_body_node.position.y = absf(sin(_anim_phase)) * 0.14
-	else:
-		_body_node.position.y = lerpf(_body_node.position.y, 0.0, clampf(delta * 8.0, 0.0, 1.0))
 
-	if _halo_node != null:
-		_halo_node.rotation.z += delta * (2.4 if phase2_enraged else 1.1)
-	if _wing_l != null and _wing_r != null:
-		var flap: float = sin(_anim_phase * 1.4) * 14.0
-		_wing_l.rotation_degrees.z = flap
-		_wing_r.rotation_degrees.z = -flap
-	if _weapon_pivot != null:
-		if _swing_timer > 0.0:
-			_swing_timer = maxf(0.0, _swing_timer - delta)
-			_weapon_pivot.rotation_degrees.x = sin((_swing_timer / 0.28) * PI) * 65.0
+	var spd: float = Vector2(velocity.x, velocity.z).length()
+	var target_move: float = clampf(spd / maxf(1.5, move_speed), 0.0, 1.25)
+	_move_blend = lerpf(_move_blend, target_move, clampf(delta * 9.0, 0.0, 1.0))
+
+	var stride_rate: float = (6.8 if is_boss else 8.8) * (1.2 if phase2_enraged else 1.0)
+	_anim_phase += delta * lerpf(2.2, stride_rate, clampf(_move_blend, 0.0, 1.0))
+	_breath_phase += delta * (3.6 if phase2_enraged else 2.2)
+
+	# 1. Body elevation, breathing, and squash-and-stretch punch
+	var body_y: float = 0.0
+	var enrage_scale: float = 1.08 if phase2_enraged else 1.0
+	var squash_y: float = 1.0
+	var squash_xz: float = 1.0
+
+	if _hover_mode:
+		body_y = 0.24 + sin(_breath_phase * 1.15) * 0.14
+	else:
+		body_y = absf(sin(_anim_phase)) * (0.065 if is_boss else 0.085) * _move_blend
+
+	# Compute skill windup progress (0..1)
+	var windup_prog: float = 0.0
+	if state == AIState.WINDUP_SKILL:
+		windup_prog = clampf(1.0 - (_windup_timer / maxf(0.05, _windup_total)), 0.0, 1.0)
+		body_y += (0.34 if _hover_mode else 0.16) * windup_prog
+		squash_y = 1.0 + 0.07 * windup_prog
+		squash_xz = 1.0 - 0.035 * windup_prog
+
+	# Slam impact squash-and-stretch
+	if _slam_impact_timer > 0.0:
+		var st: float = _slam_impact_timer / 0.44
+		var punch: float = sin(st * PI)
+		squash_y -= 0.14 * punch
+		squash_xz += 0.10 * punch
+
+	# Boss Phase-2 Enrage Roar swell
+	var roar_t: float = 0.0
+	if _roar_timer > 0.0:
+		roar_t = sin((_roar_timer / 0.82) * PI)
+		squash_y += 0.10 * roar_t
+		squash_xz += 0.06 * roar_t
+
+	_body_node.position.y = lerpf(_body_node.position.y, body_y, clampf(delta * 12.0, 0.0, 1.0))
+	var target_scale := Vector3(_body_base_scale.x * enrage_scale * squash_xz, _body_base_scale.y * enrage_scale * squash_y, _body_base_scale.z * enrage_scale * squash_xz)
+	_body_node.scale = _body_node.scale.lerp(target_scale, clampf(delta * 14.0, 0.0, 1.0))
+
+	# 2. Articulated Leg Stride (Biped alternating OR Quadruped diagonal trot)
+	var stride_sin: float = sin(_anim_phase)
+	var leg_amp: float = (28.0 if is_boss else 36.0) * clampf(_move_blend, 0.0, 1.0)
+	if _leg_l != null:
+		_leg_l.rotation_degrees.x = lerpf(_leg_l.rotation_degrees.x, stride_sin * leg_amp, clampf(delta * 14.0, 0.0, 1.0))
+	if _leg_r != null:
+		_leg_r.rotation_degrees.x = lerpf(_leg_r.rotation_degrees.x, -stride_sin * leg_amp, clampf(delta * 14.0, 0.0, 1.0))
+	if _quadruped_mode:
+		if _leg_bl != null:
+			_leg_bl.rotation_degrees.x = lerpf(_leg_bl.rotation_degrees.x, -stride_sin * leg_amp * 0.95, clampf(delta * 14.0, 0.0, 1.0))
+		if _leg_br != null:
+			_leg_br.rotation_degrees.x = lerpf(_leg_br.rotation_degrees.x, stride_sin * leg_amp * 0.95, clampf(delta * 14.0, 0.0, 1.0))
+
+	# 3. Torso Organic Breathing, Walk Sway, Attack Twist, Windup Rear-Back & Hit Recoil
+	var t_rot_x: float = 9.0 * _move_blend + sin(_breath_phase) * 2.2
+	var t_rot_y: float = -stride_sin * 6.5 * _move_blend
+	var t_rot_z: float = stride_sin * 4.8 * _move_blend
+
+	# 3-Phase Attack Choreography (Anticipation -> Snap Strike -> Follow-Through)
+	var arm_r_x: float = -stride_sin * 24.0 * _move_blend - 8.0
+	var arm_r_y: float = 0.0
+	var arm_r_z: float = -4.0 - sin(_breath_phase) * 3.0
+	var arm_l_x: float = stride_sin * 24.0 * _move_blend - 6.0
+	var arm_l_z: float = 4.0 + sin(_breath_phase) * 3.0
+
+	if _attack_anim_t < 1.0:
+		_attack_anim_t = minf(1.0, _attack_anim_t + delta / maxf(0.15, _attack_anim_dur))
+		var p: float = _attack_anim_t
+		if p < 0.30:
+			# Anticipation: twist torso back & raise weapon high
+			var k: float = sin((p / 0.30) * PI * 0.5)
+			t_rot_y -= 26.0 * k * _attack_dir_sign
+			t_rot_x -= 10.0 * k
+			arm_r_x = lerpf(-8.0, -88.0, k)
+			arm_r_z = lerpf(-4.0, -28.0 * _attack_dir_sign, k)
+			arm_l_x = lerpf(-6.0, 26.0, k)
+		elif p < 0.58:
+			# Explosive diagonal strike snap
+			var k: float = (p - 0.30) / 0.28
+			var snap: float = 1.0 - pow(1.0 - k, 3.0)
+			t_rot_y += lerpf(-26.0, 34.0, snap) * _attack_dir_sign
+			t_rot_x += lerpf(-10.0, 18.0, snap)
+			arm_r_x = lerpf(-88.0, 74.0, snap)
+			arm_r_y = lerpf(-18.0, 32.0, snap) * _attack_dir_sign
+			arm_r_z = lerpf(-28.0, 26.0, snap) * _attack_dir_sign
+			arm_l_x = lerpf(26.0, -34.0, snap)
 		else:
-			_weapon_pivot.rotation_degrees.x = lerpf(_weapon_pivot.rotation_degrees.x, 0.0, clampf(delta * 12.0, 0.0, 1.0))
+			# Smooth follow-through & recovery
+			var k: float = (p - 0.58) / 0.42
+			var ease_out: float = 1.0 - pow(1.0 - k, 2.0)
+			t_rot_y += lerpf(34.0, 0.0, ease_out) * _attack_dir_sign
+			t_rot_x += lerpf(18.0, 0.0, ease_out)
+			arm_r_x = lerpf(74.0, -8.0, ease_out)
+			arm_r_y = lerpf(32.0, 0.0, ease_out) * _attack_dir_sign
+			arm_r_z = lerpf(26.0, -4.0, ease_out) * _attack_dir_sign
+			arm_l_x = lerpf(-34.0, -6.0, ease_out)
+
+	# Boss Skill Windup Raise -> Impact Slam Override
+	if state == AIState.WINDUP_SKILL:
+		var tremor: float = sin(_breath_phase * 14.0) * 3.5 * windup_prog
+		t_rot_x = lerpf(t_rot_x, -20.0 + tremor, windup_prog)
+		arm_r_x = lerpf(arm_r_x, -124.0 + tremor, windup_prog)
+		arm_l_x = lerpf(arm_l_x, -112.0 - tremor, windup_prog)
+		arm_r_z = lerpf(arm_r_z, -24.0, windup_prog)
+		arm_l_z = lerpf(arm_l_z, 24.0, windup_prog)
+	elif _slam_impact_timer > 0.0:
+		var st: float = sin((_slam_impact_timer / 0.44) * PI)
+		t_rot_x += 28.0 * st
+		arm_r_x = lerpf(arm_r_x, 76.0, st)
+		arm_l_x = lerpf(arm_l_x, 62.0, st)
+
+	# Boss Enrage Roar Pose
+	if roar_t > 0.01:
+		t_rot_x -= 22.0 * roar_t
+		arm_r_x = lerpf(arm_r_x, -68.0, roar_t)
+		arm_l_x = lerpf(arm_l_x, -68.0, roar_t)
+		arm_r_z = lerpf(arm_r_z, -58.0, roar_t)
+		arm_l_z = lerpf(arm_l_z, 58.0, roar_t)
+
+	# Hit-Stagger Recoil Flinch
+	if _recoil_timer > 0.0:
+		var r_fac: float = sin((_recoil_timer / (0.15 if is_boss else 0.24)) * PI)
+		t_rot_x -= (10.0 if is_boss else 18.0) * r_fac
+		t_rot_z += 9.0 * r_fac * _attack_dir_sign
+
+	if _torso_node != null:
+		_torso_node.rotation_degrees = _torso_node.rotation_degrees.lerp(Vector3(t_rot_x, t_rot_y, t_rot_z), clampf(delta * 13.0, 0.0, 1.0))
+		var b_scale: float = 1.0 + sin(_breath_phase) * 0.025
+		_torso_node.scale = Vector3(1.0 / sqrt(b_scale), b_scale, 1.0 / sqrt(b_scale))
+		_torso_node.position = _torso_base_pos + Vector3(0.0, sin(_breath_phase) * 0.025, 0.0)
+
+	if _arm_r != null:
+		_arm_r.rotation_degrees = _arm_r.rotation_degrees.lerp(Vector3(arm_r_x, arm_r_y, arm_r_z), clampf(delta * 16.0, 0.0, 1.0))
+	if _arm_l != null:
+		_arm_l.rotation_degrees = _arm_l.rotation_degrees.lerp(Vector3(arm_l_x, 0.0, arm_l_z), clampf(delta * 16.0, 0.0, 1.0))
+
+	# 4. Head Looking & Roar Tilt
+	if _head_pivot != null:
+		var h_x: float = sin(_breath_phase * 0.85) * 4.0 - 24.0 * roar_t - 18.0 * windup_prog
+		var h_y: float = sin(_breath_phase * 0.55) * 14.0 if state == AIState.IDLE_PATROL else 0.0
+		if state == AIState.AGGRO_CHASE and hero_node != null:
+			h_x += 6.0
+		_head_pivot.rotation_degrees = _head_pivot.rotation_degrees.lerp(Vector3(h_x, h_y, 0.0), clampf(delta * 9.0, 0.0, 1.0))
+
+	# 5. Cape / Tail Fluid S-Wave Sway
+	if _tail_pivot != null:
+		var sway_spd: float = 1.8 if _move_blend > 0.2 else 1.0
+		_tail_pivot.rotation_degrees.y = sin(_anim_phase * 0.75 * sway_spd) * (20.0 if _quadruped_mode else 10.0)
+		_tail_pivot.rotation_degrees.x = (18.0 * _move_blend) + sin(_breath_phase * 1.4) * 6.0
+
+	# 6. Expressive Wing Flapping (asymmetric downstroke + spread on roar/windup)
+	if _wing_l != null and _wing_r != null:
+		var flap_rate: float = 1.85 if (state == AIState.WINDUP_SKILL or phase2_enraged) else 1.25
+		var raw_s: float = sin(_breath_phase * flap_rate * 1.6)
+		var asym_flap: float = (raw_s + 0.25 * sin(_breath_phase * flap_rate * 3.2)) * (20.0 if state == AIState.AGGRO_CHASE else 12.0)
+		var spread: float = 30.0 * windup_prog + 34.0 * roar_t
+		_wing_l.rotation_degrees.z = lerpf(_wing_l.rotation_degrees.z, asym_flap + spread, clampf(delta * 11.0, 0.0, 1.0))
+		_wing_r.rotation_degrees.z = lerpf(_wing_r.rotation_degrees.z, -(asym_flap + spread), clampf(delta * 11.0, 0.0, 1.0))
+		_wing_l.rotation_degrees.y = lerpf(_wing_l.rotation_degrees.y, -12.0 * windup_prog - 18.0 * roar_t, clampf(delta * 9.0, 0.0, 1.0))
+		_wing_r.rotation_degrees.y = lerpf(_wing_r.rotation_degrees.y, 12.0 * windup_prog + 18.0 * roar_t, clampf(delta * 9.0, 0.0, 1.0))
+
+	# 7. Spinning Halo / Orbiting Shards + Ground Boss Aura Ring Pulse
+	if _halo_node != null:
+		var halo_spd: float = 3.8 if (state == AIState.WINDUP_SKILL or phase2_enraged) else 1.25
+		_halo_node.rotation.z += delta * halo_spd
+	if _boss_ring != null:
+		_boss_ring.rotation.y += delta * (1.8 if phase2_enraged else 0.7)
+		var ring_pulse: float = 1.0 + sin(_breath_phase * 2.0) * (0.08 if phase2_enraged else 0.04)
+		_boss_ring.scale = Vector3(ring_pulse, 1.0, ring_pulse)
 
 
 func _exit_tree() -> void:
 	_clear_telegraph()
+	_clear_charge_orb()

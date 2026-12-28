@@ -20,6 +20,8 @@ var zones_data: Array[Dictionary] = []
 
 var _projectiles: Array[Dictionary] = []
 var _aoe_bursts: Array[Dictionary] = []
+var _slash_arcs: Array[Dictionary] = []
+var _arena_crystals: Array[Node3D] = []
 var _floating_texts: Array[Dictionary] = []
 var _dropped_orbs: Array[Dictionary] = []
 var _camp_markers: Array[Dictionary] = []
@@ -58,6 +60,7 @@ func _spawn_all_zones() -> void:
 		for anchor_v in camp_anchors:
 			var anchor_xz: Vector2 = anchor_v as Vector2
 			var camp_center: Vector3 = _find_open_ground(anchor_xz.x, anchor_xz.y, 1.4, 24.0)
+			_spawn_camp_props(camp_center, tier, theme_col)
 			_camp_markers.append({
 				"pos": Vector2(camp_center.x, camp_center.z),
 				"color": theme_col,
@@ -82,6 +85,7 @@ func _spawn_all_zones() -> void:
 		# Spawn the Region Boss at its landmark arena (prefer wide 3.2m clearance for Boss wings/auras)
 		var boss_anchor: Vector2 = z["boss_anchor"] as Vector2
 		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 3.2, 34.0)
+		_spawn_boss_arena_props(boss_pos, tier, theme_col)
 		var boss_cfg: Dictionary = z["boss"]
 		var boss = MonsterEntityScript.new()
 		boss.setup(z, boss_cfg, boss_pos, true, camp_counter, self)
@@ -315,27 +319,208 @@ func spawn_enemy_projectile(origin: Vector3, dir: Vector3, speed: float, max_dis
 	})
 
 
+# ==================== CAMP LANDMARKS & BOSS ARENA PROPS ====================
+func _make_unshaded_mat(col: Color, alpha: float, em_e: float = 2.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col.r, col.g, col.b, alpha)
+	m.emission_enabled = true
+	m.emission = col
+	m.emission_energy_multiplier = em_e
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return m
+
+
+func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
+	var prop_root := Node3D.new()
+	prop_root.name = "CampLandmark_T%d" % tier
+	add_child(prop_root)
+	prop_root.global_position = center
+
+	# Subtle glowing camp territory ring on the ground
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 4.35
+	tm.outer_radius = 4.50
+	tm.rings = 32
+	tm.ring_segments = 6
+	ring.mesh = tm
+	ring.material_override = _make_unshaded_mat(theme_col, 0.30, 1.2)
+	ring.position = Vector3(0.0, 0.06, 0.0)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop_root.add_child(ring)
+
+	# Central biome brazier / war banner totem (visual landmark only, zero collision)
+	var stone_m := StandardMaterial3D.new()
+	stone_m.albedo_color = Color(0.24, 0.24, 0.27)
+	stone_m.roughness = 0.80
+
+	var base := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.34
+	bm.bottom_radius = 0.52
+	bm.height = 0.48
+	bm.radial_segments = 8
+	base.mesh = bm
+	base.material_override = stone_m
+	base.position = Vector3(0.0, 0.24, 0.0)
+	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop_root.add_child(base)
+
+	var pole := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.055
+	pm.bottom_radius = 0.075
+	pm.height = 2.65
+	pm.radial_segments = 8
+	pole.mesh = pm
+	pole.material_override = stone_m
+	pole.position = Vector3(0.0, 1.48, 0.0)
+	pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop_root.add_child(pole)
+
+	var banner := MeshInstance3D.new()
+	var bnm := BoxMesh.new()
+	bnm.size = Vector3(0.85, 1.05, 0.06)
+	banner.mesh = bnm
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = theme_col.darkened(0.28)
+	bmat.roughness = 0.82
+	banner.material_override = bmat
+	banner.position = Vector3(0.46, 2.08, 0.0)
+	banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop_root.add_child(banner)
+
+	var gem := MeshInstance3D.new()
+	var gm := PrismMesh.new()
+	gm.size = Vector3(0.28, 0.44, 0.28)
+	gem.mesh = gm
+	gem.material_override = _make_unshaded_mat(theme_col, 0.92, 2.8)
+	gem.position = Vector3(0.0, 3.04, 0.0)
+	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop_root.add_child(gem)
+	_arena_crystals.append(gem)
+
+
+func _spawn_boss_arena_props(center: Vector3, tier: int, theme_col: Color) -> void:
+	var arena := Node3D.new()
+	arena.name = "BossArena_T%d" % tier
+	add_child(arena)
+	arena.global_position = center
+
+	# Outer & inner runic Boss Arena rings on the ground
+	for r_pair in [[7.45, 7.68, 0.45, 1.8], [5.85, 5.95, 0.24, 1.2]]:
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = float(r_pair[0])
+		tm.outer_radius = float(r_pair[1])
+		tm.rings = 48
+		tm.ring_segments = 6
+		ring.mesh = tm
+		ring.material_override = _make_unshaded_mat(theme_col, float(r_pair[2]), float(r_pair[3]))
+		ring.position = Vector3(0.0, 0.07, 0.0)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arena.add_child(ring)
+
+	# 4 Ritual Obelisk Braziers framing the Boss Arena perimeter
+	var obs_m := StandardMaterial3D.new()
+	obs_m.albedo_color = Color(0.18, 0.18, 0.22)
+	obs_m.roughness = 0.62
+	obs_m.metallic = 0.28
+	var cry_m := _make_unshaded_mat(theme_col, 0.94, 3.2)
+
+	for k in range(4):
+		var ang: float = (float(k) / 4.0) * TAU + PI * 0.25
+		var px: float = cos(ang) * 7.95
+		var pz: float = sin(ang) * 7.95
+
+		var pillar := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.26
+		cm.bottom_radius = 0.44
+		cm.height = 2.45
+		cm.radial_segments = 6
+		pillar.mesh = cm
+		pillar.material_override = obs_m
+		pillar.position = Vector3(px, 1.22, pz)
+		pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arena.add_child(pillar)
+
+		var crystal := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(0.42, 0.72, 0.42)
+		crystal.mesh = pm
+		crystal.material_override = cry_m
+		crystal.position = Vector3(px, 2.95, pz)
+		crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arena.add_child(crystal)
+		_arena_crystals.append(crystal)
+
+
 # ==================== VFX, ORBS & FLOATING TEXT ====================
+func spawn_slash_arc(world_pos: Vector3, yaw: float, radius: float, color: Color) -> void:
+	var arc := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius * 0.72
+	tm.outer_radius = radius
+	tm.rings = 20
+	tm.ring_segments = 6
+	arc.mesh = tm
+	var mat := _make_unshaded_mat(color, 0.78, 3.4)
+	arc.material_override = mat
+	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(arc)
+	arc.global_position = world_pos
+	arc.rotation = Vector3(deg_to_rad(18.0), yaw, deg_to_rad(14.0))
+	arc.scale = Vector3(0.75, 0.28, 1.15)
+	_slash_arcs.append({"node": arc, "mat": mat, "life": 0.24, "max_life": 0.24})
+
+
 func spawn_aoe_burst(center: Vector3, radius: float, color: Color) -> void:
-	var mi := MeshInstance3D.new()
+	var root_fx := Node3D.new()
+	add_child(root_fx)
+	root_fx.global_position = center
+
+	var disc := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = radius
 	cm.bottom_radius = radius
-	cm.height = 0.10
-	cm.radial_segments = 24
-	mi.mesh = cm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(color.r, color.g, color.b, 0.58)
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 2.6
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	mi.global_position = center
-	_aoe_bursts.append({"node": mi, "mat": mat, "life": 0.42, "max_life": 0.42})
+	cm.height = 0.08
+	cm.radial_segments = 28
+	disc.mesh = cm
+	var mat := _make_unshaded_mat(color, 0.56, 2.8)
+	disc.material_override = mat
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root_fx.add_child(disc)
+
+	# Expanding shockwave torus ring
+	var wave := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius * 0.84
+	tm.outer_radius = radius
+	tm.rings = 32
+	tm.ring_segments = 8
+	wave.mesh = tm
+	var wmat := _make_unshaded_mat(color.lightened(0.25), 0.88, 3.8)
+	wave.material_override = wmat
+	wave.position = Vector3(0.0, 0.16, 0.0)
+	wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root_fx.add_child(wave)
+
+	# Rising central impact pillar flash
+	var spire := MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = radius * 0.14
+	sm.bottom_radius = radius * 0.34
+	sm.height = minf(3.6, radius * 0.65)
+	sm.radial_segments = 12
+	spire.mesh = sm
+	spire.material_override = wmat
+	spire.position = Vector3(0.0, sm.height * 0.45, 0.0)
+	spire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root_fx.add_child(spire)
+
+	_aoe_bursts.append({"node": root_fx, "mat": mat, "wmat": wmat, "life": 0.48, "max_life": 0.48})
 
 
 func spawn_floating_text(world_pos: Vector3, text: String, color: Color) -> void:
@@ -454,21 +639,54 @@ func _physics_process(delta: float) -> void:
 	var b_idx: int = _aoe_bursts.size() - 1
 	while b_idx >= 0:
 		var ab: Dictionary = _aoe_bursts[b_idx]
-		var n: MeshInstance3D = ab["node"] as MeshInstance3D
+		var n: Node3D = ab["node"] as Node3D
 		var mat: StandardMaterial3D = ab["mat"] as StandardMaterial3D
+		var wmat: StandardMaterial3D = ab.get("wmat", null) as StandardMaterial3D
 		ab["life"] = float(ab["life"]) - delta
 		var ratio: float = clampf(float(ab["life"]) / float(ab["max_life"]), 0.0, 1.0)
 		if is_instance_valid(n) and is_instance_valid(mat):
-			var sc: float = 1.0 + (1.0 - ratio) * 0.18
-			n.scale = Vector3(sc, 1.0, sc)
+			var sc: float = 1.0 + (1.0 - ratio) * 0.26
+			n.scale = Vector3(sc, maxf(0.15, ratio * 1.15), sc)
 			var c: Color = mat.albedo_color
-			c.a = ratio * 0.55
+			c.a = ratio * 0.52
 			mat.albedo_color = c
+			if wmat != null and is_instance_valid(wmat):
+				var wc: Color = wmat.albedo_color
+				wc.a = ratio * 0.85
+				wmat.albedo_color = wc
 		if float(ab["life"]) <= 0.0:
 			if is_instance_valid(n):
 				n.queue_free()
 			_aoe_bursts.remove_at(b_idx)
 		b_idx -= 1
+
+	# 2b. Tick Weapon Slash Arcs
+	var s_idx: int = _slash_arcs.size() - 1
+	while s_idx >= 0:
+		var sa: Dictionary = _slash_arcs[s_idx]
+		var sn: MeshInstance3D = sa["node"] as MeshInstance3D
+		var smat: StandardMaterial3D = sa["mat"] as StandardMaterial3D
+		sa["life"] = float(sa["life"]) - delta
+		var r: float = clampf(float(sa["life"]) / float(sa["max_life"]), 0.0, 1.0)
+		if is_instance_valid(sn) and is_instance_valid(smat):
+			var grow: float = 1.0 + (1.0 - r) * 0.45
+			sn.scale = Vector3(0.85 * grow, 0.25, 1.15 * grow)
+			sn.rotation.y += delta * 6.5
+			var sc: Color = smat.albedo_color
+			sc.a = r * 0.78
+			smat.albedo_color = sc
+		if float(sa["life"]) <= 0.0:
+			if is_instance_valid(sn):
+				sn.queue_free()
+			_slash_arcs.remove_at(s_idx)
+		s_idx -= 1
+
+	# 2c. Gentle floating spin on Camp & Boss Arena Crystals
+	var t_now: float = float(Time.get_ticks_msec()) * 0.0025
+	for cr in _arena_crystals:
+		if is_instance_valid(cr):
+			cr.rotation.y = t_now * 0.9
+			cr.position.y = (3.04 if cr.get_parent().name.begins_with("Camp") else 2.95) + sin(t_now * 1.4 + cr.position.x) * 0.14
 
 	# 3. Tick Floating Texts
 	var f_idx: int = _floating_texts.size() - 1
