@@ -7,6 +7,7 @@ class_name Map720PlaytestController
 ## and clickable 720m Minimap + 1..6 POI Quick-Teleport HUD.
 
 const MAP_SCENE_PATH := "res://scenes/world/Map720.tscn"
+const MONSTER_CAMP_MANAGER_SCRIPT = preload("res://scripts/gameplay/Monsters/MonsterCampManager.gd")
 const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
 const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
 const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
@@ -22,12 +23,12 @@ const CAM_PITCH_DEG := -55.0
 const CAM_Z_RATIO := 15.0 / 22.0 # Exact ArenaGameManager offset ratio (0, +22, +15)
 
 const PRESET_POIS := [
-	{"key": "1", "label": "Quảng Trường (Đô thị)", "pos": Vector2(4.0, -65.0)},
-	{"key": "2", "label": "Khu Chợ (Đô thị)", "pos": Vector2(-50.0, 35.0)},
-	{"key": "3", "label": "Nhà Giam (Đô thị)", "pos": Vector2(-96.0, -200.0)},
-	{"key": "4", "label": "Tàng Kim Trấn (Tàn tích)", "pos": Vector2(-205.0, 118.0)},
-	{"key": "5", "label": "Bộ Lạc (Tàn tích)", "pos": Vector2(45.0, -315.0)},
-	{"key": "6", "label": "Phế Thôn (Tàn tích)", "pos": Vector2(190.0, 175.0)},
+	{"key": "1", "label": "Bãi 1 (100HP) Thành Cổ", "pos": Vector2(-36.0, 26.0)},
+	{"key": "2", "label": "Bãi 2 (300HP) Ngục Lưu Đày", "pos": Vector2(-128.0, -212.0)},
+	{"key": "3", "label": "Bãi 3 (500HP) Mỏ Kho Báu", "pos": Vector2(-175.0, 210.0)},
+	{"key": "4", "label": "Bãi 4 (800HP) Di Tích Rồng", "pos": Vector2(88.0, -210.0)},
+	{"key": "5", "label": "Bãi 5 (1200HP) Giáo Đường", "pos": Vector2(-225.0, -32.0)},
+	{"key": "6", "label": "Bãi 6 (1500HP) Thần Điện", "pos": Vector2(225.0, 265.0)},
 ]
 
 var map_root: Node3D = null
@@ -57,6 +58,35 @@ var stealth_zones: Array[Dictionary] = []
 var pois_22: Array[Dictionary] = []
 var building_roof_entries: Array[Dictionary] = []
 
+# Monster Camps & Hero RPG Combat state
+var camp_manager: Node3D = null
+var hero_level: int = 1
+var hero_exp: int = 0
+var hero_exp_next: int = 100
+var hero_gold: int = 0
+var hero_kills: int = 0
+var hero_max_hp: float = 260.0
+var hero_hp: float = 260.0
+var hero_base_atk: float = 34.0
+var hero_dead: bool = false
+var hero_respawn_timer: float = 0.0
+var hero_iframe_timer: float = 0.0
+var hero_slow_timer: float = 0.0
+var hero_dot_timer: float = 0.0
+var hero_dot_dps: float = 0.0
+var hero_dot_acc: float = 0.0
+var god_mode: bool = false
+var active_boss_buffs: Array[String] = []
+
+var cd_lmb: float = 0.0
+var cd_q: float = 0.0
+var cd_e: float = 0.0
+var cd_r: float = 0.0
+var cd_f: float = 0.0
+var _hud_tick_acc: float = 0.0
+var _announce_timer: float = 0.0
+var _minimap_camp_dots: Array[Dictionary] = []
+
 # HUD widgets
 var hud_layer: CanvasLayer = null
 var hud_root: Control = null
@@ -67,6 +97,15 @@ var stealth_banner_label: Label = null
 var minimap_rect: TextureRect = null
 var minimap_hero_dot: ColorRect = null
 var zoom_label: Label = null
+var boss_bar_panel: PanelContainer = null
+var boss_bar_label: Label = null
+var boss_bar_prog: ProgressBar = null
+var announce_panel: PanelContainer = null
+var announce_label: Label = null
+var combat_hp_bar: ProgressBar = null
+var combat_hp_label: Label = null
+var combat_stats_label: Label = null
+var combat_skills_label: Label = null
 
 
 func _ready() -> void:
@@ -78,7 +117,47 @@ func _ready() -> void:
 	_spawn_moba_camera()
 	_spawn_click_marker()
 	_build_hud()
-	teleport_hero_to(Vector2(4.0, -65.0))
+	teleport_hero_to(Vector2(-36.0, 26.0))
+	_spawn_monster_camps()
+
+
+func _spawn_monster_camps() -> void:
+	camp_manager = MONSTER_CAMP_MANAGER_SCRIPT.new()
+	camp_manager.name = "MonsterCampManager"
+	add_child(camp_manager)
+	camp_manager.hero_damaged.connect(_on_hero_damaged)
+	camp_manager.monster_slain_reward.connect(_on_monster_slain_reward)
+	camp_manager.announcement_requested.connect(_show_announcement)
+	camp_manager.orb_picked_up.connect(_on_orb_picked_up)
+	camp_manager.initialize(self, hero, map_root)
+	call_deferred("_populate_minimap_camp_markers")
+
+
+func _populate_minimap_camp_markers() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if camp_manager == null or minimap_rect == null:
+		return
+	var sz: Vector2 = minimap_rect.size
+	if sz.x < 10.0:
+		sz = Vector2(204.0, 204.0)
+	for entry in camp_manager.get_minimap_markers():
+		var pos2: Vector2 = entry["pos"] as Vector2
+		var is_b: bool = bool(entry["is_boss"])
+		var col: Color = entry["color"] as Color
+		var u: float = clampf((pos2.x + HALF_WORLD_M) / WORLD_SIZE_M, 0.02, 0.98)
+		var v: float = clampf((pos2.y + HALF_WORLD_M) / WORLD_SIZE_M, 0.02, 0.98)
+		var dot := ColorRect.new()
+		var dsz: float = 9.0 if is_b else 5.0
+		dot.size = Vector2(dsz, dsz)
+		dot.position = Vector2(u * sz.x - dsz * 0.5, v * sz.y - dsz * 0.5)
+		dot.color = col
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		minimap_rect.add_child(dot)
+		_minimap_camp_dots.append({"dot": dot, "is_boss": is_b, "boss_ref": entry.get("boss_ref", null), "color": col})
+	if minimap_hero_dot != null:
+		minimap_rect.move_child(minimap_hero_dot, minimap_rect.get_child_count() - 1)
 
 
 func _ensure_map_loaded() -> void:
@@ -434,10 +513,11 @@ void fragment() {
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_layer.add_child(hud_root)
 
-	# Top-left status & controls panel
+	# Top-left status & controls panel (compact width so it never overlaps center Boss bar)
 	var top_panel := PanelContainer.new()
 	top_panel.position = Vector2(14.0, 14.0)
-	top_panel.custom_minimum_size = Vector2(410.0, 0.0)
+	top_panel.custom_minimum_size = Vector2(360.0, 0.0)
+	top_panel.size = Vector2(360.0, 0.0)
 	var style_box := StyleBoxFlat.new()
 	style_box.bg_color = Color(0.06, 0.08, 0.11, 0.78)
 	style_box.border_color = Color(0.20, 0.75, 0.92, 0.65)
@@ -452,36 +532,98 @@ void fragment() {
 	top_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "MAP 720 — CHẾ ĐỘ CHƠI THỬ MOBA (Góc nhìn -55°)"
-	title.add_theme_font_size_override("font_size", 15)
+	title.text = "MAP 720 — PLAYTEST MOBA (-55°)"
+	title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color(0.45, 0.92, 1.0))
 	vbox.add_child(title)
 
 	status_label = Label.new()
 	status_label.text = "Đang tải..."
-	status_label.add_theme_font_size_override("font_size", 13)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.custom_minimum_size = Vector2(340.0, 0.0)
+	status_label.add_theme_font_size_override("font_size", 12)
 	status_label.add_theme_color_override("font_color", Color(0.94, 0.96, 0.98))
 	vbox.add_child(status_label)
 
 	zoom_label = Label.new()
-	zoom_label.text = "WASD / Chuột phải: Di chuyển | Shift: Chạy nhanh | Space: Lướt | Cuộn chuột: Zoom"
-	zoom_label.add_theme_font_size_override("font_size", 12)
+	zoom_label.text = "WASD/RMB: Đi | LMB/Q/E/R: Đánh | F: Máu | Space: Né"
+	zoom_label.add_theme_font_size_override("font_size", 11)
 	zoom_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88))
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[1-6] Nhảy POI | Click Minimap: Dịch chuyển | [G] Thang xám | [L] Nhãn 3D | [H] Ẩn HUD"
+	sub_hint.text = "[1-6] Bãi Farm | Click Minimap | [F9] Bất Tử | [G/L/H]"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
 
-	# Bottom-center Stealth Banner (never collides with top HUD at any viewport width)
+	# Top-center Souls-like Boss Health Bar (visible when engaging any Region Boss)
+	boss_bar_panel = PanelContainer.new()
+	boss_bar_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	boss_bar_panel.offset_left = -215.0
+	boss_bar_panel.offset_right = 215.0
+	boss_bar_panel.offset_top = 14.0
+	boss_bar_panel.offset_bottom = 76.0
+	var boss_style := StyleBoxFlat.new()
+	boss_style.bg_color = Color(0.10, 0.04, 0.06, 0.88)
+	boss_style.border_color = Color(0.96, 0.24, 0.24, 0.90)
+	boss_style.set_border_width_all(2)
+	boss_style.set_corner_radius_all(8)
+	boss_style.set_content_margin_all(8)
+	boss_bar_panel.add_theme_stylebox_override("panel", boss_style)
+	boss_bar_panel.visible = false
+	hud_root.add_child(boss_bar_panel)
+
+	var boss_vb := VBoxContainer.new()
+	boss_vb.add_theme_constant_override("separation", 4)
+	boss_bar_panel.add_child(boss_vb)
+
+	boss_bar_label = Label.new()
+	boss_bar_label.text = "BOSS"
+	boss_bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_bar_label.add_theme_font_size_override("font_size", 14)
+	boss_bar_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.36))
+	boss_vb.add_child(boss_bar_label)
+
+	boss_bar_prog = ProgressBar.new()
+	boss_bar_prog.custom_minimum_size = Vector2(390.0, 18.0)
+	boss_bar_prog.show_percentage = false
+	var bp_fill := StyleBoxFlat.new()
+	bp_fill.bg_color = Color(0.92, 0.16, 0.20, 1.0)
+	bp_fill.set_corner_radius_all(4)
+	boss_bar_prog.add_theme_stylebox_override("fill", bp_fill)
+	boss_vb.add_child(boss_bar_prog)
+
+	# Top-center Event Announcement Banner
+	announce_panel = PanelContainer.new()
+	announce_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	announce_panel.offset_left = -280.0
+	announce_panel.offset_right = 280.0
+	announce_panel.offset_top = 86.0
+	announce_panel.offset_bottom = 124.0
+	var ann_style := StyleBoxFlat.new()
+	ann_style.bg_color = Color(0.14, 0.10, 0.03, 0.88)
+	ann_style.border_color = Color(1.0, 0.82, 0.26, 0.90)
+	ann_style.set_border_width_all(2)
+	ann_style.set_corner_radius_all(8)
+	ann_style.set_content_margin_all(6)
+	announce_panel.add_theme_stylebox_override("panel", ann_style)
+	announce_panel.visible = false
+	hud_root.add_child(announce_panel)
+
+	announce_label = Label.new()
+	announce_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	announce_label.add_theme_font_size_override("font_size", 14)
+	announce_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.50))
+	announce_panel.add_child(announce_label)
+
+	# Bottom-center Stealth Banner (sits cleanly above Combat Bar)
 	stealth_banner = PanelContainer.new()
 	stealth_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	stealth_banner.offset_left = -185.0
 	stealth_banner.offset_right = 185.0
-	stealth_banner.offset_top = -56.0
-	stealth_banner.offset_bottom = -18.0
+	stealth_banner.offset_top = -142.0
+	stealth_banner.offset_bottom = -108.0
 	var sb_style := StyleBoxFlat.new()
 	sb_style.bg_color = Color(0.06, 0.24, 0.12, 0.86)
 	sb_style.border_color = Color(0.32, 0.95, 0.48, 0.90)
@@ -498,6 +640,52 @@ void fragment() {
 	stealth_banner_label.add_theme_font_size_override("font_size", 14)
 	stealth_banner_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
 	stealth_banner.add_child(stealth_banner_label)
+
+	# Bottom-center Hero RPG Combat & Skills Dock
+	var combat_panel := PanelContainer.new()
+	combat_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	combat_panel.offset_left = -280.0
+	combat_panel.offset_right = 280.0
+	combat_panel.offset_top = -102.0
+	combat_panel.offset_bottom = -12.0
+	combat_panel.add_theme_stylebox_override("panel", style_box)
+	hud_root.add_child(combat_panel)
+
+	var cvb := VBoxContainer.new()
+	cvb.add_theme_constant_override("separation", 4)
+	combat_panel.add_child(cvb)
+
+	combat_stats_label = Label.new()
+	combat_stats_label.text = "Lv.1 | Công: 34 | Vàng: 0 | EXP: 0/100"
+	combat_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combat_stats_label.add_theme_font_size_override("font_size", 13)
+	combat_stats_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.42))
+	cvb.add_child(combat_stats_label)
+
+	combat_hp_bar = ProgressBar.new()
+	combat_hp_bar.custom_minimum_size = Vector2(520.0, 18.0)
+	combat_hp_bar.max_value = hero_max_hp
+	combat_hp_bar.value = hero_hp
+	combat_hp_bar.show_percentage = false
+	var hp_fill := StyleBoxFlat.new()
+	hp_fill.bg_color = Color(0.20, 0.82, 0.36, 1.0)
+	hp_fill.set_corner_radius_all(4)
+	combat_hp_bar.add_theme_stylebox_override("fill", hp_fill)
+	cvb.add_child(combat_hp_bar)
+
+	combat_hp_label = Label.new()
+	combat_hp_label.text = "260 / 260 HP"
+	combat_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combat_hp_label.add_theme_font_size_override("font_size", 12)
+	combat_hp_label.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
+	cvb.add_child(combat_hp_label)
+
+	combat_skills_label = Label.new()
+	combat_skills_label.text = "[LMB] Cầu Phép | [Q] Cầu Lửa | [E] Bão Băng | [R] Thiên Thạch | [F] Bình Máu"
+	combat_skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combat_skills_label.add_theme_font_size_override("font_size", 11)
+	combat_skills_label.add_theme_color_override("font_color", Color(0.72, 0.90, 1.0))
+	cvb.add_child(combat_skills_label)
 
 	# Top-right Quick POI Teleport Buttons
 	var poi_panel := PanelContainer.new()
@@ -591,6 +779,21 @@ func _unhandled_input(event: InputEvent) -> void:
 					teleport_hero_to(PRESET_POIS[5]["pos"])
 				KEY_SPACE:
 					trigger_dash()
+				KEY_Q:
+					cast_skill_q()
+				KEY_E:
+					cast_skill_e()
+				KEY_R:
+					cast_skill_r()
+				KEY_F:
+					use_health_potion()
+				KEY_F9:
+					god_mode = not god_mode
+					if god_mode:
+						hero_hp = hero_max_hp
+						_show_announcement("🛡️ BẬT CHẾ ĐỘ TEST BOSS (Bất tử + 10x Sát thương!)")
+					else:
+						_show_announcement("⚔️ TẮT CHẾ ĐỘ TEST BOSS (Về chỉ số sinh tồn chuẩn)")
 				KEY_G:
 					grayscale_enabled = not grayscale_enabled
 					if grayscale_rect != null:
@@ -607,7 +810,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						hud_root.visible = hud_visible
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			cast_basic_bolt()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			rmb_held = mb.pressed
 			if mb.pressed:
 				_set_click_move_from_mouse()
@@ -656,8 +861,179 @@ func trigger_dash() -> void:
 		dir_vec = Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
 	dash_dir = dir_vec.normalized()
 	dash_timer = DASH_DURATION
-	dash_cd_timer = DASH_COOLDOWN
+	dash_cd_timer = DASH_COOLDOWN * _get_cdr_mult()
+	hero_iframe_timer = 0.24
 	has_move_target = false
+
+
+# ==================== HERO COMBAT, LEVELING & BOSS BUFFS ====================
+func is_hero_alive() -> bool:
+	return not hero_dead
+
+
+func _get_hero_attack() -> float:
+	var atk: float = hero_base_atk + float(hero_level - 1) * 16.0
+	var mult: float = 1.0
+	if active_boss_buffs.has("ash_soul"): mult += 0.15
+	if active_boss_buffs.has("ancient_dragon"): mult += 0.30
+	if active_boss_buffs.has("lich_eclipse"): mult += 0.40
+	if god_mode: mult *= 10.0
+	return atk * mult
+
+
+func _get_cdr_mult() -> float:
+	var cdr: float = 0.0
+	if active_boss_buffs.has("ancient_dragon"): cdr += 0.15
+	if active_boss_buffs.has("lich_eclipse"): cdr += 0.20
+	return maxf(0.45, 1.0 - cdr)
+
+
+func _get_aim_dir_and_point() -> Dictionary:
+	var mpt: Vector3 = _raycast_mouse_to_ground()
+	var dir := Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
+	if mpt.y > -900.0:
+		var diff := Vector3(mpt.x - hero.global_position.x, 0.0, mpt.z - hero.global_position.z)
+		if diff.length_squared() > 0.04:
+			dir = diff.normalized()
+	else:
+		mpt = hero.global_position + dir * 9.0
+	if hero_visual_root != null:
+		hero_visual_root.rotation.y = atan2(dir.x, dir.z)
+	return {"dir": dir, "point": mpt}
+
+
+func cast_basic_bolt() -> void:
+	if hero_dead or camp_manager == null or cd_lmb > 0.0:
+		return
+	cd_lmb = 0.38 * _get_cdr_mult()
+	var aim: Dictionary = _get_aim_dir_and_point()
+	var dir: Vector3 = aim["dir"] as Vector3
+	var dmg: float = _get_hero_attack()
+	camp_manager.spawn_hero_projectile(hero.global_position + Vector3(0.0, 1.15, 0.0), dir, 26.0, 18.0, dmg, Color(0.25, 0.92, 1.0), 0.0, "", 0.18)
+	_apply_hero_lifesteal(dmg * 0.25)
+
+
+func cast_skill_q() -> void:
+	if hero_dead or camp_manager == null or cd_q > 0.0:
+		return
+	cd_q = 3.2 * _get_cdr_mult()
+	var aim: Dictionary = _get_aim_dir_and_point()
+	var dir: Vector3 = aim["dir"] as Vector3
+	var skill_mult: float = 2.2 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
+	var dmg: float = _get_hero_attack() * skill_mult
+	camp_manager.spawn_hero_projectile(hero.global_position + Vector3(0.0, 1.15, 0.0), dir, 22.0, 19.0, dmg, Color(1.0, 0.44, 0.08), 4.0, "burn", 0.22)
+	_apply_hero_lifesteal(dmg * 0.35)
+
+
+func cast_skill_e() -> void:
+	if hero_dead or camp_manager == null or cd_e > 0.0:
+		return
+	cd_e = 5.0 * _get_cdr_mult()
+	var skill_mult: float = 1.9 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
+	var dmg: float = _get_hero_attack() * skill_mult
+	var hits: int = camp_manager.apply_hero_damage_in_radius(hero.global_position, 5.8, dmg, 0.20, "slow", Color(0.22, 0.86, 1.0))
+	if hits > 0:
+		_apply_hero_lifesteal(dmg * 0.40)
+
+
+func cast_skill_r() -> void:
+	if hero_dead or camp_manager == null or cd_r > 0.0:
+		return
+	cd_r = 9.0 * _get_cdr_mult()
+	var aim: Dictionary = _get_aim_dir_and_point()
+	var target_pt: Vector3 = aim["point"] as Vector3
+	var offset := Vector3(target_pt.x - hero.global_position.x, 0.0, target_pt.z - hero.global_position.z)
+	if offset.length() > 18.0:
+		target_pt = hero.global_position + offset.normalized() * 18.0
+	var skill_mult: float = 4.4 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
+	var dmg: float = _get_hero_attack() * skill_mult
+	var hits: int = camp_manager.apply_hero_damage_in_radius(target_pt, 6.5, dmg, 0.30, "burn", Color(0.95, 0.24, 0.88))
+	if hits > 0:
+		_apply_hero_lifesteal(dmg * 0.50)
+
+
+func use_health_potion() -> void:
+	if hero_dead or cd_f > 0.0:
+		return
+	cd_f = 6.0
+	var heal: float = hero_max_hp * 0.45
+	hero_hp = minf(hero_max_hp, hero_hp + heal)
+	if camp_manager != null:
+		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "+%d HP" % int(round(heal)), Color(0.25, 1.0, 0.48))
+		camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 2.4, Color(0.25, 1.0, 0.48))
+
+
+func _apply_hero_lifesteal(base_dmg: float) -> void:
+	if active_boss_buffs.has("crimson_pact") and not hero_dead:
+		hero_hp = minf(hero_max_hp, hero_hp + base_dmg * 0.20)
+
+
+func _on_hero_damaged(amount: float, status: String, source_name: String) -> void:
+	if hero_dead or god_mode or hero_iframe_timer > 0.0:
+		if hero_iframe_timer > 0.0 and camp_manager != null:
+			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "💨 NÉ ĐÒN!", Color(0.42, 0.96, 1.0))
+		return
+	var dmg_mult: float = 0.85 if active_boss_buffs.has("warden_plate") else 1.0
+	var final_dmg: float = maxf(1.0, amount * dmg_mult)
+	hero_hp = maxf(0.0, hero_hp - final_dmg)
+	if camp_manager != null:
+		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "-%d" % int(round(final_dmg)), Color(1.0, 0.24, 0.24))
+	if status == "slow":
+		hero_slow_timer = maxf(hero_slow_timer, 2.0)
+	elif status in ["burn", "poison", "bleed"]:
+		hero_dot_timer = maxf(hero_dot_timer, 3.0)
+		hero_dot_dps = maxf(hero_dot_dps, final_dmg * 0.16)
+	if hero_hp <= 0.0:
+		hero_dead = true
+		hero_respawn_timer = 3.5
+		has_move_target = false
+		_show_announcement("💀 Bạn bị hạ gục bởi %s! Hồi sinh sau 3.5s..." % source_name)
+
+
+func _on_monster_slain_reward(gold: int, exp_gain: int, is_boss: bool, buff_id: String, buff_name: String, _mname: String) -> void:
+	hero_kills += 1
+	var gold_mult: float = 1.5 if active_boss_buffs.has("gilded_greed") else 1.0
+	hero_gold += int(round(float(gold) * gold_mult))
+	hero_exp += exp_gain
+	while hero_exp >= hero_exp_next and hero_level < 20:
+		hero_exp -= hero_exp_next
+		hero_level += 1
+		hero_exp_next = int(round(float(hero_exp_next) * 1.32))
+		hero_max_hp += 75.0
+		hero_hp = hero_max_hp
+		_show_announcement("⭐ LÊN CẤP %d! (+75 Máu tối đa, +16 Sát thương)" % hero_level)
+	if is_boss and not buff_id.is_empty() and not active_boss_buffs.has(buff_id):
+		active_boss_buffs.append(buff_id)
+		if buff_id == "warden_plate":
+			hero_max_hp += 350.0
+			hero_hp = minf(hero_max_hp, hero_hp + 350.0)
+		elif buff_id == "ancient_dragon":
+			hero_max_hp += 500.0
+			hero_hp = minf(hero_max_hp, hero_hp + 500.0)
+		elif buff_id == "lich_eclipse":
+			hero_max_hp += 600.0
+			hero_hp = minf(hero_max_hp, hero_hp + 600.0)
+		_show_announcement("🏆 NHẬN BÙA BOSS: %s" % buff_name)
+
+
+func _on_orb_picked_up(heal_amount: float, bonus_gold: int) -> void:
+	if hero_dead:
+		return
+	if heal_amount > 0.0:
+		hero_hp = minf(hero_max_hp, hero_hp + heal_amount)
+		if camp_manager != null:
+			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "+%d HP" % int(round(heal_amount)), Color(0.28, 1.0, 0.50))
+	if bonus_gold > 0:
+		hero_gold += bonus_gold
+		if camp_manager != null:
+			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.6, 0.0), "+%d Vàng" % bonus_gold, Color(1.0, 0.86, 0.24))
+
+
+func _show_announcement(text: String) -> void:
+	if announce_panel != null and announce_label != null:
+		announce_label.text = text
+		announce_panel.visible = true
+		_announce_timer = 4.2
 
 
 func teleport_hero_to(target_xz: Vector2) -> void:
@@ -728,6 +1104,42 @@ func _physics_process(delta: float) -> void:
 		return
 	if dash_cd_timer > 0.0:
 		dash_cd_timer = maxf(0.0, dash_cd_timer - delta)
+	if cd_lmb > 0.0: cd_lmb = maxf(0.0, cd_lmb - delta)
+	if cd_q > 0.0: cd_q = maxf(0.0, cd_q - delta)
+	if cd_e > 0.0: cd_e = maxf(0.0, cd_e - delta)
+	if cd_r > 0.0: cd_r = maxf(0.0, cd_r - delta)
+	if cd_f > 0.0: cd_f = maxf(0.0, cd_f - delta)
+	if hero_iframe_timer > 0.0: hero_iframe_timer = maxf(0.0, hero_iframe_timer - delta)
+	if hero_slow_timer > 0.0: hero_slow_timer = maxf(0.0, hero_slow_timer - delta)
+	if _announce_timer > 0.0:
+		_announce_timer -= delta
+		if _announce_timer <= 0.0 and announce_panel != null:
+			announce_panel.visible = false
+
+	if hero_dead:
+		hero_respawn_timer -= delta
+		if hero_respawn_timer <= 0.0:
+			hero_dead = false
+			hero_hp = hero_max_hp
+			hero_dot_timer = 0.0
+			teleport_hero_to(Vector2(-36.0, 26.0))
+			_show_announcement("✨ Đã hồi sinh tại Thành Cổ Tro Tàn!")
+		_update_camera(delta)
+		_hud_tick_acc += delta
+		if _hud_tick_acc >= 0.10:
+			_hud_tick_acc = 0.0
+			_update_hud()
+		return
+
+	if hero_dot_timer > 0.0 and not god_mode:
+		hero_dot_timer -= delta
+		hero_dot_acc += delta
+		if hero_dot_acc >= 0.5:
+			hero_dot_acc -= 0.5
+			_on_hero_damaged(hero_dot_dps * 0.5, "", "Hiệu ứng DoT")
+			if hero_dead:
+				return
+
 	if rmb_held:
 		_set_click_move_from_mouse()
 
@@ -735,12 +1147,13 @@ func _physics_process(delta: float) -> void:
 	if wasd.length_squared() > 0.01:
 		has_move_target = false
 
+	var spd_mult: float = (0.65 if hero_slow_timer > 0.0 else 1.0) * (1.10 if active_boss_buffs.has("ash_soul") else 1.0)
 	var horiz_vel := Vector3.ZERO
 	if dash_timer > 0.0:
 		dash_timer = maxf(0.0, dash_timer - delta)
 		horiz_vel = dash_dir * DASH_SPEED
 	elif wasd.length_squared() > 0.01:
-		var spd := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+		var spd := (SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED) * spd_mult
 		horiz_vel = wasd * spd
 	elif has_move_target:
 		var diff := Vector3(move_target.x - hero.global_position.x, 0.0, move_target.z - hero.global_position.z)
@@ -748,7 +1161,7 @@ func _physics_process(delta: float) -> void:
 		if dist <= 0.35:
 			has_move_target = false
 		else:
-			var spd_m := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+			var spd_m := (SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED) * spd_mult
 			horiz_vel = (diff / dist) * minf(spd_m, dist / maxf(delta, 0.016))
 
 	var vy := hero.velocity.y
@@ -781,7 +1194,10 @@ func _physics_process(delta: float) -> void:
 	_update_stealth_state()
 	_update_building_roof_cutaway()
 	_update_click_marker(delta)
-	_update_hud()
+	_hud_tick_acc += delta
+	if _hud_tick_acc >= 0.10:
+		_hud_tick_acc = 0.0
+		_update_hud()
 
 
 func _update_camera(delta: float) -> void:
@@ -922,3 +1338,44 @@ func _update_hud() -> void:
 		var v := clampf((hz + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 1.0)
 		var sz := minimap_rect.size
 		minimap_hero_dot.position = Vector2(u * sz.x - 4.0, v * sz.y - 4.0)
+
+	# Refresh Boss Minimap markers (dim if boss is respawning)
+	for md in _minimap_camp_dots:
+		if bool(md["is_boss"]):
+			var bref = md["boss_ref"]
+			var dnode: ColorRect = md["dot"] as ColorRect
+			if is_instance_valid(dnode) and bref != null and is_instance_valid(bref):
+				var alive_b: bool = bool(bref.call("is_alive"))
+				dnode.color = Color(1.0, 0.16, 0.16, 1.0) if alive_b else Color(0.45, 0.45, 0.48, 0.55)
+
+	# Refresh Top-Center Active Boss Bar
+	if boss_bar_panel != null and camp_manager != null:
+		var active_boss: Node3D = camp_manager.call("get_active_boss") as Node3D
+		if active_boss != null and bool(active_boss.call("is_alive")):
+			boss_bar_panel.visible = true
+			var rage_tag: String = " 🔥 [CUỒNG NỘ!]" if bool(active_boss.get("phase2_enraged")) else ""
+			boss_bar_label.text = "%s%s — %d / %d HP (Dame: %d)" % [
+				str(active_boss.get("display_name")), rage_tag, int(ceil(float(active_boss.get("current_hp")))), int(float(active_boss.get("max_hp"))), int(float(active_boss.get("attack_damage")))
+			]
+			boss_bar_prog.max_value = float(active_boss.get("max_hp"))
+			boss_bar_prog.value = float(active_boss.get("current_hp"))
+		else:
+			boss_bar_panel.visible = false
+
+	# Refresh Bottom-Center Hero Combat Bar
+	if combat_hp_bar != null:
+		combat_hp_bar.max_value = hero_max_hp
+		combat_hp_bar.value = hero_hp
+	if combat_hp_label != null:
+		var god_txt: String = " [🛡️ BẤT TỬ]" if god_mode else ""
+		combat_hp_label.text = "%d / %d HP%s" % [int(ceil(hero_hp)), int(hero_max_hp), god_txt]
+	if combat_stats_label != null:
+		combat_stats_label.text = "Lv.%d | Công: %d | Vàng: %d | EXP: %d/%d | Hạ: %d | Bùa Boss: %d/6" % [
+			hero_level, int(round(_get_hero_attack())), hero_gold, hero_exp, hero_exp_next, hero_kills, active_boss_buffs.size()
+		]
+	if combat_skills_label != null:
+		var q_s: String = "OK" if cd_q <= 0.05 else ("%.1fs" % cd_q)
+		var e_s: String = "OK" if cd_e <= 0.05 else ("%.1fs" % cd_e)
+		var r_s: String = "OK" if cd_r <= 0.05 else ("%.1fs" % cd_r)
+		var f_s: String = "OK" if cd_f <= 0.05 else ("%.1fs" % cd_f)
+		combat_skills_label.text = "[LMB] Cầu Phép | [Q] Cầu Lửa (%s) | [E] Bão Băng (%s) | [R] Thiên Thạch (%s) | [F] Máu (%s)" % [q_s, e_s, r_s, f_s]

@@ -1,0 +1,511 @@
+extends Node3D
+class_name MonsterCampManager
+
+const ZoneCatalogScript = preload("res://scripts/gameplay/Monsters/MonsterZoneCatalog.gd")
+const MonsterEntityScript = preload("res://scripts/gameplay/Monsters/MonsterEntity3D.gd")
+
+## Orchestrates all 6 Tiered Monster & Boss Farm Zones on the 720m Map Solmourne.
+## Uses Jolt Physics at startup to guarantee every camp & boss spawns cleanly on open walkable ground,
+## and drives projectiles, AoE burst VFX, floating 3D numbers, dropped health/gold orbs, and pack AI.
+
+signal hero_damaged(amount: float, status: String, source_name: String)
+signal monster_slain_reward(gold: int, exp: int, is_boss: bool, buff_id: String, buff_name: String, monster_name: String)
+signal announcement_requested(text: String)
+signal orb_picked_up(heal_amount: float, bonus_gold: int)
+
+var playtest_controller: Node = null
+var all_monsters: Array = []
+var all_bosses: Array = []
+var zones_data: Array[Dictionary] = []
+
+var _projectiles: Array[Dictionary] = []
+var _aoe_bursts: Array[Dictionary] = []
+var _floating_texts: Array[Dictionary] = []
+var _dropped_orbs: Array[Dictionary] = []
+var _camp_markers: Array[Dictionary] = []
+
+var _hero_ref: Node3D = null
+var _terrain_body: StaticBody3D = null
+
+
+func initialize(controller: Node, hero_node: Node3D, map_root: Node3D) -> void:
+	playtest_controller = controller
+	_hero_ref = hero_node
+	if map_root != null:
+		_terrain_body = map_root.get_node_or_null("TerrainBase_KhongSua/Terrain720") as StaticBody3D
+		if _terrain_body == null:
+			_terrain_body = map_root.get_node_or_null("Terrain720") as StaticBody3D
+	zones_data = ZoneCatalogScript.get_all_zones()
+	call_deferred("_spawn_all_zones_deferred")
+
+
+func _spawn_all_zones_deferred() -> void:
+	# Wait 2 physics frames so Jolt static colliders are fully registered
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_spawn_all_zones()
+
+
+func _spawn_all_zones() -> void:
+	var camp_counter: int = 1
+	for z in zones_data:
+		var tier: int = int(z["tier"])
+		var theme_col: Color = z["theme_color"] as Color
+		var mobs_cfg: Array = z["mobs"]
+		var camp_anchors: Array = z["camp_anchors"]
+
+		# Spawn 2 farm packs per zone (each pack contains all 3 distinct zone monsters: Weak / Medium / Strong)
+		for anchor_v in camp_anchors:
+			var anchor_xz: Vector2 = anchor_v as Vector2
+			var camp_center: Vector3 = _find_open_ground(anchor_xz.x, anchor_xz.y, 1.4, 24.0)
+			_camp_markers.append({
+				"pos": Vector2(camp_center.x, camp_center.z),
+				"color": theme_col,
+				"is_boss": false,
+				"tier": tier,
+				"label": "B%d" % tier,
+			})
+			var cid: int = camp_counter
+			camp_counter += 1
+			for m_idx in range(mobs_cfg.size()):
+				var mcfg: Dictionary = mobs_cfg[m_idx]
+				var ang: float = (float(m_idx) / maxf(1.0, float(mobs_cfg.size()))) * TAU + 0.4
+				var off_r: float = 3.2
+				var raw_x: float = camp_center.x + cos(ang) * off_r
+				var raw_z: float = camp_center.z + sin(ang) * off_r
+				var mpos: Vector3 = _find_open_ground(raw_x, raw_z, 0.85, 14.0)
+				var mob = MonsterEntityScript.new()
+				mob.setup(z, mcfg, mpos, false, cid, self)
+				add_child(mob)
+				all_monsters.append(mob)
+
+		# Spawn the Region Boss at its landmark arena
+		var boss_anchor: Vector2 = z["boss_anchor"] as Vector2
+		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 2.0, 30.0)
+		var boss_cfg: Dictionary = z["boss"]
+		var boss = MonsterEntityScript.new()
+		boss.setup(z, boss_cfg, boss_pos, true, camp_counter, self)
+		camp_counter += 1
+		add_child(boss)
+		all_monsters.append(boss)
+		all_bosses.append(boss)
+		_camp_markers.append({
+			"pos": Vector2(boss_pos.x, boss_pos.z),
+			"color": Color(1.0, 0.22, 0.22),
+			"is_boss": true,
+			"tier": tier,
+			"boss_ref": boss,
+			"label": "BOSS %d" % tier,
+		})
+
+	print("[MonsterCampManager] Spawned %d farm monsters + %d region bosses across 6 tiered zones." % [
+		all_monsters.size() - all_bosses.size(), all_bosses.size()
+	])
+
+
+func _find_open_ground(wx: float, wz: float, check_radius: float, max_search: float) -> Vector3:
+	var w3d := get_world_3d()
+	if w3d == null:
+		return Vector3(wx, 0.0, wz)
+	var space := w3d.direct_space_state
+	var sp := SphereShape3D.new()
+	sp.radius = check_radius
+
+	for ring_i in range(0, int(max_search / 2.0) + 1):
+		var r: float = float(ring_i) * 2.0
+		var steps: int = 1 if ring_i == 0 else 16
+		for s in range(steps):
+			var ang: float = (float(s) / float(steps)) * TAU
+			var cx: float = clampf(wx + cos(ang) * r, -342.0, 342.0)
+			var cz: float = clampf(wz + sin(ang) * r, -342.0, 342.0)
+
+			# Find terrain surface Y
+			var hy: float = 0.0
+			var qr := PhysicsRayQueryParameters3D.create(Vector3(cx, 40.0, cz), Vector3(cx, -10.0, cz))
+			qr.collide_with_areas = false
+			qr.collide_with_bodies = true
+			var hit := space.intersect_ray(qr)
+			if hit.is_empty():
+				continue
+			var hit_col = hit["collider"]
+			if _terrain_body != null and hit_col != _terrain_body:
+				continue
+			hy = (hit["position"] as Vector3).y
+			if hy < -0.25 or hy > 0.65:
+				continue
+
+			# Check zero overlap with buildings, rocks, trees, barricades
+			var qp := PhysicsShapeQueryParameters3D.new()
+			qp.shape = sp
+			qp.transform = Transform3D(Basis.IDENTITY, Vector3(cx, hy + check_radius + 0.25, cz))
+			qp.collide_with_areas = false
+			qp.collide_with_bodies = true
+			var hits := space.intersect_shape(qp, 8)
+			var blocked: bool = false
+			for h in hits:
+				var col = h["collider"]
+				if col == _terrain_body or col == _hero_ref:
+					continue
+				blocked = true
+				break
+			if not blocked:
+				return Vector3(cx, hy, cz)
+	return Vector3(wx, 0.0, wz)
+
+
+# ==================== HERO ACCESSORS CALLED BY MONSTERS ====================
+func get_hero_node() -> Node3D:
+	return _hero_ref
+
+
+func is_hero_stealthed() -> bool:
+	if playtest_controller != null:
+		return bool(playtest_controller.get("is_in_stealth_bush"))
+	return false
+
+
+func is_hero_alive() -> bool:
+	if playtest_controller != null and playtest_controller.has_method("is_hero_alive"):
+		return bool(playtest_controller.call("is_hero_alive"))
+	return true
+
+
+func damage_hero(amount: float, status: String, source_name: String) -> float:
+	hero_damaged.emit(amount, status, source_name)
+	return amount
+
+
+func notify_announcement(text: String) -> void:
+	announcement_requested.emit(text)
+
+
+# ==================== PACK COORDINATION ====================
+func alert_pack(source: Node3D, radius: float) -> void:
+	for m in all_monsters:
+		if not is_instance_valid(m) or m == source or not m.is_alive():
+			continue
+		if m.camp_id == source.camp_id:
+			m.alert_to_hero()
+		else:
+			var d: float = Vector2(m.global_position.x - source.global_position.x, m.global_position.z - source.global_position.z).length()
+			if d <= radius:
+				m.alert_to_hero()
+
+
+func heal_weakest_packmate(healer: Node3D, radius: float) -> void:
+	var best: Node3D = null
+	var lowest_ratio: float = 0.88
+	for m in all_monsters:
+		if not is_instance_valid(m) or not m.is_alive():
+			continue
+		var d: float = Vector2(m.global_position.x - healer.global_position.x, m.global_position.z - healer.global_position.z).length()
+		if d <= radius:
+			var ratio: float = m.current_hp / maxf(1.0, m.max_hp)
+			if ratio < lowest_ratio:
+				lowest_ratio = ratio
+				best = m
+	if best != null:
+		best.call("heal_amount", best.max_hp * 0.14)
+		spawn_aoe_burst(best.global_position + Vector3(0.0, 0.12, 0.0), 2.2, Color(0.20, 0.96, 0.72))
+
+
+func on_monster_killed(monster: Node3D) -> void:
+	monster_slain_reward.emit(
+		monster.gold_reward,
+		monster.exp_reward,
+		monster.is_boss,
+		monster.boss_buff_id,
+		monster.boss_buff_name,
+		monster.display_name
+	)
+	spawn_floating_text(
+		monster.global_position + Vector3(0.0, 2.6, 0.0),
+		"+%d Vàng  +%d EXP" % [monster.gold_reward, monster.exp_reward],
+		Color(1.0, 0.88, 0.25)
+	)
+	if monster.is_boss:
+		announcement_requested.emit("🏆 ĐÃ HẠ %s! Nhận bùa: %s" % [monster.display_name, monster.boss_buff_name])
+		_spawn_loot_orb(monster.global_position + Vector3(1.2, 0.65, 0.0), 180.0, 150, Color(1.0, 0.82, 0.20))
+		_spawn_loot_orb(monster.global_position + Vector3(-1.2, 0.65, 0.0), 180.0, 150, Color(0.24, 1.0, 0.52))
+	elif randf() <= 0.55:
+		_spawn_loot_orb(monster.global_position + Vector3(0.0, 0.6, 0.0), 35.0 + float(monster.zone_tier) * 20.0, 0, Color(0.26, 0.98, 0.48))
+
+
+# ==================== HERO COMBAT HOOKS ====================
+func apply_hero_damage_in_radius(center: Vector3, radius: float, damage: float, crit_chance: float, debuff: String, burst_color: Color) -> int:
+	spawn_aoe_burst(Vector3(center.x, 0.10, center.z), radius, burst_color)
+	var hits: int = 0
+	for m in all_monsters:
+		if not is_instance_valid(m) or not m.is_alive():
+			continue
+		var d: float = Vector2(m.global_position.x - center.x, m.global_position.z - center.z).length()
+		var hit_pad: float = 1.6 if m.is_boss else 0.75
+		if d <= radius + hit_pad:
+			var is_crit: bool = randf() < crit_chance
+			var final_dmg: float = damage * (1.75 if is_crit else 1.0)
+			var kb: Vector3 = Vector3(m.global_position.x - center.x, 0.0, m.global_position.z - center.z)
+			m.take_damage(final_dmg, is_crit, kb)
+			if debuff == "slow":
+				m.apply_debuff("slow", 3.0)
+			elif debuff == "burn":
+				m.apply_debuff("burn", 3.5, damage * 0.22)
+			hits += 1
+	return hits
+
+
+func spawn_hero_projectile(origin: Vector3, dir: Vector3, speed: float, max_dist: float, damage: float, color: Color, explode_radius: float = 0.0, debuff: String = "", crit_chance: float = 0.15) -> void:
+	var mesh := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.34 if explode_radius > 0.1 else 0.24
+	sm.height = sm.radius * 2.0
+	mesh.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 3.2
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+	mesh.global_position = origin
+	_projectiles.append({
+		"node": mesh,
+		"from_hero": true,
+		"dir": Vector3(dir.x, 0.0, dir.z).normalized(),
+		"speed": speed,
+		"remaining": max_dist,
+		"damage": damage,
+		"color": color,
+		"explode_radius": explode_radius,
+		"debuff": debuff,
+		"crit_chance": crit_chance,
+		"source_mob": null,
+	})
+
+
+func spawn_enemy_projectile(origin: Vector3, dir: Vector3, speed: float, max_dist: float, damage: float, color: Color, status: String, source_mob: Node3D) -> void:
+	var mesh := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.36 if (source_mob != null and source_mob.is_boss) else 0.25
+	sm.height = sm.radius * 2.0
+	mesh.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 3.2
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+	mesh.global_position = origin
+	_projectiles.append({
+		"node": mesh,
+		"from_hero": false,
+		"dir": Vector3(dir.x, 0.0, dir.z).normalized(),
+		"speed": speed,
+		"remaining": max_dist,
+		"damage": damage,
+		"color": color,
+		"explode_radius": 0.0,
+		"debuff": status,
+		"crit_chance": 0.0,
+		"source_mob": source_mob,
+	})
+
+
+# ==================== VFX, ORBS & FLOATING TEXT ====================
+func spawn_aoe_burst(center: Vector3, radius: float, color: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius
+	cm.height = 0.10
+	cm.radial_segments = 24
+	mi.mesh = cm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(color.r, color.g, color.b, 0.58)
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.6
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = center
+	_aoe_bursts.append({"node": mi, "mat": mat, "life": 0.42, "max_life": 0.42})
+
+
+func spawn_floating_text(world_pos: Vector3, text: String, color: Color) -> void:
+	if _floating_texts.size() > 36:
+		var old: Dictionary = _floating_texts.pop_front()
+		var old_n: Node = old["node"]
+		if is_instance_valid(old_n):
+			old_n.queue_free()
+	var lbl := Label3D.new()
+	lbl.text = text
+	lbl.modulate = color
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.font_size = 30
+	lbl.pixel_size = 0.011
+	lbl.outline_size = 8
+	lbl.outline_modulate = Color(0.04, 0.04, 0.06, 0.95)
+	add_child(lbl)
+	lbl.global_position = world_pos + Vector3(randf_range(-0.4, 0.4), 0.0, randf_range(-0.4, 0.4))
+	_floating_texts.append({"node": lbl, "life": 0.85, "max_life": 0.85})
+
+
+func _spawn_loot_orb(world_pos: Vector3, heal_amt: float, gold_amt: int, color: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.36 if gold_amt > 0 else 0.28
+	sm.height = sm.radius * 2.0
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.6
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = world_pos
+	_dropped_orbs.append({"node": mi, "heal": heal_amt, "gold": gold_amt, "life": 25.0, "base_y": world_pos.y})
+
+
+func get_active_boss() -> Node3D:
+	if _hero_ref == null:
+		return null
+	var best: Node3D = null
+	var best_d: float = 28.0
+	for b in all_bosses:
+		if not is_instance_valid(b) or not b.is_alive():
+			continue
+		var d: float = Vector2(b.global_position.x - _hero_ref.global_position.x, b.global_position.z - _hero_ref.global_position.z).length()
+		var st: int = int(b.get("state"))
+		if d < best_d or (st == 1 or st == 2):
+			if d < 40.0:
+				best_d = d
+				best = b
+	return best
+
+
+func get_minimap_markers() -> Array[Dictionary]:
+	return _camp_markers
+
+
+func _physics_process(delta: float) -> void:
+	# 1. Tick Projectiles
+	var i: int = _projectiles.size() - 1
+	while i >= 0:
+		var p: Dictionary = _projectiles[i]
+		var node: MeshInstance3D = p["node"] as MeshInstance3D
+		if not is_instance_valid(node):
+			_projectiles.remove_at(i)
+			i -= 1
+			continue
+		var step: float = float(p["speed"]) * delta
+		var dir: Vector3 = p["dir"] as Vector3
+		node.global_position += dir * step
+		p["remaining"] = float(p["remaining"]) - step
+		var remove_me: bool = float(p["remaining"]) <= 0.0
+
+		if bool(p["from_hero"]):
+			var pos: Vector3 = node.global_position
+			for m in all_monsters:
+				if not is_instance_valid(m) or not m.is_alive():
+					continue
+				var hit_r: float = 1.65 if m.is_boss else 0.95
+				if Vector2(m.global_position.x - pos.x, m.global_position.z - pos.z).length() <= hit_r:
+					var exp_r: float = float(p["explode_radius"])
+					if exp_r > 0.1:
+						apply_hero_damage_in_radius(pos, exp_r, float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
+					else:
+						var is_c: bool = randf() < float(p["crit_chance"])
+						var dmg: float = float(p["damage"]) * (1.75 if is_c else 1.0)
+						m.take_damage(dmg, is_c, dir)
+						if str(p["debuff"]) == "burn":
+							m.apply_debuff("burn", 3.0, float(p["damage"]) * 0.2)
+					remove_me = true
+					break
+			if remove_me and float(p["remaining"]) <= 0.0 and float(p["explode_radius"]) > 0.1:
+				apply_hero_damage_in_radius(node.global_position, float(p["explode_radius"]), float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
+		else:
+			if _hero_ref != null and is_hero_alive():
+				var pos: Vector3 = node.global_position
+				if Vector2(_hero_ref.global_position.x - pos.x, _hero_ref.global_position.z - pos.z).length() <= 1.05:
+					var src = p["source_mob"]
+					var sname: String = str(src.display_name) if (src != null and is_instance_valid(src)) else "Quái"
+					var dealt: float = damage_hero(float(p["damage"]), str(p["debuff"]), sname)
+					if dealt > 0.0 and src != null and is_instance_valid(src) and float(src.lifesteal_ratio) > 0.0:
+						src.call("heal_amount", dealt * float(src.lifesteal_ratio))
+					remove_me = true
+
+		if remove_me:
+			node.queue_free()
+			_projectiles.remove_at(i)
+		i -= 1
+
+	# 2. Tick AoE Bursts
+	var b_idx: int = _aoe_bursts.size() - 1
+	while b_idx >= 0:
+		var ab: Dictionary = _aoe_bursts[b_idx]
+		var n: MeshInstance3D = ab["node"] as MeshInstance3D
+		var mat: StandardMaterial3D = ab["mat"] as StandardMaterial3D
+		ab["life"] = float(ab["life"]) - delta
+		var ratio: float = clampf(float(ab["life"]) / float(ab["max_life"]), 0.0, 1.0)
+		if is_instance_valid(n) and is_instance_valid(mat):
+			var sc: float = 1.0 + (1.0 - ratio) * 0.18
+			n.scale = Vector3(sc, 1.0, sc)
+			var c: Color = mat.albedo_color
+			c.a = ratio * 0.55
+			mat.albedo_color = c
+		if float(ab["life"]) <= 0.0:
+			if is_instance_valid(n):
+				n.queue_free()
+			_aoe_bursts.remove_at(b_idx)
+		b_idx -= 1
+
+	# 3. Tick Floating Texts
+	var f_idx: int = _floating_texts.size() - 1
+	while f_idx >= 0:
+		var ft: Dictionary = _floating_texts[f_idx]
+		var lbl: Label3D = ft["node"] as Label3D
+		ft["life"] = float(ft["life"]) - delta
+		if is_instance_valid(lbl):
+			lbl.global_position.y += delta * 2.1
+			var c: Color = lbl.modulate
+			c.a = clampf(float(ft["life"]) / float(ft["max_life"]), 0.0, 1.0)
+			lbl.modulate = c
+		if float(ft["life"]) <= 0.0:
+			if is_instance_valid(lbl):
+				lbl.queue_free()
+			_floating_texts.remove_at(f_idx)
+		f_idx -= 1
+
+	# 4. Tick Dropped Orbs (auto-magnet & pickup within 2.5m)
+	var o_idx: int = _dropped_orbs.size() - 1
+	while o_idx >= 0:
+		var orb: Dictionary = _dropped_orbs[o_idx]
+		var onode: MeshInstance3D = orb["node"] as MeshInstance3D
+		orb["life"] = float(orb["life"]) - delta
+		var picked: bool = false
+		if is_instance_valid(onode):
+			onode.global_position.y = float(orb["base_y"]) + sin(Time.get_ticks_msec() * 0.006) * 0.15
+			if _hero_ref != null and is_hero_alive():
+				var d: float = Vector2(onode.global_position.x - _hero_ref.global_position.x, onode.global_position.z - _hero_ref.global_position.z).length()
+				if d < 5.5:
+					var pull := Vector3(_hero_ref.global_position.x - onode.global_position.x, 0.0, _hero_ref.global_position.z - onode.global_position.z).normalized()
+					onode.global_position += pull * 12.0 * delta
+				if d <= 1.8:
+					orb_picked_up.emit(float(orb["heal"]), int(orb["gold"]))
+					picked = true
+		if picked or float(orb["life"]) <= 0.0:
+			if is_instance_valid(onode):
+				onode.queue_free()
+			_dropped_orbs.remove_at(o_idx)
+		o_idx -= 1
