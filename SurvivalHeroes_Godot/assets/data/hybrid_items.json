@@ -1,0 +1,1354 @@
+{
+  "wpn_core_t1": {
+    "name": "Phôi Vũ Khí",
+    "category": "WEAPON",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 400,
+    "upgrade_cost": 400,
+    "salvage_gold": 100,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_crit_t2", "wpn_lethality_t2", "wpn_staff_t2"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 12 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_crit_t2": {
+    "name": "Cung Bão Tố",
+    "category": "WEAPON",
+    "tier": 2,
+    "branch_group": "WEAPON_T2",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_crit_t3"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 16 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.08 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_lethality_t2": {
+    "name": "Kiếm Phá Giáp",
+    "category": "WEAPON",
+    "tier": 2,
+    "branch_group": "WEAPON_T2",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_lethality_t3"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 20 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.05 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_staff_t2": {
+    "name": "Trượng Nguyên Tố",
+    "category": "WEAPON",
+    "tier": 2,
+    "branch_group": "WEAPON_T2",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_staff_t3"],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 35 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.05 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_crit_t3": {
+    "name": "Đại Cung Sấm Sét",
+    "category": "WEAPON",
+    "tier": 3,
+    "branch_group": "WEAPON_T3",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_crit_antiheal_t4", "wpn_crit_pierce_t4"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 28 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_lethality_t3": {
+    "name": "Đao Truy Hồn",
+    "category": "WEAPON",
+    "tier": 3,
+    "branch_group": "WEAPON_T3",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_leth_execute_t4", "wpn_leth_pierce_t4"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 34 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_staff_t3": {
+    "name": "Trượng Tinh Quang",
+    "category": "WEAPON",
+    "tier": 3,
+    "branch_group": "WEAPON_T3",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_staff_burst_t4", "wpn_staff_antiheal_t4"],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 62 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": ""
+  },
+  "wpn_crit_antiheal_t4": {
+    "name": "Cung Đoạt Mệnh",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_crit_antiheal_t5"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 42 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.20 }
+    ],
+    "passive_id": "passive_anti_heal_40"
+  },
+  "wpn_crit_pierce_t4": {
+    "name": "Cung Diệt Khổng Lồ",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_crit_pierce_t5"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 45 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.20 }
+    ],
+    "passive_id": "passive_armor_pen_35"
+  },
+  "wpn_leth_execute_t4": {
+    "name": "Đao Đoạn Hồn",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_leth_execute_t5"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 52 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": "passive_execute_slash"
+  },
+  "wpn_leth_pierce_t4": {
+    "name": "Thương Xuyên Phá",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_leth_pierce_t5"],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 48 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.12 }
+    ],
+    "passive_id": "passive_armor_pen_35"
+  },
+  "wpn_staff_burst_t4": {
+    "name": "Trượng Bùng Nổ",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_staff_burst_t5"],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 95 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": "passive_spell_burst"
+  },
+  "wpn_staff_antiheal_t4": {
+    "name": "Sách Hắc Ám",
+    "category": "WEAPON",
+    "tier": 4,
+    "branch_group": "WEAPON_T4",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["wpn_staff_antiheal_t5"],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 88 },
+      { "stat": "MAX_HP", "type": "FLAT", "value": 160 }
+    ],
+    "passive_id": "passive_anti_heal_40"
+  },
+  "wpn_crit_antiheal_t5": {
+    "name": "Thần Cung Huyết Phạt",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 66 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.28 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.08 }
+    ],
+    "passive_id": "passive_anti_heal_40"
+  },
+  "wpn_crit_pierce_t5": {
+    "name": "Thần Cung Phá Thiên",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 70 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.30 }
+    ],
+    "passive_id": "passive_armor_pen_35"
+  },
+  "wpn_leth_execute_t5": {
+    "name": "Ma Đao Tử Thần",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 78 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.20 }
+    ],
+    "passive_id": "passive_execute_slash"
+  },
+  "wpn_leth_pierce_t5": {
+    "name": "Thần Thương Toái Giáp",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ATTACK", "type": "FLAT", "value": 74 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 },
+      { "stat": "MAX_HP", "type": "FLAT", "value": 200 }
+    ],
+    "passive_id": "passive_armor_pen_35"
+  },
+  "wpn_staff_burst_t5": {
+    "name": "Quyền Trượng Hư Không",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 145 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.20 }
+    ],
+    "passive_id": "passive_spell_burst"
+  },
+  "wpn_staff_antiheal_t5": {
+    "name": "Thánh Điển Phán Quyết",
+    "category": "WEAPON",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 135 },
+      { "stat": "MAX_HP", "type": "FLAT", "value": 260 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": "passive_anti_heal_40"
+  },
+  "wpn_red_dragonblade": {
+    "name": "Long Đao Hủy Diệt (Thính)",
+    "category": "WEAPON",
+    "tier": 6,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1400,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 92 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.22 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.15 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": "passive_dragon_slayer"
+  },
+
+  "arm_core_t1": {
+    "name": "Phôi Giáp",
+    "category": "ARMOR",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 400,
+    "upgrade_cost": 400,
+    "salvage_gold": 100,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_phys_t2", "arm_mres_t2", "arm_hpcdr_t2"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 160 }
+    ],
+    "passive_id": ""
+  },
+  "arm_phys_t2": {
+    "name": "Giáp Xích Thép",
+    "category": "ARMOR",
+    "tier": 2,
+    "branch_group": "ARMOR_T2",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_phys_t3"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 240 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 28 }
+    ],
+    "passive_id": ""
+  },
+  "arm_mres_t2": {
+    "name": "Áo Choàng Kháng Ma",
+    "category": "ARMOR",
+    "tier": 2,
+    "branch_group": "ARMOR_T2",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_mres_t3"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 240 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 30 }
+    ],
+    "passive_id": ""
+  },
+  "arm_hpcdr_t2": {
+    "name": "Giáp Sinh Lực",
+    "category": "ARMOR",
+    "tier": 2,
+    "branch_group": "ARMOR_T2",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_hpcdr_t3"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 340 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.08 }
+    ],
+    "passive_id": ""
+  },
+  "arm_phys_t3": {
+    "name": "Giáp Kỵ Sĩ",
+    "category": "ARMOR",
+    "tier": 3,
+    "branch_group": "ARMOR_T3",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_thorn_t4", "arm_frost_t4"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 420 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 52 }
+    ],
+    "passive_id": ""
+  },
+  "arm_mres_t3": {
+    "name": "Giáp Phù Thủy",
+    "category": "ARMOR",
+    "tier": 3,
+    "branch_group": "ARMOR_T3",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_mbarrier_t4", "arm_sunfire_t4"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 420 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 55 }
+    ],
+    "passive_id": ""
+  },
+  "arm_hpcdr_t3": {
+    "name": "Giáp Chiến Binh Cổ Đại",
+    "category": "ARMOR",
+    "tier": 3,
+    "branch_group": "ARMOR_T3",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_sunfire_t4", "arm_frost_t4"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 580 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.12 }
+    ],
+    "passive_id": ""
+  },
+  "arm_thorn_t4": {
+    "name": "Giáp Gai Phản Đòn",
+    "category": "ARMOR",
+    "tier": 4,
+    "branch_group": "ARMOR_T4",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_thorn_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 600 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 85 }
+    ],
+    "passive_id": "passive_thorn_reflect"
+  },
+  "arm_frost_t4": {
+    "name": "Khiên Băng Giá",
+    "category": "ARMOR",
+    "tier": 4,
+    "branch_group": "ARMOR_T4",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_frost_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 560 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 72 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.12 }
+    ],
+    "passive_id": "passive_frost_shield"
+  },
+  "arm_sunfire_t4": {
+    "name": "Áo Choàng Lửa",
+    "category": "ARMOR",
+    "tier": 4,
+    "branch_group": "ARMOR_T4",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_sunfire_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 740 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 45 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 45 }
+    ],
+    "passive_id": "passive_sunfire_aura"
+  },
+  "arm_mbarrier_t4": {
+    "name": "Khiên Ma Pháp",
+    "category": "ARMOR",
+    "tier": 4,
+    "branch_group": "ARMOR_T4",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["arm_mbarrier_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 620 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 85 }
+    ],
+    "passive_id": "passive_magic_barrier"
+  },
+  "arm_thorn_t5": {
+    "name": "Thần Giáp Phản Chấn",
+    "category": "ARMOR",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 920 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 120 }
+    ],
+    "passive_id": "passive_thorn_reflect"
+  },
+  "arm_frost_t5": {
+    "name": "Thần Khiên Vĩnh Cửu",
+    "category": "ARMOR",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 880 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 100 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.18 }
+    ],
+    "passive_id": "passive_frost_shield"
+  },
+  "arm_sunfire_t5": {
+    "name": "Thần Giáp Viêm Đế",
+    "category": "ARMOR",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 1100 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 68 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 68 }
+    ],
+    "passive_id": "passive_sunfire_aura"
+  },
+  "arm_mbarrier_t5": {
+    "name": "Thánh Giáp Hộ Hồn",
+    "category": "ARMOR",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 950 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 120 }
+    ],
+    "passive_id": "passive_magic_barrier"
+  },
+  "arm_red_titan": {
+    "name": "Giáp Titan Bất Diệt (Thính)",
+    "category": "ARMOR",
+    "tier": 6,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1400,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 1350 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 105 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 105 }
+    ],
+    "passive_id": "passive_thorn_reflect"
+  },
+
+  "bot_core_t1": {
+    "name": "Giày Cũ",
+    "category": "BOOTS",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 400,
+    "upgrade_cost": 400,
+    "salvage_gold": 100,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_atk_t2", "bot_magic_t2", "bot_cdr_t2", "bot_tank_t2"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 28 }
+    ],
+    "passive_id": ""
+  },
+  "bot_atk_t2": {
+    "name": "Giày Du Mục",
+    "category": "BOOTS",
+    "tier": 2,
+    "branch_group": "BOOTS_T2",
+    "recommended_roles": ["AD", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_atk_t3"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 48 },
+      { "stat": "ATTACK", "type": "FLAT", "value": 10 }
+    ],
+    "passive_id": ""
+  },
+  "bot_magic_t2": {
+    "name": "Giày Phù Thủy",
+    "category": "BOOTS",
+    "tier": 2,
+    "branch_group": "BOOTS_T2",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_magic_t3"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 48 },
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 20 }
+    ],
+    "passive_id": ""
+  },
+  "bot_cdr_t2": {
+    "name": "Giày Thuật Sĩ",
+    "category": "BOOTS",
+    "tier": 2,
+    "branch_group": "BOOTS_T2",
+    "recommended_roles": ["MID", "SP", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_cdr_t3"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 48 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": ""
+  },
+  "bot_tank_t2": {
+    "name": "Giày Kiên Cường",
+    "category": "BOOTS",
+    "tier": 2,
+    "branch_group": "BOOTS_T2",
+    "recommended_roles": ["TOP", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_tank_t3"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 48 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 16 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 16 }
+    ],
+    "passive_id": ""
+  },
+  "bot_atk_t3": {
+    "name": "Giày Cuồng Phong",
+    "category": "BOOTS",
+    "tier": 3,
+    "branch_group": "BOOTS_T3",
+    "recommended_roles": ["AD", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_atk_t4"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 65 },
+      { "stat": "ATTACK", "type": "FLAT", "value": 18 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.06 }
+    ],
+    "passive_id": ""
+  },
+  "bot_magic_t3": {
+    "name": "Giày Bí Pháp",
+    "category": "BOOTS",
+    "tier": 3,
+    "branch_group": "BOOTS_T3",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_magic_t4"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 65 },
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 36 }
+    ],
+    "passive_id": ""
+  },
+  "bot_cdr_t3": {
+    "name": "Giày Thời Không",
+    "category": "BOOTS",
+    "tier": 3,
+    "branch_group": "BOOTS_T3",
+    "recommended_roles": ["MID", "SP", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_cdr_t4"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 65 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.16 }
+    ],
+    "passive_id": ""
+  },
+  "bot_tank_t3": {
+    "name": "Giày Thép Bất Khuất",
+    "category": "BOOTS",
+    "tier": 3,
+    "branch_group": "BOOTS_T3",
+    "recommended_roles": ["TOP", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_tank_t4"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 65 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 28 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 28 }
+    ],
+    "passive_id": ""
+  },
+  "bot_atk_t4": {
+    "name": "Chiến Hài Truy Kích",
+    "category": "BOOTS",
+    "tier": 4,
+    "branch_group": "BOOTS_T4",
+    "recommended_roles": ["AD", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_atk_t5"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 85 },
+      { "stat": "ATTACK", "type": "FLAT", "value": 26 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_magic_t4": {
+    "name": "Chiến Hài Tinh Tú",
+    "category": "BOOTS",
+    "tier": 4,
+    "branch_group": "BOOTS_T4",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_magic_t5"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 85 },
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 55 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_cdr_t4": {
+    "name": "Chiến Hài Quang Tốc",
+    "category": "BOOTS",
+    "tier": 4,
+    "branch_group": "BOOTS_T4",
+    "recommended_roles": ["MID", "SP", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_cdr_t5"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 88 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.22 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_tank_t4": {
+    "name": "Chiến Hài Hộ Vệ",
+    "category": "BOOTS",
+    "tier": 4,
+    "branch_group": "BOOTS_T4",
+    "recommended_roles": ["TOP", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["bot_tank_t5"],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 82 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 42 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 42 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_atk_t5": {
+    "name": "Thần Hài Vũ Bão",
+    "category": "BOOTS",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 105 },
+      { "stat": "ATTACK", "type": "FLAT", "value": 38 },
+      { "stat": "CRIT_RATE", "type": "FLAT", "value": 0.14 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_magic_t5": {
+    "name": "Thần Hài Thiên Hà",
+    "category": "BOOTS",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 105 },
+      { "stat": "MAGIC_POWER", "type": "FLAT", "value": 82 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_cdr_t5": {
+    "name": "Thần Hài Vĩnh Hằng",
+    "category": "BOOTS",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["MID", "SP", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 110 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.28 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+  "bot_tank_t5": {
+    "name": "Thần Hài Sơn Thạch",
+    "category": "BOOTS",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["TOP", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MOVE_SPEED", "type": "FLAT", "value": 100 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 60 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 60 }
+    ],
+    "passive_id": "passive_sprint_boost"
+  },
+
+  "acc_core_t1": {
+    "name": "Phôi Chiến Thuật",
+    "category": "ACCESSORY",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 400,
+    "upgrade_cost": 400,
+    "salvage_gold": 100,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_vamp_t2", "acc_burst_t2", "acc_guard_t2", "acc_aura_t2"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 8 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.04 }
+    ],
+    "passive_id": ""
+  },
+  "acc_vamp_t2": {
+    "name": "Nhẫn Huyết Ngọc",
+    "category": "ACCESSORY",
+    "tier": 2,
+    "branch_group": "ACC_T2",
+    "recommended_roles": ["AD", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_vamp_t3"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 14 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": ""
+  },
+  "acc_burst_t2": {
+    "name": "Dây Chuyền Ma Lực",
+    "category": "ACCESSORY",
+    "tier": 2,
+    "branch_group": "ACC_T2",
+    "recommended_roles": ["MID", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_burst_t3"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 18 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.08 }
+    ],
+    "passive_id": ""
+  },
+  "acc_guard_t2": {
+    "name": "Bùa Hộ Mệnh",
+    "category": "ACCESSORY",
+    "tier": 2,
+    "branch_group": "ACC_T2",
+    "recommended_roles": ["TOP", "AD", "MID"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_guard_t3"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 220 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 15 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 15 }
+    ],
+    "passive_id": ""
+  },
+  "acc_aura_t2": {
+    "name": "Ấn Thủ Hộ SP",
+    "category": "ACCESSORY",
+    "tier": 2,
+    "branch_group": "ACC_T2",
+    "recommended_roles": ["SP", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 600,
+    "salvage_gold": 250,
+    "switch_cost": 200,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_aura_t3"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 240 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.10 }
+    ],
+    "passive_id": ""
+  },
+  "acc_vamp_t3": {
+    "name": "Huyết Giới Hoàng Gia",
+    "category": "ACCESSORY",
+    "tier": 3,
+    "branch_group": "ACC_T3",
+    "recommended_roles": ["AD", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_vamp_t4", "acc_revive_t4"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 24 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.16 }
+    ],
+    "passive_id": ""
+  },
+  "acc_burst_t3": {
+    "name": "Ngọc Tinh Không",
+    "category": "ACCESSORY",
+    "tier": 3,
+    "branch_group": "ACC_T3",
+    "recommended_roles": ["MID", "JG"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_stasis_t4", "acc_vamp_t4"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 30 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.12 }
+    ],
+    "passive_id": ""
+  },
+  "acc_guard_t3": {
+    "name": "Khiên Hộ Thân",
+    "category": "ACCESSORY",
+    "tier": 3,
+    "branch_group": "ACC_T3",
+    "recommended_roles": ["TOP", "AD", "MID"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_revive_t4", "acc_stasis_t4"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 360 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 28 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 28 }
+    ],
+    "passive_id": ""
+  },
+  "acc_aura_t3": {
+    "name": "Thánh Ấn Đồng Minh",
+    "category": "ACCESSORY",
+    "tier": 3,
+    "branch_group": "ACC_T3",
+    "recommended_roles": ["SP", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 900,
+    "salvage_gold": 450,
+    "switch_cost": 300,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_aegis_t4", "acc_stasis_t4"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 420 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": ""
+  },
+  "acc_vamp_t4": {
+    "name": "Huyết Ngọc Cuồng Nộ",
+    "category": "ACCESSORY",
+    "tier": 4,
+    "branch_group": "ACC_T4",
+    "recommended_roles": ["AD", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_vamp_t5"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 36 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.22 }
+    ],
+    "passive_id": "passive_vamp_frenzy"
+  },
+  "acc_stasis_t4": {
+    "name": "Cầu Băng Sương",
+    "category": "ACCESSORY",
+    "tier": 4,
+    "branch_group": "ACC_T4",
+    "recommended_roles": ["MID", "AD", "JG", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_stasis_t5"],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 34 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 32 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.12 }
+    ],
+    "passive_id": "passive_stasis_guard"
+  },
+  "acc_aegis_t4": {
+    "name": "Khiên Đồng Đội",
+    "category": "ACCESSORY",
+    "tier": 4,
+    "branch_group": "ACC_T4",
+    "recommended_roles": ["SP", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_aegis_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 600 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 35 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 35 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.15 }
+    ],
+    "passive_id": "passive_team_aegis"
+  },
+  "acc_revive_t4": {
+    "name": "Giáp Hồi Sinh",
+    "category": "ACCESSORY",
+    "tier": 4,
+    "branch_group": "ACC_T4",
+    "recommended_roles": ["TOP", "AD", "JG", "MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 1200,
+    "salvage_gold": 800,
+    "switch_cost": 400,
+    "max_stack": 1,
+    "next_tier_ids": ["acc_revive_t5"],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 520 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 45 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 45 }
+    ],
+    "passive_id": "passive_revive_angel"
+  },
+  "acc_vamp_t5": {
+    "name": "Thánh Giới Huyết Ma",
+    "category": "ACCESSORY",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["AD", "JG", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 55 },
+      { "stat": "LIFESTEAL", "type": "FLAT", "value": 0.30 }
+    ],
+    "passive_id": "passive_vamp_frenzy"
+  },
+  "acc_stasis_t5": {
+    "name": "Quả Cầu Vĩnh Cửu",
+    "category": "ACCESSORY",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["MID", "AD", "JG", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "ADAPTIVE_POWER", "type": "FLAT", "value": 52 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 50 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.18 }
+    ],
+    "passive_id": "passive_stasis_guard"
+  },
+  "acc_aegis_t5": {
+    "name": "Thánh Khiên Cứu Thế",
+    "category": "ACCESSORY",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["SP", "TOP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 900 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 55 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 55 },
+      { "stat": "CDR", "type": "FLAT", "value": 0.20 }
+    ],
+    "passive_id": "passive_team_aegis"
+  },
+  "acc_revive_t5": {
+    "name": "Giáp Thiên Thần Tối Thượng",
+    "category": "ACCESSORY",
+    "tier": 5,
+    "branch_group": "",
+    "recommended_roles": ["TOP", "AD", "JG", "MID", "SP"],
+    "buy_price": 0,
+    "upgrade_cost": 0,
+    "salvage_gold": 1200,
+    "switch_cost": 0,
+    "max_stack": 1,
+    "next_tier_ids": [],
+    "stats": [
+      { "stat": "MAX_HP", "type": "FLAT", "value": 820 },
+      { "stat": "ARMOR", "type": "FLAT", "value": 68 },
+      { "stat": "MAGIC_RES", "type": "FLAT", "value": 68 }
+    ],
+    "passive_id": "passive_revive_angel"
+  },
+
+  "con_heal_scroll": {
+    "name": "Cuộn Hồi Máu",
+    "category": "CONSUMABLE",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 150,
+    "upgrade_cost": 0,
+    "salvage_gold": 25,
+    "switch_cost": 0,
+    "max_stack": 5,
+    "active_cooldown": 10.0,
+    "next_tier_ids": [],
+    "stats": [],
+    "passive_id": "active_group_heal"
+  },
+  "con_speed_scroll": {
+    "name": "Cuộn Tốc Hành",
+    "category": "CONSUMABLE",
+    "tier": 1,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 120,
+    "upgrade_cost": 0,
+    "salvage_gold": 20,
+    "switch_cost": 0,
+    "max_stack": 3,
+    "active_cooldown": 12.0,
+    "next_tier_ids": [],
+    "stats": [],
+    "passive_id": "active_speed_scroll"
+  },
+  "con_shield_ward": {
+    "name": "Khiên Chiến Thuật",
+    "category": "CONSUMABLE",
+    "tier": 2,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 180,
+    "upgrade_cost": 0,
+    "salvage_gold": 35,
+    "switch_cost": 0,
+    "max_stack": 3,
+    "active_cooldown": 14.0,
+    "next_tier_ids": [],
+    "stats": [],
+    "passive_id": "active_shield_ward"
+  },
+  "con_stealth_pot": {
+    "name": "Thuốc Ngụy Trang",
+    "category": "CONSUMABLE",
+    "tier": 3,
+    "branch_group": "",
+    "recommended_roles": ["AD", "MID", "SP", "JG", "TOP"],
+    "buy_price": 220,
+    "upgrade_cost": 0,
+    "salvage_gold": 45,
+    "switch_cost": 0,
+    "max_stack": 2,
+    "active_cooldown": 16.0,
+    "next_tier_ids": [],
+    "stats": [],
+    "passive_id": "active_stealth_pot"
+  }
+}

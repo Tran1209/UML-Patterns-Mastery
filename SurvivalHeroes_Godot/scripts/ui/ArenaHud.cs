@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Godot3DArena.Core;
+using Godot3DArena.Gameplay.Hybrid;
 
 namespace Godot3DArena.UI;
 
@@ -34,8 +35,11 @@ public partial class ArenaHud : CanvasLayer
 	public bool IsBlockingOverlayOpen =>
 		(_tacticalMap?.Visible ?? false) || (_inventoryOverlay?.Visible ?? false);
 
+	public MatchTelemetryState Telemetry => _telemetry;
+
 	private Node3D _trackedHero;
 	private Node _playtestController;
+	private HybridMatchDirector _director;
 	private readonly MatchTelemetryState _telemetry = new();
 
 	// Top-Left: Perf + Ornate Minimap + 4 Squad Slots
@@ -73,15 +77,18 @@ public partial class ArenaHud : CanvasLayer
 	private readonly Label[] _skillCdLabels = new Label[3];
 	private Label _dashStatusLbl;
 
-	// Toast + Game Over + 3 Overlays
+	// Toast + Game Over + 3 Overlays + Hybrid Zero-Stop Overlay
 	private PanelContainer _toastPanel;
 	private Label _toastLabel;
 	private float _toastTimer;
 	private PanelContainer _gameOverPanel;
+	private Label _gameOverTitleLbl;
+	private Label _gameOverSubLbl;
 
 	private TacticalMapOverlay _tacticalMap;
 	private MatchStatisticsOverlay _matchStats;
 	private InGameInventoryOverlay _inventoryOverlay;
+	private HybridZeroStopOverlay _zeroStopOverlay;
 
 	public void Initialize(Node3D trackedHero, Node playtestController = null, float worldHalfExtent = 360f)
 	{
@@ -101,9 +108,23 @@ public partial class ArenaHud : CanvasLayer
 		_tacticalMap?.Initialize(_trackedHero, _telemetry);
 	}
 
+	public void BindMatchDirector(HybridMatchDirector director)
+	{
+		_director = director;
+		if (_director == null) return;
+		_director.ToastRequested += ShowToast;
+		_telemetry.ConsumableActivated += _director.ApplyHotbarConsumableEffect;
+		_zeroStopOverlay?.BindDirector(_director);
+	}
+
 	public override void _ExitTree()
 	{
 		_telemetry.InventoryUpdated -= RefreshHotbarUi;
+		if (_director != null)
+		{
+			_director.ToastRequested -= ShowToast;
+			_telemetry.ConsumableActivated -= _director.ApplyHotbarConsumableEffect;
+		}
 	}
 
 	public override void _Ready()
@@ -214,6 +235,26 @@ public partial class ArenaHud : CanvasLayer
 				ShowToast("Không còn vật phẩm gần đây để nhặt.");
 			GetViewport().SetInputAsHandled();
 		}
+		else if (!IsBlockingOverlayOpen && !(_zeroStopOverlay?.IsBranchPopupOpen ?? false))
+		{
+			Key k = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
+			int hotIdx = k switch
+			{
+				Key.Key1 => 0,
+				Key.Key2 => 1,
+				Key.Key3 => 2,
+				Key.Key4 => 3,
+				Key.Key5 => 4,
+				Key.Key6 => 5,
+				_ => -1
+			};
+			if (hotIdx >= 0)
+			{
+				if (_telemetry.TryUseHotbarSlot(hotIdx, out string fb) && !string.IsNullOrEmpty(fb))
+					ShowToast(fb);
+				GetViewport().SetInputAsHandled();
+			}
+		}
 	}
 
 	public override void _Process(double delta)
@@ -246,7 +287,7 @@ public partial class ArenaHud : CanvasLayer
 			_squadNameBadges[i].Text = $"{m.Name} Lv.{m.Level}";
 		}
 
-		_bannerTier1Lbl.Text = $"Safe area shrinks in [{_telemetry.FormatShrinkTime()}]     |     [{_telemetry.PlayersAlive:00}] Players Remaining";
+		_bannerTier1Lbl.Text = $"{(_telemetry.IsZoneShrinking ? "Zone shrinking" : "Safe area shrinks in")} [{_telemetry.FormatShrinkTime()}]     |     [{_telemetry.PlayersAlive:00}] Players Remaining";
 		_bannerTier2Lbl.Text = $"Circle #{_telemetry.CurrentCircle}     |     Kills: [{_telemetry.PersonalKills}]";
 
 		_hpMpOrb.SetValues(_telemetry.CurrentHp, _telemetry.MaxHp, _telemetry.CurrentMp, _telemetry.MaxMp);
@@ -255,7 +296,7 @@ public partial class ArenaHud : CanvasLayer
 
 		_goldValLbl.Text = $"{_telemetry.MatchGoldEarned:N0}";
 		_atkValLbl.Text = $"{_telemetry.EffectiveAttackDamage}";
-		_eqValLbl.Text = $"EQ {_telemetry.EquippedGear.Count}/{MatchTelemetryState.TotalGearSlotCount}";
+		_eqValLbl.Text = $"EQ {_telemetry.TotalDisplayedEquippedCount}/{_telemetry.TotalDisplayedGearSlots}";
 
 		_expBar.MaxValue = Math.Max(1, _telemetry.NextLevelExp);
 		_expBar.Value = _telemetry.CurrentExp;
@@ -267,10 +308,21 @@ public partial class ArenaHud : CanvasLayer
 			if (cd > 0.05f) _hotbarCdLabels[i].Text = $"{cd:F1}s";
 		}
 
+		string[] skillKeys = { "Q", "E", "R" };
 		for (int i = 0; i < 3; i++)
 		{
-			_skillCdLabels[i].Text = "Ready";
-			_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(0.46f, 0.94f, 0.62f));
+			_skillTitleLabels[i].Text = $"[{skillKeys[i]}]";
+			float scd = _telemetry.SkillCooldowns[i];
+			if (scd > 0.05f)
+			{
+				_skillCdLabels[i].Text = $"{scd:F1}s";
+				_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(1f, 0.62f, 0.30f));
+			}
+			else
+			{
+				_skillCdLabels[i].Text = "Ready";
+				_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(0.46f, 0.94f, 0.62f));
+			}
 		}
 
 		// Dong bo trang thai hoi chieu luot [Space] DASH tu Map720PlaytestController neu co
@@ -292,7 +344,23 @@ public partial class ArenaHud : CanvasLayer
 
 		_tacticalMap?.RefreshLive();
 		_matchStats?.RefreshLive();
-		_gameOverPanel.Visible = !_telemetry.IsHeroAlive;
+
+		bool showEnd = !_telemetry.IsHeroAlive || _telemetry.IsMatchEnded;
+		_gameOverPanel.Visible = showEnd;
+		if (showEnd && _gameOverTitleLbl != null && _gameOverSubLbl != null)
+		{
+			if (_telemetry.IsVictory)
+			{
+				_gameOverTitleLbl.Text = "🏆 TOP #1 CHIẾN THẮNG SINH TỒN!";
+				_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.86f, 0.28f));
+			}
+			else
+			{
+				_gameOverTitleLbl.Text = $"💀 BẠN ĐÃ TỬ TRẬN (HẠNG #{_telemetry.FinalRank})";
+				_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
+			}
+			_gameOverSubLbl.Text = $"Hạ gục: {_telemetry.PersonalKills}  |  Sát thương: {_telemetry.DamageDealt:N0}  |  Vàng: {_telemetry.MatchGoldEarned:N0}";
+		}
 	}
 
 	private void BuildTopLeftCluster()
@@ -801,15 +869,20 @@ public partial class ArenaHud : CanvasLayer
 		_gameOverPanel.OffsetBottom = 90f;
 
 		var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		box.AddThemeConstantOverride("separation", 14);
-		var title = new Label { Text = "BẠN ĐÃ TỬ TRẬN!", HorizontalAlignment = HorizontalAlignment.Center };
-		title.AddThemeFontSizeOverride("font_size", 26);
-		title.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
-		box.AddChild(title);
+		box.AddThemeConstantOverride("separation", 10);
+		_gameOverTitleLbl = new Label { Text = "BẠN ĐÃ TỬ TRẬN!", HorizontalAlignment = HorizontalAlignment.Center };
+		_gameOverTitleLbl.AddThemeFontSizeOverride("font_size", 22);
+		_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
+		box.AddChild(_gameOverTitleLbl);
+
+		_gameOverSubLbl = new Label { Text = "", HorizontalAlignment = HorizontalAlignment.Center };
+		_gameOverSubLbl.AddThemeFontSizeOverride("font_size", 13);
+		_gameOverSubLbl.AddThemeColorOverride("font_color", new Color(0.88f, 0.92f, 0.98f));
+		box.AddChild(_gameOverSubLbl);
 
 		var btn = new Button
 		{
-			Text = "Chơi lại từ đầu",
+			Text = "⚔ Chơi ván mới",
 			CustomMinimumSize = new Vector2(180f, 38f),
 			FocusMode = Control.FocusModeEnum.None
 		};
@@ -821,6 +894,10 @@ public partial class ArenaHud : CanvasLayer
 
 	private void BuildOverlays()
 	{
+		_zeroStopOverlay = new HybridZeroStopOverlay();
+		AddChild(_zeroStopOverlay);
+		if (_director != null) _zeroStopOverlay.BindDirector(_director);
+
 		_matchStats = new MatchStatisticsOverlay();
 		_matchStats.Initialize(_telemetry);
 		_matchStats.CloseRequested += () =>

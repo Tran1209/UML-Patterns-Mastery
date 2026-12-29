@@ -213,15 +213,43 @@ public partial class ArenaMapView : Control
 			}
 		}
 
-		// Safe Zone Circle & Next Circle
+		// Safe Zone Circle & Randomized Next Circle
 		if (_telemetry != null)
 		{
 			Vector2 cPos = WorldToLocal2D(new Vector3(_telemetry.SafeZoneCenter.X, 0f, _telemetry.SafeZoneCenter.Y), sz);
+			Vector2 nxtPos = WorldToLocal2D(new Vector3(_telemetry.NextSafeZoneCenter.X, 0f, _telemetry.NextSafeZoneCenter.Y), sz);
 			float curR = WorldRadiusToPixels(_telemetry.SafeZoneRadius, sz);
 			float nxtR = WorldRadiusToPixels(_telemetry.NextSafeZoneRadius, sz);
 
 			DrawArc(cPos, curR, 0f, Mathf.Tau, 64, new Color(0.76f, 0.45f, 0.98f, 0.92f), IsTacticalMode ? 2.4f : 1.6f, true);
-			DrawDashedCircle(cPos, nxtR, new Color(0.62f, 0.48f, 0.94f, 0.72f), IsTacticalMode ? 1.8f : 1.2f);
+			DrawDashedCircle(nxtPos, nxtR, new Color(0.95f, 0.96f, 1.0f, 0.78f), IsTacticalMode ? 1.8f : 1.2f);
+
+			// Cham truc tiep: Ruong, Hom Xac, Hom Thinh Do, Quai Rung, Ke Dich
+			for (int i = 0; i < _telemetry.RadarBlips.Count; i++)
+			{
+				RadarBlipSnapshot blip = _telemetry.RadarBlips[i];
+				Vector2 bp = WorldToLocal2D(blip.WorldPos, sz);
+				switch (blip.Kind)
+				{
+					case RadarBlipKind.Airdrop:
+						DrawCircle(bp, IsTacticalMode ? 6.2f : 4.2f, new Color(1.0f, 0.22f, 0.28f, 0.96f));
+						DrawArc(bp, IsTacticalMode ? 9.0f : 6.0f, 0f, Mathf.Tau, 18, new Color(1.0f, 0.65f, 0.30f, 0.85f), 1.4f, true);
+						break;
+					case RadarBlipKind.DeathBox:
+						float dsz = IsTacticalMode ? 7f : 5f;
+						DrawRect(new Rect2(bp - new Vector2(dsz * 0.5f, dsz * 0.5f), new Vector2(dsz, dsz)), new Color(0.84f, 0.42f, 1.0f, 0.96f), true);
+						break;
+					case RadarBlipKind.Chest:
+						DrawCircle(bp, IsTacticalMode ? 3.0f : 1.9f, new Color(0.96f, 0.80f, 0.24f, 0.78f));
+						break;
+					case RadarBlipKind.Monster:
+						DrawCircle(bp, IsTacticalMode ? 4.2f : 2.6f, new Color(0.98f, 0.56f, 0.16f, 0.92f));
+						break;
+					case RadarBlipKind.Enemy:
+						DrawCircle(bp, IsTacticalMode ? 5.2f : 3.4f, new Color(0.98f, 0.26f, 0.30f, 0.96f));
+						break;
+				}
+			}
 		}
 
 		// Landmarks khop cac POI chinh cua Map 720

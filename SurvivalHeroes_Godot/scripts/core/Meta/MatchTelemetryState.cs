@@ -13,6 +13,17 @@ public enum MatchLogCategory
 	System
 }
 
+public enum RadarBlipKind
+{
+	Chest,
+	DeathBox,
+	Airdrop,
+	Monster,
+	Enemy
+}
+
+public readonly record struct RadarBlipSnapshot(Vector3 WorldPos, RadarBlipKind Kind);
+
 /// <summary>
 /// Tag an gan ngam vao tung vat pham de loc chinh xac khi nhan vao cac nut tab
 /// (Sort All / Consumables / Materials) trong Tui do ma khong hien tag rac len o icon.
@@ -110,17 +121,21 @@ public sealed class MatchTelemetryState
 	public event Action TelemetryChanged;
 	public event Action InventoryUpdated;
 	public event Action LogUpdated;
+	public event Action<string> ConsumableActivated;
 
+	public bool IsGameplayDriven { get; private set; }
 	public float WorldHalfExtent { get; private set; } = 360f;
 	public float MatchElapsedSeconds { get; private set; }
 	public int CurrentCircle { get; private set; } = 1;
 	public float CircleShrinkRemaining { get; private set; } = 90f;
+	public bool IsZoneShrinking { get; private set; }
 	public float SafeZoneRadius { get; private set; } = 285f;
 	public float NextSafeZoneRadius { get; private set; } = 195f;
 	public Vector2 SafeZoneCenter { get; private set; } = new(4f, -40f);
+	public Vector2 NextSafeZoneCenter { get; private set; } = new(4f, -40f);
 
 	public int PlayersAlive { get; private set; } = 48;
-	public int TotalPlayers { get; } = 100;
+	public int TotalPlayers { get; private set; } = 100;
 	public int PersonalKills { get; private set; }
 	public int HeroLevel { get; private set; } = 1;
 	public int CurrentExp { get; private set; } = 30;
@@ -128,10 +143,18 @@ public sealed class MatchTelemetryState
 
 	public int CurrentHp { get; private set; } = 120;
 	public int MaxHp { get; private set; } = 120;
+	public int ShieldAmount { get; private set; }
 	public bool IsHeroAlive => CurrentHp > 0;
+	public bool IsMatchEnded { get; private set; }
+	public bool IsVictory { get; private set; }
+	public int FinalRank { get; private set; } = 1;
 	public int BaseAttackDamage { get; private set; } = 25;
 	public int BaseDefense { get; private set; } = 10;
 	public float HeroMoveSpeed { get; private set; } = 7.6f;
+	public int LiveHybridEquippedCount { get; private set; }
+	public string[] SkillNames { get; } = { "S1", "S2", "S3" };
+	public float[] SkillCooldowns { get; } = new float[3];
+	public List<RadarBlipSnapshot> RadarBlips { get; } = new();
 
 	public float CurrentMp { get; private set; } = 100f;
 	public float MaxMp { get; } = 100f;
@@ -164,8 +187,147 @@ public sealed class MatchTelemetryState
 	private bool _hasLastPos;
 	private Node3D _trackedHero;
 
-	public int EffectiveAttackDamage => BaseAttackDamage + (EquippedGear.ContainsKey("weapon") ? 15 : 0);
+	public int EffectiveAttackDamage => IsGameplayDriven ? BaseAttackDamage : BaseAttackDamage + (EquippedGear.ContainsKey("weapon") ? 15 : 0);
 	public int EffectiveDefense => BaseDefense + (EquippedGear.ContainsKey("chest") ? 8 : 0);
+	public int TotalDisplayedEquippedCount => IsGameplayDriven ? LiveHybridEquippedCount : EquippedGear.Count;
+	public int TotalDisplayedGearSlots => IsGameplayDriven ? 4 : TotalGearSlotCount;
+
+	public void SetGameplayDriven(bool enabled)
+	{
+		IsGameplayDriven = enabled;
+	}
+
+	public void ConsumeMp(float amount)
+	{
+		CurrentMp = Math.Max(0f, CurrentMp - amount);
+	}
+
+	public void RecordDamageDealt(int dmg, bool isSkill)
+	{
+		if (dmg <= 0) return;
+		DamageDealt += dmg;
+		if (isSkill) SkillHits++;
+	}
+
+	public void RecordDamageTaken(int dmg)
+	{
+		if (dmg > 0) DamageTaken += dmg;
+	}
+
+	public void RecordHealing(int amt)
+	{
+		if (amt > 0) HealingDone += amt;
+	}
+
+	public void RecordLootPicked(int count)
+	{
+		ItemsLooted += Math.Max(1, count);
+		ChestsOpened++;
+	}
+
+	public void AddHeroExp(int exp)
+	{
+		if (exp <= 0) return;
+		CurrentExp += exp;
+		while (CurrentExp >= NextLevelExp)
+		{
+			CurrentExp -= NextLevelExp;
+			HeroLevel++;
+			NextLevelExp = (int)(NextLevelExp * 1.25f);
+		}
+	}
+
+	public void RecordPlayerKill(string victimName, string weaponLabel)
+	{
+		PersonalKills++;
+		AddHeroExp(85);
+		AddLog("ELIMINATION", $"Bạn hạ gục {victimName} [{weaponLabel}]", MatchLogCategory.Eliminations, "#FBBF24", "⚔");
+	}
+
+	public void SetMatchOutcome(bool victory, int rank)
+	{
+		IsMatchEnded = true;
+		IsVictory = victory;
+		FinalRank = rank;
+		TelemetryChanged?.Invoke();
+	}
+
+	public void AddExternalLog(string tag, string message, MatchLogCategory category, string colorHex, string glyph)
+	{
+		AddLog(tag, message, category, colorHex, glyph);
+	}
+
+	public void AddHybridConsumableToBackpack(string itemId, string displayName, int qty)
+	{
+		if (qty <= 0) return;
+		string iconPath = itemId switch
+		{
+			"con_heal_scroll" => "res://assets/ui/icons/items/big_hp_potion.png",
+			"con_speed_scroll" => "res://assets/ui/icons/items/speed_charm.png",
+			"con_shield_ward" => "res://assets/ui/icons/items/tactical_scroll.png",
+			_ => "res://assets/ui/icons/items/mana_potion.png"
+		};
+		MatchItemStack existing = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
+		if (existing != null)
+		{
+			existing.Quantity += qty;
+		}
+		else if (Backpack.Count < UnlockedBackpackSlots)
+		{
+			var added = new MatchItemStack(itemId, displayName, "Consumable", ItemRarity.Uncommon, "Vật phẩm nhặt trong trận.", 10f, qty, iconPath, true, HiddenItemTag.Consumable);
+			Backpack.Add(added);
+			for (int i = 0; i < HotbarSlotCount; i++)
+			{
+				if (HotbarSlots[i] == null)
+				{
+					HotbarSlots[i] = added;
+					break;
+				}
+			}
+		}
+		ItemsLooted += qty;
+		InventoryUpdated?.Invoke();
+	}
+
+	public void SyncLiveGameplayState(
+		int currentHp, int maxHp, int shield, int gold, int effectiveAtk, int equippedSlotCount,
+		int critPct, int armorStat, float moveSpeedMps, int playersAlive, int totalPlayers, int personalKills,
+		int currentCircle, Vector2 zoneCenter, float zoneRadius, Vector2 nextZoneCenter, float nextZoneRadius,
+		bool isZoneShrinking, float shrinkRemainingSec, string[] skillNames, float[] skillCooldowns,
+		List<RadarBlipSnapshot> radarBlips)
+	{
+		CurrentHp = Math.Max(0, currentHp);
+		MaxHp = Math.Max(1, maxHp);
+		ShieldAmount = Math.Max(0, shield);
+		MatchGoldEarned = Math.Max(0, gold);
+		BaseAttackDamage = effectiveAtk;
+		LiveHybridEquippedCount = equippedSlotCount;
+		CritRatePct = critPct;
+		BaseDefense = armorStat;
+		ArmorMitigPct = (int)(100f * armorStat / MathF.Max(1f, 100f + armorStat));
+		HeroMoveSpeed = moveSpeedMps;
+		PlayersAlive = Math.Max(0, playersAlive);
+		TotalPlayers = Math.Max(1, totalPlayers);
+		PersonalKills = personalKills;
+		CurrentCircle = currentCircle;
+		SafeZoneCenter = zoneCenter;
+		SafeZoneRadius = zoneRadius;
+		NextSafeZoneCenter = nextZoneCenter;
+		NextSafeZoneRadius = nextZoneRadius;
+		IsZoneShrinking = isZoneShrinking;
+		CircleShrinkRemaining = shrinkRemainingSec;
+
+		if (skillNames != null)
+		{
+			for (int i = 0; i < 3 && i < skillNames.Length; i++) SkillNames[i] = skillNames[i];
+		}
+		if (skillCooldowns != null)
+		{
+			for (int i = 0; i < 3 && i < skillCooldowns.Length; i++) SkillCooldowns[i] = skillCooldowns[i];
+		}
+		RadarBlips.Clear();
+		if (radarBlips != null) RadarBlips.AddRange(radarBlips);
+	}
 
 	public void Initialize(Node3D trackedHero, float worldHalfExtent = 360f)
 	{
@@ -188,6 +350,15 @@ public sealed class MatchTelemetryState
 		SafeZoneRadius = WorldHalfExtent * 0.78f;
 		NextSafeZoneRadius = WorldHalfExtent * 0.54f;
 		SafeZoneCenter = new Vector2(4f, -40f);
+		NextSafeZoneCenter = new Vector2(4f, -40f);
+		IsZoneShrinking = false;
+		IsMatchEnded = false;
+		IsVictory = false;
+		FinalRank = 1;
+		ShieldAmount = 0;
+		LiveHybridEquippedCount = 0;
+		RadarBlips.Clear();
+		Array.Clear(SkillCooldowns, 0, SkillCooldowns.Length);
 		PlayersAlive = 48;
 		PersonalKills = 0;
 		HeroLevel = 1;
@@ -348,15 +519,18 @@ public sealed class MatchTelemetryState
 			if (ActivePingTimer <= 0f) ActivePingWorldPos = null;
 		}
 
-		CircleShrinkRemaining -= dt;
-		if (CircleShrinkRemaining <= 0f)
+		if (!IsGameplayDriven)
 		{
-			CurrentCircle = Math.Min(6, CurrentCircle + 1);
-			SafeZoneRadius = NextSafeZoneRadius;
-			NextSafeZoneRadius = Math.Max(WorldHalfExtent * 0.14f, SafeZoneRadius * 0.68f);
-			CircleShrinkRemaining = 75f;
-			PlayersAlive = Math.Max(4, PlayersAlive - 7);
-			AddLog("SAFE ZONE", $"Circle #{CurrentCircle} collapsing soon", MatchLogCategory.System, "#C084FC", "!");
+			CircleShrinkRemaining -= dt;
+			if (CircleShrinkRemaining <= 0f)
+			{
+				CurrentCircle = Math.Min(6, CurrentCircle + 1);
+				SafeZoneRadius = NextSafeZoneRadius;
+				NextSafeZoneRadius = Math.Max(WorldHalfExtent * 0.14f, SafeZoneRadius * 0.68f);
+				CircleShrinkRemaining = 75f;
+				PlayersAlive = Math.Max(4, PlayersAlive - 7);
+				AddLog("SAFE ZONE", $"Circle #{CurrentCircle} collapsing soon", MatchLogCategory.System, "#C084FC", "!");
+			}
 		}
 
 		if (_trackedHero != null && GodotObject.IsInstanceValid(_trackedHero))
@@ -485,10 +659,10 @@ public sealed class MatchTelemetryState
 			ChestsOpened++;
 			feedback = $"Mở {stack.Name}: +75 Gold, +3 Shards!";
 		}
-		else if (stack.ItemId == "big_hp_potion" || stack.ItemId == "tactical_scroll")
+		else if (stack.ItemId == "big_hp_potion" || stack.ItemId == "tactical_scroll" || stack.ItemId == "con_heal_scroll")
 		{
-			int healAmt = stack.ItemId == "big_hp_potion" ? 60 : 35;
-			HealHero(healAmt);
+			int healAmt = stack.ItemId == "con_heal_scroll" ? 280 : (stack.ItemId == "big_hp_potion" ? 60 : 35);
+			if (!IsGameplayDriven) HealHero(healAmt);
 			feedback = $"Dùng {stack.Name}: +{healAmt} HP!";
 		}
 		else if (stack.ItemId == "mana_potion")
@@ -498,8 +672,9 @@ public sealed class MatchTelemetryState
 		}
 		else
 		{
-			feedback = $"Kích hoạt {stack.Name} (+20% Tốc chạy)!";
+			feedback = $"Kích hoạt {stack.Name}!";
 		}
+		if (stack.IsConsumable) ConsumableActivated?.Invoke(stack.ItemId);
 
 		stack.Quantity--;
 		if (stack.IsConsumable) ConsumablesUsed++;

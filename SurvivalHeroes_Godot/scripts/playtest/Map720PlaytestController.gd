@@ -41,6 +41,8 @@ var click_marker: MeshInstance3D = null
 var click_marker_timer: float = 0.0
 
 var cam_height: float = 22.0
+var dynamic_walk_speed: float = WALK_SPEED
+var dynamic_sprint_speed: float = SPRINT_SPEED
 var move_target: Vector3 = Vector3.ZERO
 var has_move_target: bool = false
 var rmb_held: bool = false
@@ -586,19 +588,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo:
+			var allow_poi_tp := hud_visible or get_node_or_null("ArenaHudHost") == null
 			match ke.keycode:
 				KEY_1:
-					teleport_hero_to(PRESET_POIS[0]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[0]["pos"])
 				KEY_2:
-					teleport_hero_to(PRESET_POIS[1]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[1]["pos"])
 				KEY_3:
-					teleport_hero_to(PRESET_POIS[2]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[2]["pos"])
 				KEY_4:
-					teleport_hero_to(PRESET_POIS[3]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[3]["pos"])
 				KEY_5:
-					teleport_hero_to(PRESET_POIS[4]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[4]["pos"])
 				KEY_6:
-					teleport_hero_to(PRESET_POIS[5]["pos"])
+					if allow_poi_tp: teleport_hero_to(PRESET_POIS[5]["pos"])
 				KEY_SPACE:
 					trigger_dash()
 				KEY_G:
@@ -760,7 +763,7 @@ func _physics_process(delta: float) -> void:
 		dash_timer = maxf(0.0, dash_timer - delta)
 		horiz_vel = dash_dir * DASH_SPEED
 	elif wasd.length_squared() > 0.01:
-		var spd := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+		var spd := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
 		horiz_vel = wasd * spd
 	elif has_move_target:
 		var diff := Vector3(move_target.x - hero.global_position.x, 0.0, move_target.z - hero.global_position.z)
@@ -768,7 +771,7 @@ func _physics_process(delta: float) -> void:
 		if dist <= 0.35:
 			has_move_target = false
 		else:
-			var spd_m := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+			var spd_m := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
 			horiz_vel = (diff / dist) * minf(spd_m, dist / maxf(delta, 0.016))
 
 	var vy := hero.velocity.y

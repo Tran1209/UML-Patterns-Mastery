@@ -1,11 +1,12 @@
 using Godot;
+using Godot3DArena.Gameplay.Hybrid;
 using Godot3DArena.Services;
 
 namespace Godot3DArena.UI;
 
 /// <summary>
-/// Cau noi nhe giua scene trong tran (vi du PlaytestMap720.tscn) voi bo In-Game HUD Survival Heroes
-/// (ArenaHud + SettingsOverlay [ESC] + [M] Tactical Map + [Tab] Inventory + [I] Match Stats).
+/// Cau noi giua scene trong tran (PlaytestMap720.tscn) voi HybridMatchDirector (Gameplay MOBA x BR that)
+/// va bo In-Game HUD Survival Heroes (ArenaHud + Zero-Stop + SettingsOverlay [ESC] + [M] + [Tab] + [I]).
 /// </summary>
 public partial class ArenaHudHost : Node
 {
@@ -17,6 +18,7 @@ public partial class ArenaHudHost : Node
 
 	private ArenaHud _hud;
 	private SettingsOverlay _settingsOverlay;
+	private HybridMatchDirector _director;
 	private Node _playtestController;
 	private Node3D _trackedHero;
 	private bool _isLeavingMatch;
@@ -29,6 +31,9 @@ public partial class ArenaHudHost : Node
 		_hud = new ArenaHud { Name = "ArenaHud" };
 		_hud.Initialize(_trackedHero, _playtestController, WorldHalfExtent);
 		AddChild(_hud);
+
+		_director = new HybridMatchDirector { Name = "HybridMatchDirector" };
+		_playtestController?.CallDeferred(Node.MethodName.AddChild, _director);
 
 		_settingsOverlay = new SettingsOverlay
 		{
@@ -43,17 +48,22 @@ public partial class ArenaHudHost : Node
 		_settingsOverlay.LeaveMatchRequested += LeaveMatchToLobby;
 		_settingsOverlay.VisibilityToggled += _ => SyncInputBlock();
 
-		// PlaytestHero co the duoc spawn trong _ready() cua parent sau khi child _Ready() chay -> bind lai 1 frame sau
-		CallDeferred(nameof(RefreshHeroBinding));
+		// PlaytestHero & Map720 co the hoan tat spawn sau child _Ready -> bind & khoi dong Gameplay 1 frame sau
+		CallDeferred(nameof(RefreshHeroAndGameplayBinding));
 	}
 
-	private void RefreshHeroBinding()
+	private void RefreshHeroAndGameplayBinding()
 	{
 		Node3D hero = ResolveTrackedHero();
 		if (hero != null && hero != _trackedHero)
 		{
 			_trackedHero = hero;
 			_hud?.BindHero(_trackedHero);
+		}
+		if (_director != null && IsInstanceValid(_director))
+		{
+			_director.Initialize(_trackedHero, _playtestController, _hud.Telemetry, WorldHalfExtent);
+			_hud.BindMatchDirector(_director);
 		}
 	}
 
@@ -77,6 +87,10 @@ public partial class ArenaHudHost : Node
 		if (_playtestController != null && IsInstanceValid(_playtestController))
 		{
 			_playtestController.Set("hud_blocks_input", blocked);
+		}
+		if (_director != null && IsInstanceValid(_director))
+		{
+			_director.IsInputBlocked = blocked;
 		}
 	}
 
@@ -105,6 +119,7 @@ public partial class ArenaHudHost : Node
 			_playtestController.Call("teleport_hero_to", new Vector2(4f, -65f));
 		}
 		_hud?.OnMatchRestarted();
+		_director?.StartNewMatch();
 	}
 
 	private void LeaveMatchToLobby()

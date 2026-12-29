@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bual1oe128d7r"]
 
-[ext_resource type="Script" path="res://scripts/ui/LoginController.cs" id="1_login_ctrl"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui/settings.png" id="2_icon_settings"]
+[ext_resource type="Script" uid="uid://be1xjq770hoo3" path="res://scripts/ui/LoginController.cs" id="1_login_ctrl"]
+[ext_resource type="Texture2D" uid="uid://082kh2elmcwp" path="res://assets/ui/icons/ui/settings.png" id="2_icon_settings"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnNormal"]
 bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
