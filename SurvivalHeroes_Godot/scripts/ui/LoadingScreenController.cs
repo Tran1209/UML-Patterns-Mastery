@@ -44,11 +44,14 @@ public partial class LoadingScreenController : Control
 		}
 	}
 
+	private const string FrameCardGoldPath = "res://assets/ui/frames/frame_card_gold.png";
+
 	private TextureRect _bgRect;
 	private ProgressBar _progressBar;
 	private Label _percentLabel;
 	private Label _statusLabel;
 	private Label _tipLabel;
+	private Label _spinnerLabel;
 
 	private readonly List<LoadStep> _steps = new();
 	private readonly List<Resource> _preloadedRefs = new();
@@ -115,129 +118,158 @@ public partial class LoadingScreenController : Control
 		_bgRect.SetAnchorsPreset(LayoutPreset.FullRect);
 		AddChild(_bgRect);
 
-		var topShade = new ColorRect
+		var darkVignette = new ColorRect
 		{
-			Color = new Color(0.03f, 0.04f, 0.07f, 0.52f),
-			MouseFilter = MouseFilterEnum.Ignore,
-			AnchorLeft = 0f,
-			AnchorRight = 1f,
-			AnchorTop = 0f,
-			AnchorBottom = 0.16f
-		};
-		AddChild(topShade);
-
-		var bottomShade = new ColorRect
-		{
-			Color = new Color(0.03f, 0.04f, 0.08f, 0.80f),
-			MouseFilter = MouseFilterEnum.Ignore,
-			AnchorLeft = 0f,
-			AnchorRight = 1f,
-			AnchorTop = 0.74f,
-			AnchorBottom = 1f
-		};
-		AddChild(bottomShade);
-
-		// Top-Left: Tieu de ban do
-		var titleBox = new VBoxContainer
-		{
-			MouseFilter = MouseFilterEnum.Ignore,
-			AnchorLeft = 0f,
-			AnchorRight = 0.55f,
-			AnchorTop = 0f,
-			AnchorBottom = 0f,
-			OffsetLeft = 36f,
-			OffsetTop = 24f,
-			OffsetBottom = 104f
-		};
-		titleBox.AddThemeConstantOverride("separation", 3);
-		AddChild(titleBox);
-
-		var mainTitle = new Label
-		{
-			Text = "SURVIVAL HEROES 3D",
+			Color = new Color(0.024f, 0.039f, 0.090f, 0.42f),
 			MouseFilter = MouseFilterEnum.Ignore
 		};
-		mainTitle.AddThemeFontSizeOverride("font_size", 28);
-		mainTitle.AddThemeColorOverride("font_color", UiStyleFactory.GoldTextColor);
-		mainTitle.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.92f));
-		mainTitle.AddThemeConstantOverride("outline_size", 5);
-		titleBox.AddChild(mainTitle);
+		darkVignette.SetAnchorsPreset(LayoutPreset.FullRect);
+		AddChild(darkVignette);
 
-		var mapSub = new Label
-		{
-			Text = "ĐẤU TRƯỜNG CỔ SOLMOURNE  •  BẢN ĐỒ SINH TỒN 720×720m",
-			MouseFilter = MouseFilterEnum.Ignore
-		};
-		mapSub.AddThemeFontSizeOverride("font_size", 13);
-		mapSub.AddThemeColorOverride("font_color", new Color(0.86f, 0.90f, 0.98f));
-		mapSub.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.85f));
-		mapSub.AddThemeConstantOverride("outline_size", 3);
-		titleBox.AddChild(mapSub);
-
-		// Top-Right: The thong tin tran dau (Che do + Tuong + Ten nhan vat)
+		// Top-Center: Khung 9-slice vang co chua ten ban do & thong tin tran dau (giu nguyen anh nen cu loading_map720_bg.png)
 		MatchMode mode = GameSettings.Instance.SelectedMatchMode;
 		HeroClassDefinition hero = HeroSelectState.Instance.CurrentHero;
-		string heroName = HeroSelectState.Instance.CharacterName;
+		string playerName = PlayerProfileState.Instance.DisplayName;
+		string heroDisplay = hero != null ? hero.VietnameseName.ToUpperInvariant() : "PHÁP SƯ";
 
-		var infoPanel = new PanelContainer
+		StyleBox headerCardStyle = LoadOrnateFrame(FrameCardGoldPath, 40f, 40f, 34f, 18f)
+			?? (StyleBox)UiStyleFactory.CreateFlatBox(
+				new Color(0.05f, 0.08f, 0.16f, 0.94f),
+				new Color(0.95f, 0.78f, 0.34f, 0.95f),
+				2, 12, 34, 18, shadowSize: 12);
+
+		var topHeaderPanel = new PanelContainer
 		{
+			Name = "TopHeaderPanel",
 			MouseFilter = MouseFilterEnum.Ignore,
-			AnchorLeft = 1f,
-			AnchorRight = 1f,
+			AnchorLeft = 0.5f,
+			AnchorRight = 0.5f,
 			AnchorTop = 0f,
 			AnchorBottom = 0f,
-			OffsetLeft = -360f,
-			OffsetRight = -32f,
-			OffsetTop = 24f,
-			OffsetBottom = 94f
+			OffsetLeft = -310f,
+			OffsetTop = 34f,
+			OffsetRight = 310f,
+			OffsetBottom = 128f
 		};
-		infoPanel.AddThemeStyleboxOverride("panel", UiStyleFactory.CreateFlatBox(
-			new Color(0.06f, 0.08f, 0.13f, 0.86f),
-			new Color(0.95f, 0.78f, 0.34f, 0.85f),
-			1, 10, 14, 10, shadowSize: 6));
-		AddChild(infoPanel);
+		topHeaderPanel.AddThemeStyleboxOverride("panel", headerCardStyle);
+		AddChild(topHeaderPanel);
 
-		var infoVBox = new VBoxContainer
+		var headerVBox = new VBoxContainer
 		{
 			Alignment = BoxContainer.AlignmentMode.Center,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
-		infoVBox.AddThemeConstantOverride("separation", 3);
-		infoPanel.AddChild(infoVBox);
+		headerVBox.AddThemeConstantOverride("separation", 4);
+		topHeaderPanel.AddChild(headerVBox);
 
-		var modeLbl = new Label
+		var mainTitle = new Label
 		{
-			Text = $"⚔ CHẾ ĐỘ: {mode.GetDisplayName().ToUpperInvariant()} ({mode.GetTeamSize()} NGƯỜI / ĐỘI)",
-			HorizontalAlignment = HorizontalAlignment.Right,
+			Text = "TÀN TÍCH AVALON • 720M",
+			HorizontalAlignment = HorizontalAlignment.Center,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
-		modeLbl.AddThemeFontSizeOverride("font_size", 12);
-		modeLbl.AddThemeColorOverride("font_color", UiStyleFactory.GoldTextColor);
-		infoVBox.AddChild(modeLbl);
+		mainTitle.AddThemeFontSizeOverride("font_size", 28);
+		mainTitle.AddThemeColorOverride("font_color", new Color(0.992f, 0.878f, 0.486f, 1f));
+		mainTitle.AddThemeColorOverride("font_outline_color", new Color(0.141f, 0.082f, 0.024f, 1f));
+		mainTitle.AddThemeConstantOverride("outline_size", 5);
+		headerVBox.AddChild(mainTitle);
 
-		var heroLbl = new Label
+		var matchMeta = new Label
 		{
-			Text = $"Tướng: {hero.VietnameseName}  •  {heroName}",
-			HorizontalAlignment = HorizontalAlignment.Right,
+			Text = $"CHẾ ĐỘ {mode.GetDisplayName().ToUpperInvariant()}  •  12 CHIẾN BINH  •  {heroDisplay} ({playerName})",
+			HorizontalAlignment = HorizontalAlignment.Center,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
-		heroLbl.AddThemeFontSizeOverride("font_size", 13);
-		heroLbl.AddThemeColorOverride("font_color", new Color(0.92f, 0.95f, 1.0f));
-		infoVBox.AddChild(heroLbl);
+		matchMeta.AddThemeFontSizeOverride("font_size", 13);
+		matchMeta.AddThemeColorOverride("font_color", new Color(0.867f, 0.918f, 0.984f, 0.95f));
+		headerVBox.AddChild(matchMeta);
 
-		// Bottom Dock: Meo + Trang thai + % + Thanh tien trinh
-		var dock = new VBoxContainer
+		// Bottom Dock: Khung 9-slice vang co (trang thai + % + thanh tien trinh + meo)
+		StyleBox bottomTrayStyle = LoadOrnateFrame(FrameCardGoldPath, 40f, 40f, 34f, 22f)
+			?? (StyleBox)UiStyleFactory.CreateFlatBox(
+				new Color(0.05f, 0.08f, 0.16f, 0.95f),
+				new Color(0.95f, 0.78f, 0.34f, 0.95f),
+				2, 12, 34, 22, shadowSize: 16);
+
+		var bottomTray = new PanelContainer
 		{
+			Name = "BottomTray",
 			MouseFilter = MouseFilterEnum.Ignore,
-			AnchorLeft = 0.07f,
-			AnchorRight = 0.93f,
+			AnchorLeft = 0f,
+			AnchorRight = 1f,
 			AnchorTop = 1f,
 			AnchorBottom = 1f,
-			OffsetTop = -148f,
-			OffsetBottom = -28f
+			OffsetLeft = 110f,
+			OffsetTop = -196f,
+			OffsetRight = -110f,
+			OffsetBottom = -30f
 		};
-		dock.AddThemeConstantOverride("separation", 10);
-		AddChild(dock);
+		bottomTray.AddThemeStyleboxOverride("panel", bottomTrayStyle);
+		AddChild(bottomTray);
+
+		var dock = new VBoxContainer
+		{
+			Alignment = BoxContainer.AlignmentMode.Center,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		dock.AddThemeConstantOverride("separation", 12);
+		bottomTray.AddChild(dock);
+
+		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+		row.AddThemeConstantOverride("separation", 10);
+		dock.AddChild(row);
+
+		_spinnerLabel = new Label
+		{
+			Text = "◆",
+			VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		_spinnerLabel.AddThemeFontSizeOverride("font_size", 18);
+		_spinnerLabel.AddThemeColorOverride("font_color", new Color(0.992f, 0.878f, 0.486f, 1f));
+		row.AddChild(_spinnerLabel);
+
+		_statusLabel = new Label
+		{
+			Text = "Đang khởi tạo dữ liệu trận đấu...",
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		_statusLabel.AddThemeFontSizeOverride("font_size", 15);
+		_statusLabel.AddThemeColorOverride("font_color", new Color(0.961f, 0.976f, 1f, 0.96f));
+		row.AddChild(_statusLabel);
+
+		_percentLabel = new Label
+		{
+			Text = "0%",
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Center,
+			CustomMinimumSize = new Vector2(72f, 0f),
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		_percentLabel.AddThemeFontSizeOverride("font_size", 18);
+		_percentLabel.AddThemeColorOverride("font_color", new Color(0.992f, 0.878f, 0.486f, 1f));
+		row.AddChild(_percentLabel);
+
+		_progressBar = new ProgressBar
+		{
+			MinValue = 0,
+			MaxValue = 100,
+			Value = 0,
+			ShowPercentage = false,
+			CustomMinimumSize = new Vector2(0f, 18f),
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		_progressBar.AddThemeStyleboxOverride("background", UiStyleFactory.CreateFlatBox(
+			new Color(0.031f, 0.051f, 0.106f, 0.96f),
+			new Color(0.678f, 0.525f, 0.243f, 0.88f),
+			2, 8, 0, 0));
+		_progressBar.AddThemeStyleboxOverride("fill", UiStyleFactory.CreateFlatBox(
+			new Color(0.949f, 0.702f, 0.220f, 1f),
+			new Color(1.0f, 0.925f, 0.651f, 0.92f),
+			1, 6, 0, 0, shadowSize: 6, shadowColor: new Color(0.96f, 0.74f, 0.26f, 0.42f), shadowOffset: Vector2.Zero));
+		dock.AddChild(_progressBar);
 
 		_tipLabel = new Label
 		{
@@ -247,55 +279,27 @@ public partial class LoadingScreenController : Control
 			MouseFilter = MouseFilterEnum.Ignore
 		};
 		_tipLabel.AddThemeFontSizeOverride("font_size", 14);
-		_tipLabel.AddThemeColorOverride("font_color", new Color(0.96f, 0.92f, 0.78f));
-		_tipLabel.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.92f));
-		_tipLabel.AddThemeConstantOverride("outline_size", 3);
+		_tipLabel.AddThemeColorOverride("font_color", new Color(0.894f, 0.835f, 0.675f, 0.95f));
 		dock.AddChild(_tipLabel);
+	}
 
-		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		dock.AddChild(row);
+	private static StyleBoxTexture LoadOrnateFrame(string path, float texH, float texV, float marginH, float marginV)
+	{
+		Texture2D tex = LoadTextureSafe(path);
+		if (tex == null) return null;
 
-		_statusLabel = new Label
+		return new StyleBoxTexture
 		{
-			Text = "Đang khởi tạo dữ liệu trận đấu...",
-			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			MouseFilter = MouseFilterEnum.Ignore
+			Texture = tex,
+			TextureMarginLeft = texH,
+			TextureMarginRight = texH,
+			TextureMarginTop = texV,
+			TextureMarginBottom = texV,
+			ContentMarginLeft = marginH,
+			ContentMarginRight = marginH,
+			ContentMarginTop = marginV,
+			ContentMarginBottom = marginV
 		};
-		_statusLabel.AddThemeFontSizeOverride("font_size", 14);
-		_statusLabel.AddThemeColorOverride("font_color", new Color(0.86f, 0.92f, 0.98f));
-		row.AddChild(_statusLabel);
-
-		_percentLabel = new Label
-		{
-			Text = "0%",
-			HorizontalAlignment = HorizontalAlignment.Right,
-			CustomMinimumSize = new Vector2(84f, 0f),
-			MouseFilter = MouseFilterEnum.Ignore
-		};
-		_percentLabel.AddThemeFontSizeOverride("font_size", 20);
-		_percentLabel.AddThemeColorOverride("font_color", UiStyleFactory.GoldTextColor);
-		_percentLabel.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.95f));
-		_percentLabel.AddThemeConstantOverride("outline_size", 4);
-		row.AddChild(_percentLabel);
-
-		_progressBar = new ProgressBar
-		{
-			MinValue = 0,
-			MaxValue = 100,
-			Value = 0,
-			ShowPercentage = false,
-			CustomMinimumSize = new Vector2(0f, 22f),
-			MouseFilter = MouseFilterEnum.Ignore
-		};
-		_progressBar.AddThemeStyleboxOverride("background", UiStyleFactory.CreateFlatBox(
-			new Color(0.07f, 0.09f, 0.14f, 0.95f),
-			new Color(0.45f, 0.39f, 0.24f, 0.90f),
-			2, 11, 0, 0));
-		_progressBar.AddThemeStyleboxOverride("fill", UiStyleFactory.CreateFlatBox(
-			new Color(0.96f, 0.75f, 0.22f, 0.98f),
-			new Color(1.0f, 0.92f, 0.58f, 0.95f),
-			1, 9, 0, 0));
-		dock.AddChild(_progressBar);
 	}
 
 	private void BuildLoadPipeline()
@@ -380,6 +384,12 @@ public partial class LoadingScreenController : Control
 			_bgRect.PivotOffset = _bgRect.Size * 0.5f;
 			float zoom = 1.0f + MathF.Min(0.045f, _elapsed * 0.008f);
 			_bgRect.Scale = new Vector2(zoom, zoom);
+		}
+
+		if (_spinnerLabel != null)
+		{
+			float pulse = 0.55f + 0.45f * Mathf.Sin(_elapsed * 5.0f);
+			_spinnerLabel.Modulate = new Color(1f, 0.88f, 0.45f, pulse);
 		}
 
 		// Doi meo choi moi 3.5 giay

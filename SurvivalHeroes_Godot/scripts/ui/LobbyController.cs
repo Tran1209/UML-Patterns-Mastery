@@ -54,6 +54,7 @@ public partial class LobbyController : BaseUiScreenController
 
 	private MatchMode _selectedMode = MatchMode.Solo;
 	private Control _activeFeaturePanel;
+	private MatchmakingOverlay _matchmakingOverlay;
 
 	private StyleBoxFlat _modeActiveStyle;
 	private StyleBoxFlat _modeInactiveStyle;
@@ -85,6 +86,7 @@ public partial class LobbyController : BaseUiScreenController
 
 		BindModeSelection();
 		BindActionButton(_btnStart, OnStartMatchPressed, StartHoverScale);
+		InitializeMatchmakingOverlay();
 		RegisterDefaultFeatureScenes();
 		BindLeftMenuButtons();
 
@@ -100,6 +102,11 @@ public partial class LobbyController : BaseUiScreenController
 	protected override void OnScreenExit()
 	{
 		PlayerProfileState.Instance.ProfileChanged -= RefreshProfileUi;
+		if (_matchmakingOverlay != null)
+		{
+			_matchmakingOverlay.QueueCancelled -= OnMatchmakingCancelled;
+			_matchmakingOverlay.MatchAccepted -= OnMatchmakingAccepted;
+		}
 	}
 
 	private void ResolveNodes()
@@ -181,20 +188,78 @@ public partial class LobbyController : BaseUiScreenController
 		button.AddThemeColorOverride("font_pressed_color", ModeActiveFontColor);
 	}
 
+	private void InitializeMatchmakingOverlay()
+	{
+		_matchmakingOverlay = new MatchmakingOverlay();
+		_matchmakingOverlay.QueueCancelled += OnMatchmakingCancelled;
+		_matchmakingOverlay.MatchAccepted += OnMatchmakingAccepted;
+		AddChild(_matchmakingOverlay);
+	}
+
 	private void OnStartMatchPressed()
+	{
+		if (_matchmakingOverlay == null)
+		{
+			LaunchMatchThroughLoadingScreen();
+			return;
+		}
+
+		if (_matchmakingOverlay.CurrentState == MatchmakingOverlay.QueueState.Searching)
+		{
+			_matchmakingOverlay.CancelQueue(emitEvent: true);
+			return;
+		}
+
+		if (_matchmakingOverlay.IsActive) return;
+
+		GameSettings.Instance.SelectedMatchMode = _selectedMode;
+		SetModeSelectionLocked(true);
+		if (_btnStart != null) _btnStart.Text = "HỦY TÌM TRẬN";
+
+		UpdateChatPreview($"[Ghép Trận] Đang tìm trận Đấu Trường Cổ ({_selectedMode.GetDisplayName()})...");
+		_matchmakingOverlay.StartQueue(_selectedMode.GetDisplayName());
+	}
+
+	private void OnMatchmakingCancelled()
+	{
+		SetModeSelectionLocked(false);
+		if (_btnStart != null) _btnStart.Text = "BẮT ĐẦU";
+		ShowToast("Đã hủy ghép trận.");
+		UpdateChatPreview("[Ghép Trận] Đã hủy tìm trận.");
+	}
+
+	private void OnMatchmakingAccepted()
+	{
+		LaunchMatchThroughLoadingScreen();
+	}
+
+	private void LaunchMatchThroughLoadingScreen()
 	{
 		GameSettings.Instance.SelectedMatchMode = _selectedMode;
 		TaloService.Instance?.TrackEvent("match_started", new Dictionary<string, string>
 		{
 			["mode"] = _selectedMode.ToString()
 		});
-		GD.Print($"[Lobby] Bat dau tran dau ({_selectedMode.GetDisplayName()}) -> LoadingScreen -> {ArenaScenePath}");
+		GD.Print($"[Lobby] Ghep tran thanh cong ({_selectedMode.GetDisplayName()}) -> LoadingScreen -> {ArenaScenePath}");
 		if (_btnStart != null) _btnStart.Disabled = true;
 		Error err = LoadingScreenController.TransitionToScene(GetTree(), ArenaScenePath);
 		if (err != Error.Ok)
 		{
-			if (_btnStart != null) _btnStart.Disabled = false;
+			SetModeSelectionLocked(false);
+			if (_btnStart != null)
+			{
+				_btnStart.Disabled = false;
+				_btnStart.Text = "BẮT ĐẦU";
+			}
 			ShowToast($"Không thể mở màn hình tải trận (lỗi: {err}).");
+		}
+	}
+
+	private void SetModeSelectionLocked(bool locked)
+	{
+		foreach (Button modeBtn in _modeButtons.Values)
+		{
+			if (modeBtn != null) modeBtn.Disabled = locked;
 		}
 	}
 

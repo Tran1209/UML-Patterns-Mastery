@@ -2,6 +2,7 @@ using Godot;
 using Godot3DArena.Core;
 using Godot3DArena.Gameplay.Hybrid;
 using Godot3DArena.Services;
+using SurvivalHeroes.Gameplay.World;
 
 namespace Godot3DArena.UI;
 
@@ -20,6 +21,7 @@ public partial class ArenaHudHost : Node
 	private ArenaHud _hud;
 	private SettingsOverlay _settingsOverlay;
 	private HybridMatchDirector _director;
+	private DarkAvalonAtmosphere _darkAvalonAtmosphere;
 	private Node _playtestController;
 	private Node3D _trackedHero;
 	private bool _isLeavingMatch;
@@ -50,7 +52,13 @@ public partial class ArenaHudHost : Node
 		_settingsOverlay.VisibilityToggled += _ => SyncInputBlock();
 
 		// PlaytestHero & Map720 co the hoan tat spawn sau child _Ready -> bind & khoi dong Gameplay 1 frame sau
+		GameSettings.Instance.GraphicsQualityChanged += OnGraphicsQualityChanged;
 		CallDeferred(nameof(RefreshHeroAndGameplayBinding));
+	}
+
+	public override void _ExitTree()
+	{
+		GameSettings.Instance.GraphicsQualityChanged -= OnGraphicsQualityChanged;
 	}
 
 	private void RefreshHeroAndGameplayBinding()
@@ -66,7 +74,52 @@ public partial class ArenaHudHost : Node
 			_director.Initialize(_trackedHero, _playtestController, _hud.Telemetry, WorldHalfExtent);
 			_hud.BindMatchDirector(_director);
 		}
+		InitializeDarkAvalonAtmosphere();
+		ApplyGraphicsAndAtmosphere();
+	}
+
+	private void InitializeDarkAvalonAtmosphere()
+	{
+		Node map720 = _playtestController?.GetNodeOrNull("Map720");
+		if (map720 == null || !IsInstanceValid(map720)) return;
+
+		if (_darkAvalonAtmosphere == null || !IsInstanceValid(_darkAvalonAtmosphere))
+		{
+			_darkAvalonAtmosphere = new DarkAvalonAtmosphere { Name = "DarkAvalonAtmosphere" };
+			AddChild(_darkAvalonAtmosphere);
+		}
+		_darkAvalonAtmosphere.Initialize(map720);
+	}
+
+	private void OnGraphicsQualityChanged(GraphicsQualityPreset _)
+	{
+		if (!IsInsideTree()) return;
+		ApplyGraphicsAndAtmosphere();
+	}
+
+	private void ApplyGraphicsAndAtmosphere()
+	{
 		GameSettings.Instance.ApplyGraphicsToTree(GetTree());
+
+		Node map720 = _playtestController?.GetNodeOrNull("Map720");
+		if (_darkAvalonAtmosphere == null || !IsInstanceValid(_darkAvalonAtmosphere) || map720 == null) return;
+
+		DirectionalLight3D dirLight = FindFirstNodeOfType<DirectionalLight3D>(map720);
+		WorldEnvironment worldEnv = FindFirstNodeOfType<WorldEnvironment>(map720);
+		_darkAvalonAtmosphere.ApplyQuality(GameSettings.Instance.GraphicsQuality, dirLight, worldEnv);
+	}
+
+	private static T FindFirstNodeOfType<T>(Node root) where T : Node
+	{
+		if (root == null) return null;
+		if (root is T match) return match;
+		int count = root.GetChildCount();
+		for (int i = 0; i < count; i++)
+		{
+			T found = FindFirstNodeOfType<T>(root.GetChild(i));
+			if (found != null) return found;
+		}
+		return null;
 	}
 
 	private Node3D ResolveTrackedHero()
