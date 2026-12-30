@@ -28,6 +28,7 @@ var _camp_markers: Array[Dictionary] = []
 
 var _hero_ref: Node3D = null
 var _terrain_body: StaticBody3D = null
+var _bush_clear_list: Array[Dictionary] = []
 
 
 func initialize(controller: Node, hero_node: Node3D, map_root: Node3D) -> void:
@@ -45,6 +46,12 @@ func _spawn_all_zones_deferred() -> void:
 	# Wait 2 physics frames so Jolt static colliders are fully registered
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	_bush_clear_list.clear()
+	for bnode in get_tree().get_nodes_in_group("stealth_bush_zone"):
+		if bnode is Node3D:
+			var bn := bnode as Node3D
+			var br: float = maxf(1.5, float(bn.get_meta("bush_radius", 2.2)))
+			_bush_clear_list.append({"pos": Vector2(bn.global_position.x, bn.global_position.z), "r": br})
 	_spawn_all_zones()
 
 
@@ -153,7 +160,16 @@ func _find_open_ground(wx: float, wz: float, check_radius: float, max_search: fl
 				blocked = true
 				break
 			if not blocked:
-				return Vector3(cx, hy, cz)
+				var in_bush: bool = false
+				var c_xz := Vector2(cx, cz)
+				for b_entry in _bush_clear_list:
+					var bp: Vector2 = b_entry["pos"] as Vector2
+					var min_clear: float = float(b_entry["r"]) + check_radius + 0.55
+					if c_xz.distance_squared_to(bp) < min_clear * min_clear:
+						in_bush = true
+						break
+				if not in_bush:
+					return Vector3(cx, hy, cz)
 	return Vector3(wx, 0.0, wz)
 
 
