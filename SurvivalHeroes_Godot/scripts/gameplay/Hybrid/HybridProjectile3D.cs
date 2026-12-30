@@ -27,6 +27,7 @@ public partial class HybridProjectile3D : Node3D
 	private bool _applyAntiHeal;
 	private float _slowPct;
 	private bool _isSkillHit;
+	private bool _firedFromBush;
 	private float _hitRadius = 0.85f;
 	private bool _firstBoltStep = true;
 
@@ -71,6 +72,7 @@ public partial class HybridProjectile3D : Node3D
 		_applyAntiHeal = applyAntiHeal;
 		_slowPct = slowPct;
 		_isSkillHit = isSkillHit;
+		_firedFromBush = attacker != null && (attacker.IsInBush || attacker.HasActiveStealth);
 		_hitRadius = piercing ? 1.05f : 0.85f;
 		_firstBoltStep = true;
 		BuildBoltMesh(color, piercing);
@@ -105,6 +107,7 @@ public partial class HybridProjectile3D : Node3D
 		_pctPen = pctPen;
 		_applyAntiHeal = applyAntiHeal;
 		_isSkillHit = isSkillHit;
+		_firedFromBush = attacker != null && (attacker.IsInBush || attacker.HasActiveStealth);
 		BuildAoeMesh(radius, color);
 	}
 
@@ -218,7 +221,7 @@ public partial class HybridProjectile3D : Node3D
 				if (dist <= _hitRadius)
 				{
 					_hitIds.Add(t.FighterId);
-					t.ReceiveDamage(_damage, _isMagic, validAttacker, _pctPen, _applyAntiHeal, _slowPct, _isSkillHit);
+					t.ReceiveDamage(_damage, _isMagic, validAttacker, _pctPen, _applyAntiHeal, _slowPct, _isSkillHit, _firedFromBush);
 					if (!_isPiercing)
 					{
 						QueueFree();
@@ -272,7 +275,7 @@ public partial class HybridProjectile3D : Node3D
 				Vector3 tp = t.WorldPosition;
 				if (pXz.DistanceTo(new Vector2(tp.X, tp.Z)) <= _aoeRadius)
 				{
-					t.ReceiveDamage(_damage, _isMagic, validAttacker, _pctPen, _applyAntiHeal, _slowPct, _isSkillHit);
+					t.ReceiveDamage(_damage, _isMagic, validAttacker, _pctPen, _applyAntiHeal, _slowPct, _isSkillHit, _firedFromBush);
 				}
 			}
 		}

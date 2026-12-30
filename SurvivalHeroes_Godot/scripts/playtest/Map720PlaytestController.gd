@@ -51,6 +51,11 @@ var dash_cd_timer: float = 0.0
 var dash_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var walk_bob_phase: float = 0.0
 var is_in_stealth_bush: bool = false
+var is_stealth_concealed: bool = false
+var is_stealth_revealed: bool = false
+var stealth_reveal_reason: String = ""
+var external_stealth_driven: bool = false
+var _stealth_visual_initialized: bool = false
 var grayscale_enabled: bool = false
 var hud_visible: bool = true
 var hud_blocks_input: bool = false
@@ -58,6 +63,8 @@ var poi_labels_visible: bool = false
 var debug_panels: Array[Control] = []
 
 var stealth_zones: Array[Dictionary] = []
+var _layout_mask_img: Image = null
+var _road_mask_img: Image = null
 var pois_22: Array[Dictionary] = []
 var building_roof_entries: Array[Dictionary] = []
 
@@ -68,6 +75,7 @@ var grayscale_rect: ColorRect = null
 var status_label: Label = null
 var stealth_banner: PanelContainer = null
 var stealth_banner_label: Label = null
+var _stealth_banner_style: StyleBoxFlat = null
 var minimap_rect: TextureRect = null
 var minimap_hero_dot: ColorRect = null
 var zoom_label: Label = null
@@ -131,6 +139,24 @@ func _collect_stealth_bushes() -> void:
 				"pos": Vector2(n3.global_position.x, n3.global_position.z),
 				"radius": maxf(1.2, rad),
 			})
+	_layout_mask_img = _load_mask_image_safe("res://assets/maps/map720/ground_layout_mask.png")
+	_road_mask_img = _load_mask_image_safe("res://assets/maps/map720/road_mask.png")
+
+
+func _load_mask_image_safe(res_path: String) -> Image:
+	if FileAccess.file_exists(res_path):
+		var raw := Image.new()
+		if raw.load(ProjectSettings.globalize_path(res_path)) == OK and not raw.is_empty():
+			return raw
+	if ResourceLoader.exists(res_path):
+		var tex := ResourceLoader.load(res_path) as Texture2D
+		if tex != null:
+			var img := tex.get_image()
+			if img != null and not img.is_empty():
+				if img.is_compressed():
+					img.decompress()
+				return img
+	return null
 
 
 func _collect_building_roofs() -> void:
@@ -482,8 +508,8 @@ void fragment() {
 	# Bottom-center Stealth Banner (raised above Bottom Dragon Action Bar)
 	stealth_banner = PanelContainer.new()
 	stealth_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	stealth_banner.offset_left = -185.0
-	stealth_banner.offset_right = 185.0
+	stealth_banner.offset_left = -230.0
+	stealth_banner.offset_right = 230.0
 	stealth_banner.offset_top = -134.0
 	stealth_banner.offset_bottom = -96.0
 	var sb_style := StyleBoxFlat.new()
@@ -492,6 +518,7 @@ void fragment() {
 	sb_style.set_border_width_all(2)
 	sb_style.set_corner_radius_all(10)
 	sb_style.set_content_margin_all(6)
+	_stealth_banner_style = sb_style
 	stealth_banner.add_theme_stylebox_override("panel", sb_style)
 	stealth_banner.visible = false
 	hud_root.add_child(stealth_banner)
@@ -817,6 +844,8 @@ func _update_camera(delta: float) -> void:
 
 
 func _update_stealth_state() -> void:
+	if external_stealth_driven:
+		return
 	var hxz := Vector2(hero.global_position.x, hero.global_position.z)
 	var inside := false
 	for sb in stealth_zones:
@@ -825,21 +854,79 @@ func _update_stealth_state() -> void:
 		if hxz.distance_squared_to(sp) <= sr * sr:
 			inside = true
 			break
-	if inside != is_in_stealth_bush:
-		is_in_stealth_bush = inside
-		if hero_visual_root != null and hero_visual_root.has_method("set_stealth"):
-			hero_visual_root.call("set_stealth", inside)
-		for mat in hero_body_mats:
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if inside else BaseMaterial3D.TRANSPARENCY_DISABLED
-			var c := mat.albedo_color
-			c.a = 0.42 if inside else 1.0
-			mat.albedo_color = c
-		if hero_ring_mat != null:
-			var rcol := Color(0.22, 1.0, 0.48, 0.95) if inside else Color(0.10, 0.92, 1.0, 0.92)
-			hero_ring_mat.albedo_color = rcol
-			hero_ring_mat.emission = Color(rcol.r, rcol.g, rcol.b)
-		if stealth_banner != null:
-			stealth_banner.visible = inside
+	if not inside and _layout_mask_img != null and not _is_hero_inside_any_building():
+		var u := clampf((hxz.x + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 0.9999)
+		var v := clampf((hxz.y + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 0.9999)
+		var lx := clampi(int(u * _layout_mask_img.get_width()), 0, _layout_mask_img.get_width() - 1)
+		var ly := clampi(int(v * _layout_mask_img.get_height()), 0, _layout_mask_img.get_height() - 1)
+		if _layout_mask_img.get_pixel(lx, ly).r >= 0.45:
+			var on_road := false
+			if _road_mask_img != null:
+				var rx := clampi(int(u * _road_mask_img.get_width()), 0, _road_mask_img.get_width() - 1)
+				var ry := clampi(int(v * _road_mask_img.get_height()), 0, _road_mask_img.get_height() - 1)
+				on_road = _road_mask_img.get_pixel(rx, ry).r >= 0.35
+			if not on_road:
+				inside = true
+	apply_stealth_visual_state(inside, inside, false, "")
+
+
+func _is_hero_inside_any_building() -> bool:
+	for entry in building_roof_entries:
+		if bool(entry.get("hidden", false)):
+			return true
+	return false
+
+
+func apply_stealth_visual_state(in_bush: bool, concealed: bool, revealed: bool, reason: String = "") -> void:
+	if _stealth_visual_initialized \
+		and in_bush == is_in_stealth_bush \
+		and concealed == is_stealth_concealed \
+		and revealed == is_stealth_revealed \
+		and reason == stealth_reveal_reason:
+		return
+
+	_stealth_visual_initialized = true
+	is_in_stealth_bush = in_bush
+	is_stealth_concealed = concealed
+	is_stealth_revealed = revealed
+	stealth_reveal_reason = reason
+
+	if hero_visual_root != null and hero_visual_root.has_method("set_stealth"):
+		hero_visual_root.call("set_stealth", concealed)
+
+	for mat in hero_body_mats:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if concealed else BaseMaterial3D.TRANSPARENCY_DISABLED
+		var c := mat.albedo_color
+		c.a = 0.42 if concealed else 1.0
+		mat.albedo_color = c
+
+	if hero_ring_mat != null:
+		var rcol: Color
+		if concealed:
+			rcol = Color(0.22, 1.0, 0.48, 0.95)
+		elif revealed:
+			rcol = Color(1.0, 0.62, 0.16, 0.96)
+		else:
+			rcol = Color(0.10, 0.92, 1.0, 0.92)
+		hero_ring_mat.albedo_color = rcol
+		hero_ring_mat.emission = Color(rcol.r, rcol.g, rcol.b)
+
+	if stealth_banner != null:
+		stealth_banner.visible = concealed or revealed
+		if stealth_banner_label != null:
+			if revealed:
+				stealth_banner_label.text = "👁 ĐỐI THỦ TRONG CÙNG BỤI — HIỆN NGUYÊN HÌNH" if reason == "same_bush" else "👁 BỊ LỘ TẦM NHÌN TRONG BỤI — HIỆN HÌNH"
+				stealth_banner_label.add_theme_color_override("font_color", Color(1.0, 0.80, 0.36))
+			else:
+				stealth_banner_label.text = "🌿 ĐANG ẨN THÂN TRONG BỤI CỎ (STEALTH)"
+				stealth_banner_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
+		if _stealth_banner_style != null:
+			if revealed:
+				_stealth_banner_style.bg_color = Color(0.30, 0.14, 0.05, 0.88)
+				_stealth_banner_style.border_color = Color(1.0, 0.62, 0.18, 0.95)
+			else:
+				_stealth_banner_style.bg_color = Color(0.06, 0.24, 0.12, 0.86)
+				_stealth_banner_style.border_color = Color(0.32, 0.95, 0.48, 0.90)
 
 
 func _update_building_roof_cutaway() -> void:

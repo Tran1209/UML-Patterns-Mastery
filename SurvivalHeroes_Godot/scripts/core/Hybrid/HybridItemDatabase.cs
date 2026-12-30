@@ -132,9 +132,11 @@ public sealed class HybridItemDatabase
 		["passive_revive_angel"] = "Khi nhận sát thương chí tử, hồi 40% Máu (CD 45s)",
 		["passive_vamp_frenzy"] = "Hồi thêm 15% máu từ sát thương kỹ năng & 8% đòn đánh",
 		["passive_dragon_slayer"] = "[Đồ Thính Đỏ] Đòn đánh & chiêu đốt thêm 6% Máu tối đa",
-		["active_group_heal"] = "Hồi ngay 280 Máu + tăng tốc chạy 1.5s",
-		["active_speed_scroll"] = "Tăng 40% Tốc chạy trong 4s",
-		["active_shield_ward"] = "Tạo Khiên chắn 320 sát thương",
+		["active_group_heal"] = "Hồi ngay 280 HP & tăng 15% tốc chạy trong 1.5s",
+		["active_mana_potion"] = "Hồi ngay 60 MP & giảm 2s hồi chiêu kỹ năng Q/E/R",
+		["active_speed_scroll"] = "Tăng 40% Tốc chạy trong 4.5s",
+		["active_shield_ward"] = "Tạo lớp Giáp Ảo (Khiên) chắn 340 sát thương",
+		["active_tactical_scroll"] = "Hồi 150 HP + 35 MP, tạo 180 Giáp Ảo, +25% Tốc chạy & -3s hồi chiêu",
 		["active_stealth_pot"] = "Ngụy trang bán tàng hình & +25% Tốc chạy 3.5s"
 	};
 

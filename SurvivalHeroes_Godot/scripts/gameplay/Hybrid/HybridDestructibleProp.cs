@@ -27,6 +27,9 @@ public sealed class HybridDestructibleProp : IHybridCombatTarget
 	public bool IsAlive => !IsBroken && PropNode != null && GodotObject.IsInstanceValid(PropNode);
 	public bool IsMonster => false;
 	public bool IsStealthed => false;
+	public bool IsInBush => false;
+	public int BushPatchId => 0;
+	public bool HasActiveStealth => false;
 	public float CurrentHp { get; private set; }
 	public float MaxHp { get; }
 	public Vector3 WorldPosition => PropNode != null && GodotObject.IsInstanceValid(PropNode) ? PropNode.GlobalPosition : _cachedPosition;
@@ -150,7 +153,8 @@ public sealed class HybridDestructibleProp : IHybridCombatTarget
 		float pctPen = 0f,
 		bool applyAntiHeal = false,
 		float slowPct = 0f,
-		bool isSkill = false)
+		bool isSkill = false,
+		bool attackerFromBush = false)
 	{
 		if (!IsAlive || rawDamage <= 0f) return;
 

@@ -335,10 +335,10 @@ public partial class InGameInventoryOverlay : Control
 		{
 			var svc = new SubViewportContainer { Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
 			invRoot.AddChild(svc);
-			svc.OffsetLeft = 106f;
-			svc.OffsetTop = 136f;
-			svc.OffsetRight = 198f;
-			svc.OffsetBottom = 342f;
+			svc.OffsetLeft = 96f;
+			svc.OffsetTop = 128f;
+			svc.OffsetRight = 208f;
+			svc.OffsetBottom = 344f;
 
 			var sv = new SubViewport
 			{
@@ -346,16 +346,25 @@ public partial class InGameInventoryOverlay : Control
 				OwnWorld3D = true,
 				HandleInputLocally = false,
 				RenderTargetUpdateMode = SubViewport.UpdateMode.WhenVisible,
-				Size = new Vector2I(184, 380)
+				Size = new Vector2I(224, 432)
 			};
 			svc.AddChild(sv);
 
-			var cam = new Camera3D { Fov = 33f, Current = true };
-			sv.AddChild(cam);
-			cam.Position = new Vector3(0f, 1.32f, 5.55f);
-			cam.LookAt(new Vector3(0f, 1.22f, 0f), Vector3.Up);
+			var env = new Godot.Environment
+			{
+				AmbientLightSource = Godot.Environment.AmbientSource.Color,
+				AmbientLightColor = new Color(0.68f, 0.75f, 0.88f),
+				AmbientLightEnergy = 0.75f
+			};
+			sv.AddChild(new WorldEnvironment { Environment = env });
 
-			sv.AddChild(new DirectionalLight3D { LightEnergy = 1.35f, RotationDegrees = new Vector3(-35f, 28f, 0f) });
+			var cam = new Camera3D { Fov = 32f, Current = true };
+			sv.AddChild(cam);
+			cam.Position = new Vector3(0f, 0.98f, 3.65f);
+			cam.LookAt(new Vector3(0f, 0.90f, 0f), Vector3.Up);
+
+			sv.AddChild(new DirectionalLight3D { LightEnergy = 1.05f, RotationDegrees = new Vector3(-30f, 25f, 0f) });
+			sv.AddChild(new OmniLight3D { LightColor = new Color(0.35f, 0.85f, 1f), LightEnergy = 1.8f, OmniRange = 8f, Position = new Vector3(-1.8f, 1.8f, -1.5f) });
 			sv.AddChild(BuildMiniMageModel());
 		}
 
@@ -935,29 +944,15 @@ public partial class InGameInventoryOverlay : Control
 
 	private static Node3D BuildMiniMageModel()
 	{
-		var root = new Node3D();
-		var robeMat = new StandardMaterial3D { AlbedoColor = new Color(0.14f, 0.34f, 0.72f), Roughness = 0.55f };
-		var goldMat = new StandardMaterial3D { AlbedoColor = new Color(0.95f, 0.78f, 0.22f), Metallic = 0.7f, Roughness = 0.3f };
-		var skinMat = new StandardMaterial3D { AlbedoColor = new Color(0.96f, 0.80f, 0.66f), Roughness = 0.65f };
-		var woodMat = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.22f, 0.12f), Roughness = 0.8f };
-		var crysMat = new StandardMaterial3D
+		const string roverScenePath = "res://assets/models/characters/MaleRoverMage.tscn";
+		if (ResourceLoader.Exists(roverScenePath))
 		{
-			AlbedoColor = new Color(0.3f, 0.95f, 1f),
-			EmissionEnabled = true,
-			Emission = new Color(0.2f, 0.9f, 1f),
-			EmissionEnergyMultiplier = 2.5f
-		};
-
-		root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.28f, BottomRadius = 0.55f, Height = 1.25f }, MaterialOverride = robeMat, Position = new Vector3(0f, 0.65f, 0f) });
-		root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.40f, Height = 0.12f }, MaterialOverride = goldMat, Position = new Vector3(0f, 0.78f, 0f) });
-		root.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.28f, Height = 0.56f }, MaterialOverride = skinMat, Position = new Vector3(0f, 1.48f, 0f) });
-		root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.58f, Height = 0.07f }, MaterialOverride = robeMat, Position = new Vector3(0f, 1.72f, 0f) });
-		root.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.34f, Height = 0.68f }, MaterialOverride = robeMat, Position = new Vector3(0f, 2.08f, 0f) });
-
-		var staff = new Node3D { Position = new Vector3(0.54f, 0.95f, 0.22f), RotationDegrees = new Vector3(10f, 0f, -8f) };
-		root.AddChild(staff);
-		staff.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.045f, BottomRadius = 0.055f, Height = 1.9f }, MaterialOverride = woodMat });
-		staff.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.15f, Height = 0.3f }, MaterialOverride = crysMat, Position = new Vector3(0f, 1.05f, 0f) });
-		return root;
+			PackedScene packed = ResourceLoader.Load<PackedScene>(roverScenePath);
+			if (packed != null && packed.Instantiate() is Node3D roverInst)
+			{
+				return roverInst;
+			}
+		}
+		return new Node3D();
 	}
 }

@@ -649,7 +649,7 @@ ShowGroundShadow = true
 EnableHoverBob = false
 
 [node name="HeroCamera3D" parent="CenterHeroStage/StageViewportContainer/HeroSubViewport/HeroStage3D" index="3"]
-transform = Transform3D(1, 0, 0, 0, 0.9915619, 0.12963414, 0, -0.12963414, 0.9915619, 0, 1.66, 4.72)
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 0, 1.12, 3.55)
 
 [node name="PedestalGroup" parent="CenterHeroStage/StageViewportContainer/HeroSubViewport/HeroStage3D" index="4"]
 visible = false

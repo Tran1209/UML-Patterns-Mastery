@@ -26,6 +26,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	public bool IsAlive => !_playerDead;
 	public bool IsMonster => false;
 	public bool IsStealthed => _playerStealthTimer > 0f || _playerInBush;
+	public bool IsInBush => _playerInBush;
+	public int BushPatchId => _playerBushPatchId;
+	public bool HasActiveStealth => _playerStealthTimer > 0f;
 	public float CurrentHp { get; private set; } = 600f;
 	public float MaxHp { get; private set; } = 600f;
 	public float Shield { get; private set; }
@@ -56,6 +59,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	private float _slowFactor;
 	private float _playerStealthTimer;
 	private bool _playerInBush;
+	private int _playerBushPatchId;
 	private float _stasisCd;
 	private float _reviveCd;
 	private float _magicBarrierCd;
@@ -76,7 +80,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	private readonly List<HybridDestructibleProp> _destructibleProps = new();
 	private readonly Dictionary<ulong, HybridDestructibleProp> _destructibleByBodyId = new();
 	private readonly List<(Vector3 Pos, float Timer)> _monsterRespawns = new();
-	private readonly List<(Vector2 Pos, float Radius)> _stealthBushes = new();
+	private readonly BushStealthSystem _bushStealth = new();
 	private readonly Random _rng = new();
 
 	private static readonly (string Name, HeroClassType ClassType, Vector2 SpawnXz)[] EnemyBotSpawns =
@@ -127,6 +131,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		SafeZone.PhaseChanged += OnZonePhaseChanged;
 
 		CacheMapMetadata();
+		if (_playtestController != null && IsInstanceValid(_playtestController))
+			_playtestController.Set("external_stealth_driven", true);
 		StartNewMatch();
 	}
 
@@ -147,6 +153,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		_slowTimer = 0f;
 		_slowFactor = 0f;
 		_playerStealthTimer = 0f;
+		_playerInBush = false;
+		_playerBushPatchId = 0;
+		_bushStealth.ResetMatchState();
 		_stasisCd = 0f;
 		_reviveCd = 0f;
 		_magicBarrierCd = 0f;
@@ -260,7 +269,10 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		_reviveCd = MathF.Max(0f, _reviveCd - dt);
 		_sprintBonusTimer = MathF.Max(0f, _sprintBonusTimer - dt);
 
-		_playerInBush = IsPointInStealthBush(WorldPosition);
+		_bushStealth.Tick(dt);
+		_playerBushPatchId = _bushStealth.GetBushPatchId(WorldPosition);
+		_playerInBush = _playerBushPatchId > 0;
+		SyncPlayerStealthVisuals();
 
 		if (!_playerDead && !_matchEnded)
 		{
@@ -332,7 +344,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 					IHybridCombatTarget t = all[i];
 					if (t == null || t == this || !t.IsAlive || t.TeamId == TeamId) continue;
 					if (WorldPosition.DistanceTo(t.WorldPosition) <= 4.4f)
-						t.ReceiveDamage(48f, true, this, 0f, false, 0f, false);
+						t.ReceiveDamage(48f, true, this, 0f, false, 0f, false, _playerInBush);
 				}
 			}
 		}
@@ -513,29 +525,46 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	public void ApplyHotbarConsumableEffect(string itemId)
 	{
-		if (_playerDead) return;
-		switch (itemId)
+		if (_playerDead || string.IsNullOrWhiteSpace(itemId)) return;
+		switch (itemId.ToLowerInvariant())
 		{
 			case "con_heal_scroll":
 			case "big_hp_potion":
 				HealTarget(280f);
 				Inventory.AddTimedBuff("MOVE_SPEED", "PERCENT_ADD", 0.15f, 1.5f);
+				SpawnUpgradeRingVfx(WorldPosition, new Color(0.28f, 0.96f, 0.48f));
+				break;
+			case "con_mana_potion":
+			case "mana_potion":
+				_telemetry?.RestoreMp(60f);
+				for (int i = 0; i < 3; i++) SkillCooldowns[i] = MathF.Max(0f, SkillCooldowns[i] - 2.0f);
+				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.6f, 0f), "+60 MP | -2s CD", new Color(0.32f, 0.74f, 1.0f));
+				SpawnUpgradeRingVfx(WorldPosition, new Color(0.28f, 0.68f, 1.0f));
 				break;
 			case "con_speed_scroll":
 			case "speed_charm":
-				Inventory.AddTimedBuff("MOVE_SPEED", "PERCENT_ADD", 0.40f, 4.0f);
-				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), "+40% TỐC CHẠY", new Color(0.3f, 0.95f, 1f));
+				Inventory.AddTimedBuff("MOVE_SPEED", "PERCENT_ADD", 0.40f, 4.5f);
+				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), "+40% TỐC CHẠY", new Color(0.30f, 0.96f, 1.0f));
+				SpawnUpgradeRingVfx(WorldPosition, new Color(0.30f, 0.96f, 1.0f));
 				break;
 			case "con_shield_ward":
-				AddPlayerShield(320f);
+				AddPlayerShield(340f);
+				SpawnUpgradeRingVfx(WorldPosition, new Color(0.74f, 0.92f, 1.0f));
 				break;
 			case "con_stealth_pot":
 				_playerStealthTimer = 3.5f;
-				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), "NGỤY TRANG!", new Color(0.75f, 0.65f, 1f));
+				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), "NGỤY TRANG!", new Color(0.75f, 0.65f, 1.0f));
+				SpawnUpgradeRingVfx(WorldPosition, new Color(0.72f, 0.56f, 1.0f));
 				break;
+			case "con_tactical_scroll":
 			case "tactical_scroll":
-				HealTarget(140f);
+				HealTarget(150f);
+				_telemetry?.RestoreMp(35f);
+				AddPlayerShield(180f);
+				Inventory.AddTimedBuff("MOVE_SPEED", "PERCENT_ADD", 0.25f, 3.0f);
 				for (int i = 0; i < 3; i++) SkillCooldowns[i] = MathF.Max(0f, SkillCooldowns[i] - 3.0f);
+				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.85f, 0f), "CUỘN CHIẾN THUẬT!", new Color(1.0f, 0.86f, 0.35f));
+				SpawnUpgradeRingVfx(WorldPosition, new Color(1.0f, 0.84f, 0.30f));
 				break;
 		}
 	}
@@ -544,7 +573,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	{
 		if (_playerDead || amount <= 0f) return;
 		Shield = MathF.Min(MaxHp * 0.8f, Shield + amount);
-		SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), $"+{(int)amount} KHIÊN", new Color(0.85f, 0.92f, 1f));
+		SpawnFloatingText(WorldPosition + new Vector3(0f, 2.5f, 0f), $"+{(int)amount} GIÁP ẢO", new Color(0.78f, 0.94f, 1f));
 	}
 
 	public void ReceiveTrueDamage(float rawDamage, string reason = "")
@@ -553,9 +582,12 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		ApplyPlayerFinalDamage(rawDamage, null, reason, new Color(0.42f, 0.86f, 1.0f));
 	}
 
-	public void ReceiveDamage(float rawDamage, bool isMagic, IHybridCombatTarget attacker, float pctPen = 0f, bool applyAntiHeal = false, float slowPct = 0f, bool isSkill = false)
+	public void ReceiveDamage(float rawDamage, bool isMagic, IHybridCombatTarget attacker, float pctPen = 0f, bool applyAntiHeal = false, float slowPct = 0f, bool isSkill = false, bool attackerFromBush = false)
 	{
 		if (_playerDead || rawDamage <= 0f) return;
+
+		if (attacker != null && attacker != this && attacker.TeamId != TeamId)
+			_bushStealth.NotifyCombatHit(attacker, this, attackerFromBush);
 
 		float totalRaw = rawDamage;
 		if (attacker?.Inventory != null)
@@ -692,8 +724,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			IHybridCombatTarget t = all[i];
 			if (t == null || t == requester || !t.IsAlive) continue;
 			if (requester.TeamId != -1 && t.TeamId == requester.TeamId) continue;
+			if (!_bushStealth.CanObserverSeeTarget(requester, t, all)) continue;
 			float d2 = origin.DistanceSquaredTo(t.WorldPosition);
-			if (t.IsStealthed && d2 > 4.4f * 4.4f) continue;
 			if (d2 < bestD2)
 			{
 				bestD2 = d2;
@@ -727,16 +759,63 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		return best;
 	}
 
-	public bool IsPointInStealthBush(Vector3 pos)
+	public int GetBushPatchId(Vector3 pos) => _bushStealth.GetBushPatchId(pos);
+
+	public bool IsPointInStealthBush(Vector3 pos) => _bushStealth.IsInBush(pos);
+
+	public void NotifyCombatHit(IHybridCombatTarget attacker, IHybridCombatTarget victim, bool firedFromBush = false)
 	{
-		Vector2 xz = new(pos.X, pos.Z);
-		for (int i = 0; i < _stealthBushes.Count; i++)
-		{
-			var b = _stealthBushes[i];
-			if (xz.DistanceSquaredTo(b.Pos) <= b.Radius * b.Radius)
-				return true;
-		}
-		return false;
+		_bushStealth.NotifyCombatHit(attacker, victim, firedFromBush);
+	}
+
+	public CombatantVisibilityMode GetVisibilityForLocalPlayer(IHybridCombatTarget target)
+	{
+		return _bushStealth.GetVisibilityForLocalPlayer(target, TeamId, GetAllTargets());
+	}
+
+	public bool IsTargetVisibleToPlayerTeam(IHybridCombatTarget target)
+	{
+		return _bushStealth.CanTeamSeeTarget(TeamId, target, GetAllTargets());
+	}
+
+	public bool IsNodeVisibleToPlayer(Node targetNode)
+	{
+		return targetNode is IHybridCombatTarget target && IsTargetVisibleToPlayerTeam(target);
+	}
+
+	public bool CanNodeSeePlayer(Node observerNode)
+	{
+		if (observerNode is not IHybridCombatTarget observer) return false;
+		return _bushStealth.CanObserverSeeTarget(observer, this, GetAllTargets());
+	}
+
+	public bool CanNodeTargetPlayerInRange(Node observerNode, float maxDist = 18f)
+	{
+		if (observerNode is not IHybridCombatTarget observer) return false;
+		return FindNearestEnemy(observer, maxDist) == this;
+	}
+
+	public void DebugTriggerAoeHit(Node attackerNode, Node victimNode, float dmg = 20f)
+	{
+		if (attackerNode is not IHybridCombatTarget attacker || victimNode is not IHybridCombatTarget victim) return;
+		SpawnAoe(attacker, attacker.TeamId, victim.WorldPosition, 2.5f, 0.0f, dmg, false, new Color(1f, 0.8f, 0.25f), 0f, 0f, false, false);
+	}
+
+	public StealthVisualStatus GetPlayerStealthStatus()
+	{
+		return _bushStealth.EvaluateOwnStealthStatus(this, GetAllTargets());
+	}
+
+	private void SyncPlayerStealthVisuals()
+	{
+		if (_playtestController == null || !IsInstanceValid(_playtestController)) return;
+		if (!_playtestController.HasMethod("apply_stealth_visual_state")) return;
+
+		StealthVisualStatus status = _bushStealth.EvaluateOwnStealthStatus(this, GetAllTargets());
+		string reason = status.IsRevealedByEnemyInSameBush
+			? "same_bush"
+			: (status.IsRevealedByCombatHit ? "hit" : "");
+		_playtestController.Call("apply_stealth_visual_state", status.IsInBush || HasActiveStealth, status.IsConcealed, status.IsRevealed, reason);
 	}
 
 	public IReadOnlyList<HybridDestructibleProp> GetDestructibleProps() => _destructibleProps;
@@ -874,22 +953,13 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void CacheMapMetadata()
 	{
-		_stealthBushes.Clear();
 		_destructibleProps.Clear();
 		_destructibleByBodyId.Clear();
 
 		SceneTree tree = GetTree();
 		if (tree == null) return;
 
-		foreach (Node n in tree.GetNodesInGroup("stealth_bush_zone"))
-		{
-			if (n is Node3D n3)
-			{
-				float rad = n3.HasMeta("bush_radius") ? (float)n3.GetMeta("bush_radius").AsDouble() : 2.2f;
-				_stealthBushes.Add((new Vector2(n3.GlobalPosition.X, n3.GlobalPosition.Z), MathF.Max(1.2f, rad)));
-			}
-		}
-
+		_bushStealth.BuildFromScene(tree, MapHalfExtent);
 		DiscoverDestructibleMapProps(tree);
 	}
 
@@ -1035,7 +1105,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		SpawnPropBreakVfx(pos, prop.Kind);
 
 		string[] cores = { "wpn_core_t1", "arm_core_t1", "bot_core_t1", "acc_core_t1" };
-		string[] cons = { "con_heal_scroll", "con_speed_scroll", "con_shield_ward", "con_stealth_pot" };
+		string[] recoveryCons = { "con_heal_scroll", "con_mana_potion" };
+		string[] tacticalCons = { "con_speed_scroll", "con_shield_ward", "con_tactical_scroll", "con_stealth_pot" };
+		string[] allCons = { "con_heal_scroll", "con_mana_potion", "con_speed_scroll", "con_shield_ward", "con_tactical_scroll", "con_stealth_pot" };
 		string[] t2Pool = { "wpn_crit_t2", "wpn_lethality_t2", "wpn_staff_t2", "arm_phys_t2", "arm_mres_t2", "arm_hpcdr_t2", "bot_atk_t2", "bot_magic_t2", "bot_cdr_t2", "acc_vamp_t2", "acc_burst_t2" };
 		string[] t3Pool = { "wpn_crit_t3", "wpn_lethality_t3", "wpn_staff_t3", "arm_phys_t3", "arm_mres_t3", "bot_atk_t3", "bot_magic_t3", "acc_vamp_t3", "acc_burst_t3" };
 		string[] t4Pool = { "wpn_crit_pierce_t4", "wpn_leth_execute_t4", "wpn_staff_burst_t4", "arm_thorn_t4", "arm_sunfire_t4", "arm_mbarrier_t4", "acc_revive_t4", "acc_stasis_t4" };
@@ -1051,15 +1123,18 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 				gold = _rng.Next(260, 385);
 				items.Add(new HybridItemInstance(t3Pool[_rng.Next(t3Pool.Length)], 1));
 				items.Add(new HybridItemInstance(_rng.NextDouble() < 0.45 ? t4Pool[_rng.Next(t4Pool.Length)] : t2Pool[_rng.Next(t2Pool.Length)], 1));
+				// Bo vat pham phu tro day du: Binh Hoi Mau + Binh Mana + Giap Ao/Chien Thuat + Tang Toc/Nguy Trang
 				items.Add(new HybridItemInstance("con_heal_scroll", 2));
-				items.Add(new HybridItemInstance(cons[_rng.Next(cons.Length)], 1));
+				items.Add(new HybridItemInstance("con_mana_potion", 2));
+				items.Add(new HybridItemInstance(_rng.NextDouble() < 0.5 ? "con_shield_ward" : "con_tactical_scroll", 1));
+				items.Add(new HybridItemInstance(_rng.NextDouble() < 0.6 ? "con_speed_scroll" : "con_stealth_pot", 1));
 				dropTitle = "Kho Báu Hoàng Kim";
 				glowCol = new Color(1.0f, 0.85f, 0.22f);
 				SpawnFloatingText(pos + new Vector3(0f, 2.2f, 0f), "✨ VỠ RƯƠNG HOÀNG KIM!", glowCol);
 				if (breaker == this)
 				{
-					ToastRequested?.Invoke("Đã đập vỡ Rương Hoàng Kim! Nhặt trang bị bậc cao ngay!");
-					_telemetry?.AddExternalLog("LOOT", "Đập vỡ Rương Hoàng Kim — rơi trang bị hiếm!", MatchLogCategory.System, "#FBBF24", "★");
+					ToastRequested?.Invoke("Đã đập vỡ Rương Hoàng Kim! Rơi trang bị bậc cao + Bình Máu/Mana & Cuộn Chiến Thuật!");
+					_telemetry?.AddExternalLog("LOOT", "Đập vỡ Rương Hoàng Kim — rơi trang bị hiếm & vật phẩm phụ trợ!", MatchLogCategory.System, "#FBBF24", "★");
 				}
 				break;
 
@@ -1070,7 +1145,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 				if (highTier)
 				{
 					items.Add(new HybridItemInstance(_rng.NextDouble() < 0.30 ? t3Pool[_rng.Next(t3Pool.Length)] : t2Pool[_rng.Next(t2Pool.Length)], 1));
-					items.Add(new HybridItemInstance(cons[_rng.Next(cons.Length)], _rng.Next(1, 3)));
+					items.Add(new HybridItemInstance("con_heal_scroll", _rng.Next(1, 3)));
+					items.Add(new HybridItemInstance("con_mana_potion", 1));
+					items.Add(new HybridItemInstance(tacticalCons[_rng.Next(tacticalCons.Length)], 1));
 					dropTitle = "Đồ Rương Cao Cấp";
 					glowCol = new Color(1.0f, 0.78f, 0.28f);
 				}
@@ -1078,7 +1155,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 				{
 					if (_rng.NextDouble() < 0.55)
 						items.Add(new HybridItemInstance(t2Pool[_rng.Next(t2Pool.Length)], 1));
-					items.Add(new HybridItemInstance(cons[_rng.Next(cons.Length)], _rng.Next(1, 3)));
+					// Moi Ruong Sat luon roi ca 1 binh hoi phuc (Mau/Mana) va 1 cuon chien thuat (Tang Toc/Giap Ao/Chien Thuat/Nguy Trang)
+					items.Add(new HybridItemInstance(recoveryCons[_rng.Next(recoveryCons.Length)], _rng.Next(1, 3)));
+					items.Add(new HybridItemInstance(tacticalCons[_rng.Next(tacticalCons.Length)], 1));
 					dropTitle = "Đồ Từ Rương Sắt";
 					glowCol = new Color(0.96f, 0.76f, 0.34f);
 				}
@@ -1087,8 +1166,11 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 			case DestructiblePropKind.WoodenBarricade:
 				gold = _rng.Next(35, 75);
-				if (_rng.NextDouble() < 0.55)
-					items.Add(new HybridItemInstance(_rng.NextDouble() < 0.5 ? "con_heal_scroll" : "con_speed_scroll", 1));
+				if (_rng.NextDouble() < 0.65)
+				{
+					string[] barPool = { "con_heal_scroll", "con_mana_potion", "con_speed_scroll", "con_shield_ward" };
+					items.Add(new HybridItemInstance(barPool[_rng.Next(barPool.Length)], 1));
+				}
 				dropTitle = "Vật Tư Rào Gỗ";
 				glowCol = new Color(0.88f, 0.68f, 0.38f);
 				SpawnFloatingText(pos + new Vector3(0f, 1.9f, 0f), "💥 PHÁ RÀO GỖ!", glowCol);
@@ -1096,8 +1178,18 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 			default: // WoodenCrate / WoodenBarrel
 				gold = _rng.Next(50, 110);
-				if (_rng.NextDouble() < 0.85)
-					items.Add(new HybridItemInstance(cons[_rng.Next(cons.Length)], 1));
+				if (_rng.NextDouble() < 0.92)
+				{
+					string firstCon = allCons[_rng.Next(allCons.Length)];
+					items.Add(new HybridItemInstance(firstCon, 1));
+					if (_rng.NextDouble() < 0.38)
+					{
+						string secondCon = firstCon is "con_heal_scroll" or "con_mana_potion"
+							? tacticalCons[_rng.Next(tacticalCons.Length)]
+							: recoveryCons[_rng.Next(recoveryCons.Length)];
+						items.Add(new HybridItemInstance(secondCon, 1));
+					}
+				}
 				double eqRoll = _rng.NextDouble();
 				if (eqRoll < 0.16)
 					items.Add(new HybridItemInstance(t2Pool[_rng.Next(t2Pool.Length)], 1));
@@ -1232,8 +1324,10 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		{
 			new(redPool[_rng.Next(redPool.Length)], 1),
 			new(t4Pool[_rng.Next(t4Pool.Length)], 1),
-			new("con_heal_scroll", 3),
-			new("con_stealth_pot", 1)
+			new("con_heal_scroll", 2),
+			new("con_mana_potion", 2),
+			new("con_shield_ward", 1),
+			new("con_tactical_scroll", 1)
 		};
 
 		var crate = new HybridLootContainer3D();
@@ -1274,17 +1368,28 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			float dist = new Vector2(pPos.X - c.GlobalPosition.X, pPos.Z - c.GlobalPosition.Z).Length();
 			if (dist > c.InteractRadius) continue;
 
-			// Auto-loot Vang & Do tieu hao khi buoc vao vung 2.8m
+			// Auto-loot Vang & Vat pham phu tro khi buoc vao vung 2.8m
 			var res = c.AutoLootFor(Inventory, true);
 			if (res.GoldGained > 0)
 			{
-				SpawnFloatingText(pPos + new Vector3(0f, 2.6f, 0f), $"+{res.GoldGained} VÀNG", new Color(1f, 0.86f, 0.25f));
+				SpawnFloatingText(pPos + new Vector3(0f, 2.5f, 0f), $"+{res.GoldGained} VÀNG", new Color(1f, 0.86f, 0.25f));
 				_telemetry?.RecordLootPicked(1);
 			}
-			foreach (HybridItemInstance con in res.ConsumablesGained)
+			for (int ci = 0; ci < res.ConsumablesGained.Count; ci++)
 			{
-				_telemetry?.AddHybridConsumableToBackpack(con.ItemId, con.GetData()?.Name ?? "Vật Phẩm", con.StackCount);
-				SpawnFloatingText(pPos + new Vector3(0f, 2.9f, 0f), $"+{con.StackCount} {con.GetData()?.Name}", new Color(0.45f, 0.96f, 0.68f));
+				HybridItemInstance con = res.ConsumablesGained[ci];
+				string conName = con.GetData()?.Name ?? "Vật Phẩm";
+				_telemetry?.AddHybridConsumableToBackpack(con.ItemId, conName, con.StackCount);
+				Color conCol = con.ItemId.ToLowerInvariant() switch
+				{
+					"con_mana_potion" => new Color(0.36f, 0.78f, 1.0f),
+					"con_speed_scroll" => new Color(0.32f, 0.96f, 0.96f),
+					"con_shield_ward" => new Color(0.76f, 0.92f, 1.0f),
+					"con_tactical_scroll" => new Color(1.0f, 0.86f, 0.36f),
+					"con_stealth_pot" => new Color(0.78f, 0.56f, 1.0f),
+					_ => new Color(0.42f, 0.96f, 0.58f)
+				};
+				SpawnFloatingText(pPos + new Vector3(0f, 2.85f + ci * 0.42f, 0f), $"+{con.StackCount} {conName}", conCol);
 			}
 
 			if (!IsInstanceValid(c) || c.IsQueuedForDeletion() || c.LootItems.Count == 0)
@@ -1354,6 +1459,20 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		_telemetry.SyncEquippedGearFromHybrid(gearMap);
 	}
 
+	public void PickConsumablesFromActiveContainer()
+	{
+		if (ActiveContainer == null || !IsInstanceValid(ActiveContainer)) return;
+		var res = ActiveContainer.AutoLootFor(Inventory, true);
+		for (int ci = 0; ci < res.ConsumablesGained.Count; ci++)
+		{
+			HybridItemInstance con = res.ConsumablesGained[ci];
+			string conName = con.GetData()?.Name ?? "Vật Phẩm";
+			_telemetry?.AddHybridConsumableToBackpack(con.ItemId, conName, con.StackCount);
+			SpawnFloatingText(WorldPosition + new Vector3(0f, 2.85f + ci * 0.42f, 0f), $"+{con.StackCount} {conName}", new Color(0.45f, 0.96f, 0.68f));
+		}
+		SyncActiveContainerToTelemetry();
+	}
+
 	private (bool Success, string Feedback) TryLootActiveContainerItem(string uidOrId)
 	{
 		if (ActiveContainer == null || !IsInstanceValid(ActiveContainer) || ActiveContainer.LootItems.Count == 0)
@@ -1389,12 +1508,12 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	{
 		if (stack == null || stack.Quantity <= 0) return;
 
-		string hybridId = stack.ItemId switch
+		string hybridId = stack.ItemId.ToLowerInvariant() switch
 		{
 			"big_hp_potion" => "con_heal_scroll",
+			"mana_potion" => "con_mana_potion",
 			"speed_charm" => "con_speed_scroll",
-			"tactical_scroll" => "con_shield_ward",
-			"mana_potion" => "con_stealth_pot",
+			"tactical_scroll" => "con_tactical_scroll",
 			_ => HybridItemDatabase.Instance.GetItem(stack.ItemId) != null ? stack.ItemId : "con_heal_scroll"
 		};
 
@@ -1444,12 +1563,14 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			"ARMOR" => "res://assets/ui/icons/items/rune_cloak.png",
 			"BOOTS" => "res://assets/ui/icons/items/speed_charm.png",
 			"ACCESSORY" => "res://assets/ui/icons/items/tactical_scroll.png",
-			_ => def.Id switch
+			_ => def.Id.ToLowerInvariant() switch
 			{
 				"con_heal_scroll" => "res://assets/ui/icons/items/big_hp_potion.png",
+				"con_mana_potion" => "res://assets/ui/icons/items/mana_potion.png",
 				"con_speed_scroll" => "res://assets/ui/icons/items/speed_charm.png",
-				"con_shield_ward" => "res://assets/ui/icons/items/tactical_scroll.png",
-				_ => "res://assets/ui/icons/items/mana_potion.png"
+				"con_shield_ward" or "con_tactical_scroll" => "res://assets/ui/icons/items/tactical_scroll.png",
+				"con_stealth_pot" => "res://assets/ui/icons/items/rune_cloak.png",
+				_ => "res://assets/ui/icons/items/big_hp_potion.png"
 			}
 		};
 
@@ -1496,8 +1617,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			bag.SetupAsGround(new List<HybridItemInstance>
 			{
 				new(cores[_rng.Next(cores.Length)], 1),
-				new("con_heal_scroll", 2)
-			}, 120);
+				new("con_heal_scroll", 1),
+				new("con_mana_potion", 1)
+			}, 120, "Đồ Rơi Quái Rừng", new Color(0.45f, 0.94f, 0.62f), popOut: true);
 			RegisterContainer(bag, dropPos);
 			_monsterRespawns.Add((victim.HomePosition, 22f));
 			_combatants.Remove(victim);
@@ -1636,12 +1758,13 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			};
 			radarDots.Add(new RadarBlipSnapshot(c.GlobalPosition, kind));
 		}
+		IReadOnlyList<IHybridCombatTarget> allTargets = GetAllTargets();
 		foreach (HybridCombatant3D c in _combatants)
 		{
 			if (c == null || !IsInstanceValid(c) || !c.IsAlive) continue;
 			if (c.IsMonster)
 				radarDots.Add(new RadarBlipSnapshot(c.GlobalPosition, RadarBlipKind.Monster));
-			else if (c.TeamId != TeamId && !c.IsStealthed)
+			else if (c.TeamId != TeamId && _bushStealth.CanTeamSeeTarget(TeamId, c, allTargets))
 				radarDots.Add(new RadarBlipSnapshot(c.GlobalPosition, RadarBlipKind.Enemy));
 		}
 

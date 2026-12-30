@@ -28,6 +28,9 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	public bool IsAlive => !IsDead;
 	public bool IsDead { get; private set; }
 	public bool IsStealthed => _stealthTimer > 0f || _inBush;
+	public bool IsInBush => _inBush;
+	public int BushPatchId => _bushPatchId;
+	public bool HasActiveStealth => _stealthTimer > 0f;
 	public float CurrentHp { get; private set; } = 600f;
 	public float MaxHp { get; private set; } = 600f;
 	public float Shield { get; private set; }
@@ -48,6 +51,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	private float _slowFactor;
 	private float _stealthTimer;
 	private bool _inBush;
+	private int _bushPatchId;
+	private bool _visibleToLocalPlayer = true;
 	private float _stasisCd;
 	private float _reviveCd;
 	private float _magicBarrierCd;
@@ -60,6 +65,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 	private Node3D _visualPivot;
 	private StandardMaterial3D _bodyMat;
+	private StandardMaterial3D _visorMat;
 	private StandardMaterial3D _weaponMat;
 	private MeshInstance3D _auraRing;
 	private Label3D _overheadLabel;
@@ -115,6 +121,9 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 			MaxHp = Inventory.GetStat("MAX_HP", 600f);
 			CurrentHp = MaxHp;
 		}
+		_bushPatchId = IsMonster || _director == null ? 0 : _director.GetBushPatchId(GlobalPosition);
+		_inBush = _bushPatchId > 0;
+		UpdateVisibilityForLocalPlayer(0f);
 		UpdateOverheadUi();
 	}
 
@@ -175,7 +184,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		_reviveCd = MathF.Max(0f, _reviveCd - dt);
 		_sprintBonusTimer = MathF.Max(0f, _sprintBonusTimer - dt);
 
-		_inBush = !IsMonster && _director.IsPointInStealthBush(GlobalPosition);
+		_bushPatchId = IsMonster ? 0 : _director.GetBushPatchId(GlobalPosition);
+		_inBush = _bushPatchId > 0;
 
 		if (!IsMonster && Inventory.HasPassive("passive_magic_barrier"))
 		{
@@ -199,25 +209,51 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 					IHybridCombatTarget t = all[i];
 					if (t == null || t == this || !t.IsAlive || t.TeamId == TeamId) continue;
 					if (GlobalPosition.DistanceTo(t.WorldPosition) <= 4.2f)
-						t.ReceiveDamage(48f, true, this, 0f, false, 0f, false);
+						t.ReceiveDamage(48f, true, this, 0f, false, 0f, false, _inBush);
 				}
 			}
 		}
 
+		UpdateVisibilityForLocalPlayer(dt);
+	}
+
+	private void UpdateVisibilityForLocalPlayer(float dt)
+	{
+		CombatantVisibilityMode mode = _director != null
+			? _director.GetVisibilityForLocalPlayer(this)
+			: CombatantVisibilityMode.VisibleSolid;
+
+		_visibleToLocalPlayer = mode != CombatantVisibilityMode.Hidden;
+
+		if (_visualPivot != null && IsInstanceValid(_visualPivot))
+			_visualPivot.Visible = _visibleToLocalPlayer;
+
 		if (_auraRing != null && IsInstanceValid(_auraRing))
 		{
-			_auraRing.Visible = !IsMonster && (Inventory.HasPassive("passive_sunfire_aura") || Inventory.HasPassive("passive_team_aegis"));
-			if (_auraRing.Visible) _auraRing.RotateY(dt * 1.8f);
+			bool showAura = _visibleToLocalPlayer && !IsMonster &&
+				(Inventory.HasPassive("passive_sunfire_aura") || Inventory.HasPassive("passive_team_aegis"));
+			_auraRing.Visible = showAura;
+			if (showAura) _auraRing.RotateY(dt * 1.8f);
 		}
 
-		if (_bodyMat != null)
+		if (_visibleToLocalPlayer)
 		{
-			bool hidden = IsStealthed;
-			_bodyMat.Transparency = hidden ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled;
-			Color c = _bodyMat.AlbedoColor;
-			c.A = hidden ? 0.36f : 1.0f;
-			_bodyMat.AlbedoColor = c;
+			bool semi = mode == CombatantVisibilityMode.SemiTransparent;
+			ApplyMaterialStealthAlpha(_bodyMat, semi);
+			ApplyMaterialStealthAlpha(_visorMat, semi);
+			ApplyMaterialStealthAlpha(_weaponMat, semi);
 		}
+	}
+
+	private static void ApplyMaterialStealthAlpha(StandardMaterial3D mat, bool semiTransparent)
+	{
+		if (mat == null) return;
+		mat.Transparency = semiTransparent
+			? BaseMaterial3D.TransparencyEnum.Alpha
+			: BaseMaterial3D.TransparencyEnum.Disabled;
+		Color c = mat.AlbedoColor;
+		c.A = semiTransparent ? 0.42f : 1.0f;
+		mat.AlbedoColor = c;
 	}
 
 	private Vector3 ProcessAi(float dt, out bool wantsSprint)
@@ -532,9 +568,12 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		ApplyFinalDamage(rawDamage, null, reason, new Color(0.45f, 0.86f, 1.0f));
 	}
 
-	public void ReceiveDamage(float rawDamage, bool isMagic, IHybridCombatTarget attacker, float pctPen = 0f, bool applyAntiHeal = false, float slowPct = 0f, bool isSkill = false)
+	public void ReceiveDamage(float rawDamage, bool isMagic, IHybridCombatTarget attacker, float pctPen = 0f, bool applyAntiHeal = false, float slowPct = 0f, bool isSkill = false, bool attackerFromBush = false)
 	{
 		if (IsDead || rawDamage <= 0f) return;
+
+		if (attacker != null && attacker != this && attacker.TeamId != TeamId)
+			_director?.NotifyCombatHit(attacker, this, attackerFromBush);
 
 		float totalRaw = rawDamage;
 		if (attacker?.Inventory != null)
@@ -587,7 +626,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		}
 		CurrentHp -= rem;
 
-		if (rem >= 6f)
+		bool showPopups = _visibleToLocalPlayer || killer == _director;
+		if (rem >= 6f && showPopups)
 		{
 			string txt = string.IsNullOrEmpty(tag) ? $"-{(int)dmg}" : $"-{(int)dmg} ({tag})";
 			_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.4f, 0f), txt, color);
@@ -597,14 +637,16 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		{
 			_stasisCd = 25f;
 			Shield = MathF.Min(MaxHp * 0.8f, Shield + 350f);
-			_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.6f, 0f), "BĂNG SƯƠNG!", new Color(0.4f, 0.92f, 1.0f));
+			if (showPopups)
+				_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.6f, 0f), "BĂNG SƯƠNG!", new Color(0.4f, 0.92f, 1.0f));
 		}
 
 		if (!IsMonster && CurrentHp <= 0f && Inventory.HasPassive("passive_revive_angel") && _reviveCd <= 0f)
 		{
 			_reviveCd = 45f;
 			CurrentHp = MaxHp * 0.40f;
-			_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.6f, 0f), "GIÁP HỒI SINH!", new Color(1.0f, 0.88f, 0.3f));
+			if (showPopups)
+				_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.6f, 0f), "GIÁP HỒI SINH!", new Color(1.0f, 0.88f, 0.3f));
 			return;
 		}
 
@@ -634,7 +676,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		float real = amount * mult;
 		CurrentHp = MathF.Min(MaxHp, CurrentHp + real);
 		HealingDone += (int)real;
-		_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.5f, 0f), $"+{(int)real} HP", new Color(0.28f, 0.96f, 0.48f));
+		if (_visibleToLocalPlayer)
+			_director?.SpawnFloatingText(GlobalPosition + new Vector3(0f, 2.5f, 0f), $"+{(int)real} HP", new Color(0.28f, 0.96f, 0.48f));
 	}
 
 	public void ApplySlow(float factor, float duration)
@@ -698,11 +741,12 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 		var visor = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 		visor.Mesh = new BoxMesh { Size = new Vector3(0.52f, 0.16f, 0.28f) };
-		visor.MaterialOverride = new StandardMaterial3D
+		_visorMat = new StandardMaterial3D
 		{
 			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
 			AlbedoColor = IsMonster ? new Color(1f, 0.25f, 0.2f) : new Color(0.95f, 0.98f, 1f)
 		};
+		visor.MaterialOverride = _visorMat;
 		visor.Position = new Vector3(0f, 1.30f, 0.38f);
 		_visualPivot.AddChild(visor);
 
@@ -768,19 +812,27 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	private void UpdateOverheadUi()
 	{
 		if (_hpBar3d != null && IsInstanceValid(_hpBar3d))
-			_hpBar3d.Scale = new Vector3(Mathf.Clamp(CurrentHp / MathF.Max(1f, MaxHp), 0.01f, 1f), 1f, 1f);
+		{
+			_hpBar3d.Visible = _visibleToLocalPlayer;
+			if (_visibleToLocalPlayer)
+				_hpBar3d.Scale = new Vector3(Mathf.Clamp(CurrentHp / MathF.Max(1f, MaxHp), 0.01f, 1f), 1f, 1f);
+		}
 		if (_shieldBar3d != null && IsInstanceValid(_shieldBar3d))
 		{
-			_shieldBar3d.Visible = Shield > 1f;
+			_shieldBar3d.Visible = _visibleToLocalPlayer && Shield > 1f;
 			if (_shieldBar3d.Visible)
 				_shieldBar3d.Scale = new Vector3(Mathf.Clamp(Shield / MathF.Max(1f, MaxHp), 0.05f, 1f), 1f, 1f);
 		}
 		if (_overheadLabel != null && IsInstanceValid(_overheadLabel))
 		{
-			string role = IsMonster ? "QUÁI" : Inventory.GetRoleCode();
-			string streak = KillStreak >= 2 ? $" [🔥{KillStreak}]" : "";
-			string ah = _antiHealTimer > 0f ? " [💔]" : "";
-			_overheadLabel.Text = $"[{role}] {DisplayName}{streak}{ah}";
+			_overheadLabel.Visible = _visibleToLocalPlayer;
+			if (_visibleToLocalPlayer)
+			{
+				string role = IsMonster ? "QUÁI" : Inventory.GetRoleCode();
+				string streak = KillStreak >= 2 ? $" [🔥{KillStreak}]" : "";
+				string ah = _antiHealTimer > 0f ? " [💔]" : "";
+				_overheadLabel.Text = $"[{role}] {DisplayName}{streak}{ah}";
+			}
 		}
 	}
 }

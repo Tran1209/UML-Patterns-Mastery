@@ -243,6 +243,13 @@ public sealed class MatchTelemetryState
 		CurrentMp = Math.Max(0f, CurrentMp - amount);
 	}
 
+	public void RestoreMp(float amount)
+	{
+		if (amount <= 0f || !IsHeroAlive) return;
+		CurrentMp = Math.Min(MaxMp, CurrentMp + amount);
+		TelemetryChanged?.Invoke();
+	}
+
 	public void RecordDamageDealt(int dmg, bool isSkill)
 	{
 		if (dmg <= 0) return;
@@ -300,46 +307,86 @@ public sealed class MatchTelemetryState
 
 	public void AddHybridConsumableToBackpack(string itemId, string displayName, int qty)
 	{
-		if (qty <= 0) return;
-		string iconPath = itemId switch
+		if (qty <= 0 || string.IsNullOrWhiteSpace(itemId)) return;
+
+		// Gop stack vao vat pham tuong duong neu da co san trong tui/Dai Tiep Te (tranh trung o Hotbar)
+		string aliasId = itemId.ToLowerInvariant() switch
 		{
-			"con_heal_scroll" => "res://assets/ui/icons/items/big_hp_potion.png",
-			"con_speed_scroll" => "res://assets/ui/icons/items/speed_charm.png",
-			"con_shield_ward" => "res://assets/ui/icons/items/tactical_scroll.png",
-			"con_stealth_pot" => "res://assets/ui/icons/items/mana_potion.png",
-			"big_hp_potion" => "res://assets/ui/icons/items/big_hp_potion.png",
-			"speed_charm" => "res://assets/ui/icons/items/speed_charm.png",
-			"tactical_scroll" => "res://assets/ui/icons/items/tactical_scroll.png",
-			_ => "res://assets/ui/icons/items/mana_potion.png"
+			"con_heal_scroll" => "big_hp_potion",
+			"con_mana_potion" => "mana_potion",
+			"con_speed_scroll" => "speed_charm",
+			"con_tactical_scroll" => "tactical_scroll",
+			_ => null
 		};
-		string desc = itemId switch
-		{
-			"con_heal_scroll" => "Hồi ngay 280 HP và tăng 15% tốc chạy trong 1.5s.",
-			"con_speed_scroll" => "Tăng 40% tốc độ di chuyển trong 4 giây.",
-			"con_shield_ward" => "Tạo lớp khiên chắn hấp thụ 320 sát thương.",
-			"con_stealth_pot" => "Ngụy trang tàng hình và tăng 25% tốc chạy trong 3.5s.",
-			_ => "Vật phẩm tiêu hao nhặt trong trận."
-		};
-		MatchItemStack existing = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
+
+		MatchItemStack existing = Backpack.FirstOrDefault(b =>
+			string.Equals(b.ItemId, itemId, StringComparison.OrdinalIgnoreCase) ||
+			(aliasId != null && string.Equals(b.ItemId, aliasId, StringComparison.OrdinalIgnoreCase)));
+
 		if (existing != null)
 		{
 			existing.Quantity += qty;
+			EnsureOnHotbar(existing);
 		}
 		else if (Backpack.Count < UnlockedBackpackSlots)
 		{
-			var added = new MatchItemStack(itemId, displayName, "Consumable", ItemRarity.Uncommon, desc, 10f, qty, iconPath, true, HiddenItemTag.Consumable);
-			Backpack.Add(added);
-			for (int i = 0; i < HotbarSlotCount; i++)
+			string key = itemId.ToLowerInvariant();
+			string iconPath = key switch
 			{
-				if (HotbarSlots[i] == null)
-				{
-					HotbarSlots[i] = added;
-					break;
-				}
-			}
+				"con_heal_scroll" or "big_hp_potion" => "res://assets/ui/icons/items/big_hp_potion.png",
+				"con_mana_potion" or "mana_potion" => "res://assets/ui/icons/items/mana_potion.png",
+				"con_speed_scroll" or "speed_charm" => "res://assets/ui/icons/items/speed_charm.png",
+				"con_shield_ward" or "con_tactical_scroll" or "tactical_scroll" => "res://assets/ui/icons/items/tactical_scroll.png",
+				"con_stealth_pot" => "res://assets/ui/icons/items/rune_cloak.png",
+				_ => "res://assets/ui/icons/items/big_hp_potion.png"
+			};
+			string desc = key switch
+			{
+				"con_heal_scroll" or "big_hp_potion" => "Hồi ngay 280 HP và tăng 15% tốc chạy trong 1.5s.",
+				"con_mana_potion" or "mana_potion" => "Hồi ngay 60 MP tức thì và giảm 2s hồi chiêu kỹ năng Q/E/R.",
+				"con_speed_scroll" or "speed_charm" => "Cuộn chiến thuật tăng 40% tốc độ di chuyển trong 4.5 giây.",
+				"con_shield_ward" => "Tạo lớp Giáp Ảo (khiên chắn) hấp thụ 340 sát thương.",
+				"con_tactical_scroll" or "tactical_scroll" => "Hồi 150 HP + 35 MP, tạo 180 Giáp Ảo, +25% Tốc chạy & -3s hồi chiêu.",
+				"con_stealth_pot" => "Ngụy trang tàng hình và tăng 25% tốc chạy trong 3.5s.",
+				_ => "Vật phẩm phụ trợ nhặt từ rương trong trận."
+			};
+			ItemRarity rarity = key switch
+			{
+				"con_tactical_scroll" or "tactical_scroll" or "con_stealth_pot" => ItemRarity.Epic,
+				"con_speed_scroll" or "speed_charm" or "con_shield_ward" => ItemRarity.Rare,
+				_ => ItemRarity.Uncommon
+			};
+			float cdSec = key switch
+			{
+				"con_tactical_scroll" or "tactical_scroll" or "con_stealth_pot" => 16f,
+				"con_shield_ward" => 14f,
+				"con_speed_scroll" or "speed_charm" => 12f,
+				_ => 10f
+			};
+
+			var added = new MatchItemStack(itemId, displayName, "Consumable", rarity, desc, cdSec, qty, iconPath, true, HiddenItemTag.Consumable);
+			Backpack.Add(added);
+			EnsureOnHotbar(added);
 		}
 		ItemsLooted += qty;
 		InventoryUpdated?.Invoke();
+	}
+
+	private void EnsureOnHotbar(MatchItemStack stack)
+	{
+		if (stack == null) return;
+		for (int i = 0; i < HotbarSlotCount; i++)
+		{
+			if (HotbarSlots[i] == stack) return;
+		}
+		for (int i = 0; i < HotbarSlotCount; i++)
+		{
+			if (HotbarSlots[i] == null)
+			{
+				HotbarSlots[i] = stack;
+				return;
+			}
+		}
 	}
 
 	public void SyncLiveGameplayState(
@@ -702,30 +749,36 @@ public sealed class MatchTelemetryState
 			if (!IsGameplayDriven) HealHero(healAmt);
 			feedback = $"Dùng {stack.Name}: +{healAmt} HP!";
 		}
-		else if (stack.ItemId == "tactical_scroll")
+		else if (stack.ItemId == "mana_potion" || stack.ItemId == "con_mana_potion")
 		{
-			int healAmt = IsGameplayDriven ? 140 : 35;
-			if (!IsGameplayDriven) HealHero(healAmt);
+			if (!IsGameplayDriven) CurrentMp = Math.Min(MaxMp, CurrentMp + 60f);
 			feedback = IsGameplayDriven
-				? $"Dùng {stack.Name}: +{healAmt} HP & -3s hồi chiêu!"
-				: $"Dùng {stack.Name}: +{healAmt} HP!";
+				? $"Dùng {stack.Name}: +60 MP & -2s hồi chiêu!"
+				: $"Dùng {stack.Name}: +60 MP!";
+		}
+		else if (stack.ItemId == "tactical_scroll" || stack.ItemId == "con_tactical_scroll")
+		{
+			int healAmt = IsGameplayDriven ? 150 : 35;
+			if (!IsGameplayDriven)
+			{
+				HealHero(healAmt);
+				CurrentMp = Math.Min(MaxMp, CurrentMp + 35f);
+			}
+			feedback = IsGameplayDriven
+				? $"Kích hoạt {stack.Name}: +150 HP, +35 MP, +180 Giáp Ảo, +25% Tốc chạy!"
+				: $"Dùng {stack.Name}: +{healAmt} HP & +35 MP!";
 		}
 		else if (stack.ItemId == "con_shield_ward")
 		{
-			feedback = $"Kích hoạt {stack.Name}: +320 Khiên!";
+			feedback = $"Kích hoạt {stack.Name}: +340 Giáp Ảo!";
 		}
 		else if (stack.ItemId == "con_speed_scroll" || stack.ItemId == "speed_charm")
 		{
-			feedback = $"Kích hoạt {stack.Name}: +40% Tốc chạy!";
+			feedback = $"Kích hoạt {stack.Name}: +40% Tốc chạy (4.5s)!";
 		}
 		else if (stack.ItemId == "con_stealth_pot")
 		{
 			feedback = $"Kích hoạt {stack.Name}: Ngụy trang & +25% Tốc chạy!";
-		}
-		else if (stack.ItemId == "mana_potion")
-		{
-			CurrentMp = Math.Min(MaxMp, CurrentMp + 50f);
-			feedback = $"Dùng {stack.Name}: +50 MP!";
 		}
 		else
 		{

@@ -10,12 +10,16 @@ public partial class HpMpOrbView : Control
 {
 	private float _hpRatio = 1f;
 	private float _mpRatio = 1f;
+	private float _shieldRatio;
+	private int _shieldAmt;
 	private string _text = "120 | 100";
 
-	public void SetValues(int hp, int maxHp, float mp, float maxMp)
+	public void SetValues(int hp, int maxHp, float mp, float maxMp, int shield = 0)
 	{
 		_hpRatio = maxHp > 0 ? Mathf.Clamp((float)hp / maxHp, 0f, 1f) : 0f;
 		_mpRatio = maxMp > 0 ? Mathf.Clamp(mp / maxMp, 0f, 1f) : 0f;
+		_shieldAmt = shield > 0 ? shield : 0;
+		_shieldRatio = maxHp > 0 && shield > 0 ? Mathf.Clamp((float)shield / maxHp, 0f, 1f) : 0f;
 		_text = $"{hp} | {(int)mp}";
 		QueueRedraw();
 	}
@@ -53,6 +57,11 @@ public partial class HpMpOrbView : Control
 		}
 
 		DrawLine(new Vector2(center.X, center.Y - radius + 2f), new Vector2(center.X, center.Y + radius - 2f), new Color(0.86f, 0.74f, 0.45f, 0.65f), 1.5f);
+		if (_shieldAmt > 0)
+		{
+			float sweep = Mathf.Tau * Mathf.Clamp(_shieldRatio, 0.12f, 1f);
+			DrawArc(center, radius - 1.5f, -Mathf.Pi * 0.5f, -Mathf.Pi * 0.5f + sweep, 32, new Color(0.62f, 0.92f, 1.0f, 0.95f), 3.0f, true);
+		}
 		DrawCircle(center + new Vector2(-radius * 0.32f, -radius * 0.32f), radius * 0.16f, new Color(1f, 1f, 1f, 0.11f));
 
 		Font font = ThemeDB.FallbackFont;
@@ -61,6 +70,14 @@ public partial class HpMpOrbView : Control
 			Vector2 ts = font.GetStringSize(_text, HorizontalAlignment.Center, -1, 10);
 			DrawStringOutline(font, new Vector2(center.X - ts.X * 0.5f, center.Y + ts.Y * 0.3f), _text, HorizontalAlignment.Left, -1, 10, 3, new Color(0f, 0f, 0f, 0.85f));
 			DrawString(font, new Vector2(center.X - ts.X * 0.5f, center.Y + ts.Y * 0.3f), _text, HorizontalAlignment.Left, -1, 10, Colors.White);
+
+			if (_shieldAmt > 0)
+			{
+				string stxt = $"+{_shieldAmt}";
+				Vector2 ss = font.GetStringSize(stxt, HorizontalAlignment.Center, -1, 9);
+				DrawStringOutline(font, new Vector2(center.X - ss.X * 0.5f, center.Y - radius * 0.36f), stxt, HorizontalAlignment.Left, -1, 9, 3, new Color(0f, 0f, 0f, 0.9f));
+				DrawString(font, new Vector2(center.X - ss.X * 0.5f, center.Y - radius * 0.36f), stxt, HorizontalAlignment.Left, -1, 9, new Color(0.68f, 0.95f, 1.0f));
+			}
 		}
 	}
 }

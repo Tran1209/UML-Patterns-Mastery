@@ -635,10 +635,15 @@ public partial class HybridZeroStopOverlay : Control
 			hb.AddThemeConstantOverride("separation", 6);
 			row.AddChild(hb);
 
+			string detailLine = d.Category == "CONSUMABLE"
+				? HybridItemDatabase.GetPassiveDescription(d.PassiveId)
+				: HybridItemDatabase.SummarizeStats(d.Stats);
+			string stackPart = inst.StackCount > 1 ? $" x{inst.StackCount}" : "";
+
 			var lbl = new Label
 			{
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
-				Text = $"{(isRec ? "▲ ĐỀ CỬ " : "")}[T{d.Tier}] {d.Name}\n{HybridItemDatabase.SummarizeStats(d.Stats)}",
+				Text = $"{(isRec ? "▲ ĐỀ CỬ " : "")}[T{d.Tier}] {d.Name}{stackPart}\n{detailLine}",
 				Modulate = isRec ? new Color(0.42f, 0.98f, 0.62f) : HybridItemDatabase.GetTierColor(d.Tier).Lightened(0.25f)
 			};
 			lbl.AddThemeFontSizeOverride("font_size", 11);
@@ -655,6 +660,16 @@ public partial class HybridZeroStopOverlay : Control
 						_activeContainer.SwapItem(uid, _inv);
 				};
 				hb.AddChild(btnSwap);
+			}
+			else
+			{
+				var btnPick = new Button { Text = "Nhặt", FocusMode = FocusModeEnum.None };
+				btnPick.AddThemeFontSizeOverride("font_size", 11);
+				btnPick.Pressed += () =>
+				{
+					_director?.PickConsumablesFromActiveContainer();
+				};
+				hb.AddChild(btnPick);
 			}
 
 			if (_activeContainer.CanSalvageItem(inst, _inv))

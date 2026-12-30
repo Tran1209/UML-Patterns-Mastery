@@ -290,7 +290,7 @@ public partial class ArenaHud : CanvasLayer
 		_bannerTier1Lbl.Text = $"{(_telemetry.IsZoneShrinking ? "Zone shrinking" : "Safe area shrinks in")} [{_telemetry.FormatShrinkTime()}]     |     [{_telemetry.PlayersAlive:00}] Players Remaining";
 		_bannerTier2Lbl.Text = $"Circle #{_telemetry.CurrentCircle}     |     Kills: [{_telemetry.PersonalKills}]";
 
-		_hpMpOrb.SetValues(_telemetry.CurrentHp, _telemetry.MaxHp, _telemetry.CurrentMp, _telemetry.MaxMp);
+		_hpMpOrb.SetValues(_telemetry.CurrentHp, _telemetry.MaxHp, _telemetry.CurrentMp, _telemetry.MaxMp, _telemetry.ShieldAmount);
 		_heroLvLbl.Text = $"Lv.{_telemetry.HeroLevel}";
 		_heroNameLbl.Text = _telemetry.SquadMembers.Count > 0 ? _telemetry.SquadMembers[0].Name : "Player";
 
