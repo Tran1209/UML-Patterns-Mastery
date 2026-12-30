@@ -48,9 +48,9 @@ public partial class HeroSelectController : BaseUiScreenController
 	private readonly List<Label> _skillShortLabels = new();
 	private readonly List<Panel[]> _statRowSegments = new();
 
-	private StyleBoxFlat _classCardNormalStyle;
-	private StyleBoxFlat _classCardHoverStyle;
-	private StyleBoxFlat _classCardActiveStyle;
+	private StyleBox _classCardNormalStyle;
+	private StyleBox _classCardHoverStyle;
+	private StyleBox _classCardActiveStyle;
 	private StyleBoxFlat _segFilledStyle;
 	private StyleBoxFlat _segEmptyStyle;
 
@@ -142,21 +142,33 @@ public partial class HeroSelectController : BaseUiScreenController
 
 	private void BuildCachedStyles()
 	{
-		_classCardNormalStyle = UiStyleFactory.CreateFlatBox(
-			new Color(0.0862745f, 0.129412f, 0.231373f, 0.92f),
-			new Color(0.380392f, 0.466667f, 0.631373f, 0.85f),
-			2, 12, marginH: 12, marginV: 10, shadowSize: 4);
+		Texture2D normalTex = GD.Load<Texture2D>("res://assets/ui/frames/frame_menu_btn_normal.png");
+		Texture2D hoverTex = GD.Load<Texture2D>("res://assets/ui/frames/frame_menu_btn_hover.png");
 
-		_classCardHoverStyle = UiStyleFactory.CreateFlatBox(
-			new Color(0.129412f, 0.192157f, 0.337255f, 0.96f),
-			new Color(0.952941f, 0.788235f, 0.411765f, 1f),
-			2, 12, marginH: 12, marginV: 10);
-
-		_classCardActiveStyle = UiStyleFactory.CreateFlatBox(
-			new Color(0.160784f, 0.239216f, 0.415686f, 0.98f),
-			new Color(0.992157f, 0.886275f, 0.486275f, 1f),
-			3, 12, marginH: 12, marginV: 10,
-			shadowSize: 7, shadowColor: new Color(0.952941f, 0.788235f, 0.411765f, 0.38f), shadowOffset: Vector2.Zero);
+		if (normalTex != null && hoverTex != null)
+		{
+			_classCardNormalStyle = CreateOrnateFrameStyle(normalTex, 28f, 24f, 14f, 10f);
+			_classCardHoverStyle = CreateOrnateFrameStyle(hoverTex, 28f, 24f, 14f, 10f);
+			var activeStyle = CreateOrnateFrameStyle(hoverTex, 28f, 24f, 14f, 10f);
+			activeStyle.ModulateColor = new Color(1.08f, 1.04f, 0.94f, 1f);
+			_classCardActiveStyle = activeStyle;
+		}
+		else
+		{
+			_classCardNormalStyle = UiStyleFactory.CreateFlatBox(
+				new Color(0.0509804f, 0.0823529f, 0.160784f, 0.82f),
+				new Color(0.588235f, 0.486275f, 0.282353f, 0.72f),
+				2, 10, marginH: 12, marginV: 10, shadowSize: 8);
+			_classCardHoverStyle = UiStyleFactory.CreateFlatBox(
+				new Color(0.105882f, 0.164706f, 0.301961f, 0.92f),
+				new Color(0.952941f, 0.788235f, 0.411765f, 1f),
+				2, 10, marginH: 12, marginV: 10, shadowSize: 10);
+			_classCardActiveStyle = UiStyleFactory.CreateFlatBox(
+				new Color(0.12549f, 0.196078f, 0.352941f, 0.95f),
+				new Color(0.992157f, 0.886275f, 0.486275f, 1f),
+				2, 10, marginH: 12, marginV: 10,
+				shadowSize: 12, shadowColor: new Color(0.952941f, 0.788235f, 0.411765f, 0.36f), shadowOffset: Vector2.Zero);
+		}
 
 		_segFilledStyle = UiStyleFactory.CreateFlatBox(
 			new Color(0.952941f, 0.768627f, 0.282353f, 1f), Colors.Transparent, 0, 3);
@@ -186,6 +198,22 @@ public partial class HeroSelectController : BaseUiScreenController
 		}
 
 		SelectSkillPreview(hero, 0);
+	}
+
+	private static StyleBoxTexture CreateOrnateFrameStyle(Texture2D tex, float texMarginH, float texMarginV, float contentH, float contentV)
+	{
+		return new StyleBoxTexture
+		{
+			Texture = tex,
+			TextureMarginLeft = texMarginH,
+			TextureMarginRight = texMarginH,
+			TextureMarginTop = texMarginV,
+			TextureMarginBottom = texMarginV,
+			ContentMarginLeft = contentH,
+			ContentMarginRight = contentH,
+			ContentMarginTop = contentV,
+			ContentMarginBottom = contentV,
+		};
 	}
 
 	private static StyleBoxFlat CreateSkillBtnStyle(Color accent, bool isSelected)
@@ -357,8 +385,17 @@ public partial class HeroSelectController : BaseUiScreenController
 			["mode"] = GameSettings.Instance.SelectedMatchMode.ToString()
 		});
 
-		GD.Print($"[HeroSelect] Vao tran voi {hero.VietnameseName} ({HeroSelectState.Instance.CharacterName}) -> {ArenaScenePath}");
-		NavigateToScene(ArenaScenePath, "scene đấu trường", _btnEnterGame);
+		SceneLoadingRequest.PrepareMatch(
+			targetScenePath: ArenaScenePath,
+			modeDisplayName: GameSettings.Instance.SelectedMatchMode.GetDisplayName(),
+			heroDisplayName: hero.VietnameseName,
+			playerDisplayName: HeroSelectState.Instance.CharacterName,
+			mapTitle: "TÀN TÍCH AVALON • 720M",
+			totalWarriors: 12,
+			returnScenePath: LobbyScenePath);
+
+		GD.Print($"[HeroSelect] Vao tran voi {hero.VietnameseName} ({HeroSelectState.Instance.CharacterName}) -> LoadingScreen -> {ArenaScenePath}");
+		NavigateToScene(SceneLoadingRequest.LoadingScenePath, "màn hình tải bản đồ", _btnEnterGame);
 	}
 
 	private void CommitPendingName()

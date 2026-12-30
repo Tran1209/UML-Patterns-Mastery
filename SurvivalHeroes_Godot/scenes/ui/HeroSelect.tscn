@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/ui/HeroSelectController.cs" id="1_hero_ctrl"]
 [ext_resource type="Script" path="res://scripts/ui/HeroRadarChartView.cs" id="2_radar_view"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui/settings.png" id="3_icon_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/backgrounds/hero_select_bg.jpg" id="4_hero_select_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_card_gold.png" id="5_frame_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_normal.png" id="6_frame_cta_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_hover.png" id="7_frame_cta_h"]
 
 [sub_resource type="Environment" id="Env_hero_stage"]
 ambient_light_source = 2
@@ -119,23 +123,24 @@ corner_radius_bottom_right = 22
 corner_radius_bottom_left = 22
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_PanelNavy"]
-content_margin_left = 18.0
-content_margin_top = 16.0
+content_margin_left = 20.0
+content_margin_top = 18.0
 content_margin_right = 18.0
-content_margin_bottom = 16.0
-bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.38)
-shadow_size = 5
-shadow_offset = Vector2(0, 3)
+content_margin_bottom = 18.0
+bg_color = Color(0.0431373, 0.0705882, 0.141176, 0.78)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 0
+border_width_bottom = 1
+border_color = Color(0.890196, 0.709804, 0.341176, 0.92)
+border_blend = true
+corner_radius_top_left = 12
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.52)
+shadow_size = 16
+shadow_offset = Vector2(4, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_CrestBadge"]
 bg_color = Color(0.117647, 0.176471, 0.309804, 1)
@@ -150,39 +155,31 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_SkillDescBox"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.0509804, 0.0823529, 0.156863, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.321569, 0.419608, 0.6, 0.75)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_NameBox"]
-content_margin_left = 14.0
+content_margin_left = 12.0
 content_margin_top = 10.0
-content_margin_right = 14.0
+content_margin_right = 12.0
 content_margin_bottom = 10.0
-bg_color = Color(0.0823529, 0.12549, 0.219608, 0.95)
+bg_color = Color(0.0313726, 0.054902, 0.113725, 0.72)
 border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.38)
-shadow_size = 5
-shadow_offset = Vector2(0, 3)
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.890196, 0.709804, 0.341176, 0.78)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_NameBox"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("5_frame_card")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_NameInputNormal"]
 content_margin_left = 12.0
@@ -263,47 +260,39 @@ corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnNormal"]
-bg_color = Color(0.898039, 0.603922, 0.156863, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(0.976471, 0.87451, 0.545098, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_EnterBtnNormal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnPressed"]
-bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.952941, 0.788235, 0.411765, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="StyleBox_EnterBtnPressed"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
+modulate_color = Color(0.88, 0.82, 0.72, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_EnterBtnHover"]
-bg_color = Color(0.956863, 0.682353, 0.219608, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(1, 0.945098, 0.721569, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_EnterBtnHover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("7_frame_cta_h")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_SegFilled"]
 bg_color = Color(0.952941, 0.768627, 0.282353, 1)
@@ -461,9 +450,32 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.113725, 0.172549, 0.278431, 1)
+color = Color(0.0431373, 0.0705882, 0.141176, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_hero_select_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundDimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.027451, 0.0470588, 0.105882, 0.28)
 
 [node name="CenterSpotlightBackdrop" type="ColorRect" parent="." unique_id=1349662417]
+visible = false
 layout_mode = 1
 anchors_preset = 13
 anchor_left = 0.5
@@ -1330,6 +1342,7 @@ theme_override_font_sizes/font_size = 12
 text = "ARCHER"
 
 [node name="BtnBottomBack" type="Button" parent="." unique_id=1929858736]
+visible = false
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0

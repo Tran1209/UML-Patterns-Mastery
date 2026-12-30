@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/LoadingScreenController.cs" id="1_loading_ctrl"]
+[ext_resource type="Texture2D" path="res://assets/ui/backgrounds/login_bg.jpg" id="2_loading_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_card_gold.png" id="3_frame_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_menu_btn_normal.png" id="4_frame_btn_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_menu_btn_hover.png" id="5_frame_btn_h"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_HeaderCard"]
+content_margin_left = 34.0
+content_margin_top = 18.0
+content_margin_right = 34.0
+content_margin_bottom = 18.0
+texture = ExtResource("3_frame_card")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_BottomTray"]
+content_margin_left = 34.0
+content_margin_top = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 24.0
+texture = ExtResource("3_frame_card")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BarBg"]
+bg_color = Color(0.0313726, 0.0509804, 0.105882, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.678431, 0.52549, 0.243137, 0.88)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BarFill"]
+bg_color = Color(0.94902, 0.701961, 0.219608, 1)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(1, 0.92549, 0.65098, 0.92)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.96, 0.74, 0.26, 0.42)
+shadow_size = 6
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_BtnNormal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("4_frame_btn_n")
+texture_margin_left = 28.0
+texture_margin_top = 22.0
+texture_margin_right = 28.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_BtnHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_frame_btn_h")
+texture_margin_left = 28.0
+texture_margin_top = 22.0
+texture_margin_right = 28.0
+texture_margin_bottom = 22.0
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_loading_ctrl")
+
+[node name="SolidFallback" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0392157, 0.0627451, 0.12549, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_loading_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkVignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0235294, 0.0392157, 0.0901961, 0.52)
+
+[node name="TopHeaderPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 34.0
+offset_right = 310.0
+offset_bottom = 128.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_HeaderCard")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="TopHeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="MapTitleLabel" type="Label" parent="TopHeaderPanel/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.486275, 1)
+theme_override_colors/font_outline_color = Color(0.141176, 0.0823529, 0.0235294, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 28
+text = "TÀN TÍCH AVALON • 720M"
+horizontal_alignment = 1
+
+[node name="MatchMetaLabel" type="Label" parent="TopHeaderPanel/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.866667, 0.917647, 0.984314, 0.94)
+theme_override_font_sizes/font_size = 13
+text = "CHẾ ĐỘ ĐƠN  •  12 CHIẾN BINH  •  PHÁP SƯ"
+horizontal_alignment = 1
+
+[node name="BottomTray" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = -204.0
+offset_right = -110.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_BottomTray")
+
+[node name="TrayVBox" type="VBoxContainer" parent="BottomTray"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ProgressHeaderRow" type="HBoxContainer" parent="BottomTray/TrayVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpinnerLabel" type="Label" parent="BottomTray/TrayVBox/ProgressHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.486275, 1)
+theme_override_font_sizes/font_size = 18
+text = "◆"
+vertical_alignment = 1
+
+[node name="StageLabel" type="Label" parent="BottomTray/TrayVBox/ProgressHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.960784, 0.976471, 1, 0.96)
+theme_override_font_sizes/font_size = 15
+text = "Đang đồng bộ phòng đấu & kết nối chiến trường..."
+vertical_alignment = 1
+
+[node name="PercentLabel" type="Label" parent="BottomTray/TrayVBox/ProgressHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.486275, 1)
+theme_override_font_sizes/font_size = 18
+text = "0%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LoadProgressBar" type="ProgressBar" parent="BottomTray/TrayVBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBox_BarBg")
+theme_override_styles/fill = SubResource("StyleBox_BarFill")
+show_percentage = false
+
+[node name="TipLabel" type="Label" parent="BottomTray/TrayVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894118, 0.835294, 0.67451, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "MẸO: Núp trong bụi cỏ rìa phế tích giúp tàng hình trước kẻ địch ngoài tầm nhìn."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnFallbackBack" type="Button" parent="BottomTray/TrayVBox"]
+visible = false
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBox_BtnNormal")
+theme_override_styles/hover = SubResource("StyleBox_BtnHover")
+theme_override_styles/pressed = SubResource("StyleBox_BtnNormal")
+text = "← QUAY LẠI SẢNH"

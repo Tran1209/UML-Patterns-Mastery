@@ -766,7 +766,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	public Node3D CreatePropHpBar(Vector3 worldPos, DestructiblePropKind kind, out MeshInstance3D fillMesh)
 	{
-		var root = new Node3D { GlobalPosition = worldPos };
+		var root = new Node3D { Position = worldPos };
 		float barW = kind == DestructiblePropKind.GoldenChest ? 1.45f : 1.05f;
 
 		var bg = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -802,7 +802,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		float speed, float rangeDist, float dmg, bool isMagic, Color color,
 		bool piercing, float pctPen, bool applyAntiHeal, float slowPct, bool isSkillHit)
 	{
-		var proj = new HybridProjectile3D { GlobalPosition = origin };
+		var proj = new HybridProjectile3D { Position = origin };
 		_projectilesRoot.AddChild(proj);
 		proj.SetupBolt(GetAllTargets, attacker, teamId, dir, speed, rangeDist, dmg, isMagic, color, piercing, pctPen, applyAntiHeal, slowPct, isSkillHit, GetDestructibleProps, LookupDestructibleByColliderId);
 	}
@@ -812,7 +812,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		float delay, float dmg, bool isMagic, Color color, float slowPct,
 		float pctPen, bool applyAntiHeal, bool isSkillHit)
 	{
-		var proj = new HybridProjectile3D { GlobalPosition = new Vector3(center.X, MathF.Max(0.05f, center.Y + 0.05f), center.Z) };
+		var proj = new HybridProjectile3D { Position = new Vector3(center.X, MathF.Max(0.05f, center.Y + 0.05f), center.Z) };
 		_projectilesRoot.AddChild(proj);
 		proj.SetupAoe(GetAllTargets, attacker, teamId, radius, delay, dmg, isMagic, color, slowPct, pctPen, applyAntiHeal, isSkillHit, GetDestructibleProps);
 	}
@@ -820,6 +820,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	public void SpawnFloatingText(Vector3 pos, string txt, Color col)
 	{
 		if (_vfxRoot == null || !IsInstanceValid(_vfxRoot)) return;
+		// Cull off-screen bot/monster floating text beyond 48m to save Intel UHD draw calls & tweens
+		if (WorldPosition.DistanceSquaredTo(pos) > 48f * 48f) return;
 		var lbl = new Label3D
 		{
 			Text = txt,
@@ -827,11 +829,11 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 			FontSize = 28,
 			OutlineSize = 8,
-			GlobalPosition = pos
+			Position = pos
 		};
 		_vfxRoot.AddChild(lbl);
 		Tween tw = lbl.CreateTween();
-		tw.TweenProperty(lbl, "global_position", pos + new Vector3(0f, 1.35f, 0f), 0.75);
+		tw.TweenProperty(lbl, "position", pos + new Vector3(0f, 1.35f, 0f), 0.75);
 		tw.Parallel().TweenProperty(lbl, "modulate:a", 0.0f, 0.75);
 		tw.TweenCallback(Callable.From(lbl.QueueFree));
 	}
@@ -1237,7 +1239,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void RegisterContainer(HybridLootContainer3D container, Vector3 pos)
 	{
-		container.GlobalPosition = ClampWorldPos(new Vector3(pos.X, MathF.Max(0f, pos.Y), pos.Z));
+		container.Position = ClampWorldPos(new Vector3(pos.X, MathF.Max(0f, pos.Y), pos.Z));
 		container.ContainerDepleted += OnContainerDepleted;
 		_containersRoot.AddChild(container);
 		_containers.Add(container);

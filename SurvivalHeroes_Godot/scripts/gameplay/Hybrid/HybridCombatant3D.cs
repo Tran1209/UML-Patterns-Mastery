@@ -12,8 +12,8 @@ namespace Godot3DArena.Gameplay.Hybrid;
 /// </summary>
 public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 {
-	public const float BaseWalkSpeedMps = 7.6f;
-	public const float BaseSprintSpeedMps = 15.0f;
+	public const float BaseWalkSpeedMps = 5.4f;
+	public const float BaseSprintSpeedMps = 8.4f;
 	public const float BaseMoveStat = 330f;
 	public const float MoveSpeedTo3D = BaseWalkSpeedMps / BaseMoveStat;
 	public const float SprintMultiplier = BaseSprintSpeedMps / BaseWalkSpeedMps;
@@ -54,6 +54,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	private float _sunfireTick;
 	private float _sprintBonusTimer;
 	private float _aiThinkTimer;
+	private float _farAccumDt;
+	private int _farSkipTicks;
 	private Vector3 _aiWanderTarget;
 	private Vector3 _facingDir = Vector3.Forward;
 	private int _healCharges = 2;
@@ -77,7 +79,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		IsMonster = isMonster;
 		HomePosition = spawnPos;
 		_aiWanderTarget = spawnPos;
-		GlobalPosition = spawnPos;
+		Position = spawnPos;
 
 		Inventory = new HybridInventory(fighterId, teamId, heroClass, false);
 		Inventory.StatsRecalculated += OnStatsRecalculated;
@@ -122,6 +124,23 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	{
 		if (IsDead || _director == null) return;
 		float dt = (float)delta;
+
+		// Trick #6: Throttle off-screen distant bot/monster AI + physics (>65m from player) to save dual-core CPU
+		if (GlobalPosition.DistanceSquaredTo(_director.WorldPosition) > 65f * 65f)
+		{
+			_farAccumDt += dt;
+			_farSkipTicks++;
+			if (_farSkipTicks < 4) return;
+			dt = _farAccumDt;
+			_farAccumDt = 0f;
+			_farSkipTicks = 0;
+		}
+		else if (_farAccumDt > 0f)
+		{
+			dt += _farAccumDt;
+			_farAccumDt = 0f;
+			_farSkipTicks = 0;
+		}
 
 		TickTimersAndPassives(dt);
 

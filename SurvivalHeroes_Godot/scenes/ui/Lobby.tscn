@@ -15,25 +15,23 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui/currency_diamond.png" id="13_icon_diamond"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui/currency_token.png" id="14_icon_token"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/HeroStagePreview.tscn" id="15_hero_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_card_gold.png" id="16_frame_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_menu_btn_normal.png" id="17_frame_menu_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_menu_btn_hover.png" id="18_frame_menu_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_normal.png" id="19_frame_cta_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_hover.png" id="20_frame_cta_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_pill_gold.png" id="21_frame_pill"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_PanelNavy"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 4
-shadow_offset = Vector2(0, 2)
+[sub_resource type="StyleBoxTexture" id="StyleBox_PanelNavy"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("16_frame_card")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_AvatarCircle"]
 bg_color = Color(0.117647, 0.176471, 0.309804, 1)
@@ -73,21 +71,16 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_CurrencyPill"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
+[sub_resource type="StyleBoxTexture" id="StyleBox_CurrencyPill"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("21_frame_pill")
+texture_margin_left = 28.0
+texture_margin_top = 16.0
+texture_margin_right = 28.0
+texture_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_PlusBtn"]
 bg_color = Color(0.160784, 0.235294, 0.396078, 1)
@@ -125,56 +118,39 @@ corner_radius_top_right = 22
 corner_radius_bottom_right = 22
 corner_radius_bottom_left = 22
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_MenuBtnNormal"]
-content_margin_left = 18.0
-content_margin_top = 8.0
+[sub_resource type="StyleBoxTexture" id="StyleBox_MenuBtnNormal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
 content_margin_right = 16.0
-content_margin_bottom = 8.0
-bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.32)
-shadow_size = 3
-shadow_offset = Vector2(0, 2)
+content_margin_bottom = 10.0
+texture = ExtResource("17_frame_menu_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_MenuBtnPressed"]
-content_margin_left = 18.0
-content_margin_top = 8.0
+[sub_resource type="StyleBoxTexture" id="StyleBox_MenuBtnPressed"]
+content_margin_left = 20.0
+content_margin_top = 10.0
 content_margin_right = 16.0
-content_margin_bottom = 8.0
-bg_color = Color(0.0588235, 0.0901961, 0.164706, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+content_margin_bottom = 10.0
+texture = ExtResource("17_frame_menu_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
+modulate_color = Color(0.85, 0.85, 0.9, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_MenuBtnHover"]
-content_margin_left = 18.0
-content_margin_top = 8.0
+[sub_resource type="StyleBoxTexture" id="StyleBox_MenuBtnHover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
 content_margin_right = 16.0
-content_margin_bottom = 8.0
-bg_color = Color(0.129412, 0.192157, 0.337255, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.952941, 0.788235, 0.411765, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+content_margin_bottom = 10.0
+texture = ExtResource("18_frame_menu_h")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ChatPanel"]
 content_margin_left = 14.0
@@ -192,21 +168,16 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_ModeCard"]
-content_margin_left = 14.0
-content_margin_top = 12.0
-content_margin_right = 14.0
-content_margin_bottom = 12.0
-bg_color = Color(0.0823529, 0.12549, 0.219608, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="StyleBoxTexture" id="StyleBox_ModeCard"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("16_frame_card")
+texture_margin_left = 40.0
+texture_margin_top = 40.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ModeTabActive"]
 content_margin_left = 8.0
@@ -240,47 +211,39 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_StartBtnNormal"]
-bg_color = Color(0.898039, 0.603922, 0.156863, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(0.976471, 0.87451, 0.545098, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_StartBtnNormal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("19_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_StartBtnPressed"]
-bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.952941, 0.788235, 0.411765, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="StyleBox_StartBtnPressed"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("19_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
+modulate_color = Color(0.88, 0.82, 0.72, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_StartBtnHover"]
-bg_color = Color(0.956863, 0.682353, 0.219608, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(1, 0.945098, 0.721569, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_StartBtnHover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("20_frame_cta_h")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
 [node name="Lobby" type="Control" unique_id=709880674]
 layout_mode = 3

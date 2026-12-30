@@ -1,6 +1,7 @@
 using Godot;
 using Godot3DArena.Gameplay.Hybrid;
 using Godot3DArena.Services;
+using SurvivalHeroes.Gameplay.World;
 
 namespace Godot3DArena.UI;
 
@@ -19,6 +20,7 @@ public partial class ArenaHudHost : Node
 	private ArenaHud _hud;
 	private SettingsOverlay _settingsOverlay;
 	private HybridMatchDirector _director;
+	private Map720RuntimeOptimizer _runtimeOptimizer;
 	private Node _playtestController;
 	private Node3D _trackedHero;
 	private bool _isLeavingMatch;
@@ -34,6 +36,9 @@ public partial class ArenaHudHost : Node
 
 		_director = new HybridMatchDirector { Name = "HybridMatchDirector" };
 		_playtestController?.CallDeferred(Node.MethodName.AddChild, _director);
+
+		_runtimeOptimizer = new Map720RuntimeOptimizer { Name = "Map720RuntimeOptimizer" };
+		AddChild(_runtimeOptimizer);
 
 		_settingsOverlay = new SettingsOverlay
 		{
@@ -65,6 +70,56 @@ public partial class ArenaHudHost : Node
 			_director.Initialize(_trackedHero, _playtestController, _hud.Telemetry, WorldHalfExtent);
 			_hud.BindMatchDirector(_director);
 		}
+
+		ApplyIntelUhdMapOptimization();
+	}
+
+	private void ApplyIntelUhdMapOptimization()
+	{
+		if (_runtimeOptimizer == null || !IsInstanceValid(_runtimeOptimizer) || _playtestController == null) return;
+
+		Node map720 = _playtestController.GetNodeOrNull("Map720");
+		if (map720 != null)
+		{
+			// Mac dinh bat UltraLowPotato (6 meo toi uu may cui dep nghe); nhan F8 de doi Chuẩn / Cao ngay trong tran
+			_runtimeOptimizer.InitializeAndOptimize(map720, GraphicsQualityPreset.UltraLowPotato);
+			SyncCameraToOptimizer();
+			GD.Print($"[ArenaHudHost] Applied Map720RuntimeOptimizer ({_runtimeOptimizer.CurrentPreset}, CameraFar={_runtimeOptimizer.RecommendedCameraFar:F0}m) [F8 to cycle]");
+		}
+	}
+
+	private void SyncCameraToOptimizer()
+	{
+		if (_runtimeOptimizer == null || _playtestController == null) return;
+		Camera3D cam = _playtestController.GetNodeOrNull<Camera3D>("MobaPlaytestCamera");
+		if (cam != null)
+		{
+			cam.Far = _runtimeOptimizer.RecommendedCameraFar;
+		}
+	}
+
+	private void CycleGraphicsPreset()
+	{
+		if (_runtimeOptimizer == null || !IsInstanceValid(_runtimeOptimizer)) return;
+
+		GraphicsQualityPreset next = _runtimeOptimizer.CurrentPreset switch
+		{
+			GraphicsQualityPreset.UltraLowPotato => GraphicsQualityPreset.LowIntelUhd,
+			GraphicsQualityPreset.LowIntelUhd => GraphicsQualityPreset.High,
+			_ => GraphicsQualityPreset.UltraLowPotato
+		};
+
+		_runtimeOptimizer.SetQualityPreset(next);
+		SyncCameraToOptimizer();
+
+		string label = next switch
+		{
+			GraphicsQualityPreset.UltraLowPotato => "Siêu Nhẹ (Máy Cùi Đẹp Nghệ — Fog + BlobShadow + 3D 78%)",
+			GraphicsQualityPreset.LowIntelUhd => "Chuẩn (Intel UHD — Bóng 38m + 3D 100%)",
+			_ => "Cao (Card Rời — Đầy đủ bóng & chi tiết)"
+		};
+		GD.Print($"[ArenaHudHost] [F8] Graphics preset -> {label}");
+		_hud?.Telemetry?.AddExternalLog("GRAPHICS", $"Đồ họa [F8]: {label}", Godot3DArena.Core.MatchLogCategory.System, "#FACC15", "⚙");
 	}
 
 	private Node3D ResolveTrackedHero()
@@ -96,17 +151,25 @@ public partial class ArenaHudHost : Node
 
 	public override void _Input(InputEvent @event)
 	{
-		if (@event is InputEventKey key && key.Pressed && !key.Echo &&
-			(key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape))
+		if (@event is InputEventKey key && key.Pressed && !key.Echo)
 		{
-			if (_hud != null && _hud.TryCloseActiveOverlay())
+			if (key.Keycode == Key.F8 || key.PhysicalKeycode == Key.F8)
 			{
+				CycleGraphicsPreset();
 				GetViewport().SetInputAsHandled();
+				return;
 			}
-			else
+			if (key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape)
 			{
-				_settingsOverlay?.Toggle();
-				GetViewport().SetInputAsHandled();
+				if (_hud != null && _hud.TryCloseActiveOverlay())
+				{
+					GetViewport().SetInputAsHandled();
+				}
+				else
+				{
+					_settingsOverlay?.Toggle();
+					GetViewport().SetInputAsHandled();
+				}
 			}
 		}
 	}

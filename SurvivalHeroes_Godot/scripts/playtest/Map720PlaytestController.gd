@@ -13,13 +13,13 @@ const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
 const WORLD_SIZE_M := 720.0
 const HALF_WORLD_M := 360.0
 
-const WALK_SPEED := 7.6
-const SPRINT_SPEED := 15.0
-const DASH_SPEED := 42.0
+const WALK_SPEED := 5.4
+const SPRINT_SPEED := 8.4
+const DASH_SPEED := 26.0
 const DASH_DURATION := 0.16
 const DASH_COOLDOWN := 0.90
-const CAM_PITCH_DEG := -55.0
-const CAM_Z_RATIO := 15.0 / 22.0 # Exact ArenaGameManager offset ratio (0, +22, +15)
+const CAM_PITCH_DEG := -48.0
+const CAM_Z_RATIO := 10.8 / 13.0 # Closer Survival Heroes MOBA angle (-48 deg)
 
 const PRESET_POIS := [
 	{"key": "1", "label": "Quảng Trường (Đô thị)", "pos": Vector2(4.0, -65.0)},
@@ -40,7 +40,7 @@ var moba_cam: Camera3D = null
 var click_marker: MeshInstance3D = null
 var click_marker_timer: float = 0.0
 
-var cam_height: float = 22.0
+var cam_height: float = 13.0
 var dynamic_walk_speed: float = WALK_SPEED
 var dynamic_sprint_speed: float = SPRINT_SPEED
 var move_target: Vector3 = Vector3.ZERO
@@ -376,9 +376,9 @@ func _make_hero_mat(albedo: Color, emission_col: Color) -> StandardMaterial3D:
 func _spawn_moba_camera() -> void:
 	moba_cam = Camera3D.new()
 	moba_cam.name = "MobaPlaytestCamera"
-	moba_cam.fov = 50.0
+	moba_cam.fov = 46.0
 	moba_cam.near = 0.5
-	moba_cam.far = 450.0
+	moba_cam.far = 115.0
 	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
 	add_child(moba_cam)
 	moba_cam.current = true
@@ -629,9 +629,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if mb.pressed:
 				_set_click_move_from_mouse()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			cam_height = clampf(cam_height - 2.0, 12.0, 38.0)
+			cam_height = clampf(cam_height - 1.5, 9.0, 24.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			cam_height = clampf(cam_height + 2.0, 12.0, 38.0)
+			cam_height = clampf(cam_height + 1.5, 9.0, 24.0)
 
 
 func _set_click_move_from_mouse() -> void:

@@ -2,109 +2,106 @@
 
 [ext_resource type="Script" uid="uid://be1xjq770hoo3" path="res://scripts/ui/LoginController.cs" id="1_login_ctrl"]
 [ext_resource type="Texture2D" uid="uid://082kh2elmcwp" path="res://assets/ui/icons/ui/settings.png" id="2_icon_settings"]
+[ext_resource type="Texture2D" uid="uid://dsbgoeatoxavd" path="res://assets/ui/backgrounds/login_bg.jpg" id="3_login_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_card_gold.png" id="4_frame_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_normal.png" id="5_frame_cta_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/frame_cta_gold_hover.png" id="6_frame_cta_h"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnNormal"]
-bg_color = Color(0.0862745, 0.129412, 0.231373, 0.94)
+bg_color = Color(0.0509804, 0.0823529, 0.160784, 0.86)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
+border_color = Color(0.890196, 0.709804, 0.341176, 0.92)
+border_blend = true
 corner_radius_top_left = 23
 corner_radius_top_right = 23
 corner_radius_bottom_right = 23
 corner_radius_bottom_left = 23
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_CircleBtnHover"]
-bg_color = Color(0.137255, 0.203922, 0.352941, 0.98)
+bg_color = Color(0.105882, 0.164706, 0.301961, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.952941, 0.788235, 0.411765, 1)
+border_color = Color(0.992157, 0.866667, 0.505882, 1)
+border_blend = true
 corner_radius_top_left = 23
 corner_radius_top_right = 23
 corner_radius_bottom_right = 23
 corner_radius_bottom_left = 23
+shadow_color = Color(0.941176, 0.745098, 0.329412, 0.32)
+shadow_size = 8
+shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_LoginCard"]
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 22.0
-bg_color = Color(0.0823529, 0.12549, 0.227451, 0.96)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.85098, 0.654902, 0.290196, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 14
-shadow_offset = Vector2(0, 6)
+[sub_resource type="StyleBoxTexture" id="StyleBox_LoginCard"]
+content_margin_left = 36.0
+content_margin_top = 32.0
+content_margin_right = 36.0
+content_margin_bottom = 30.0
+texture = ExtResource("4_frame_card")
+texture_margin_left = 44.0
+texture_margin_top = 44.0
+texture_margin_right = 44.0
+texture_margin_bottom = 44.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_InputBox"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.0627451, 0.101961, 0.184314, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
+bg_color = Color(0.0352941, 0.0588235, 0.117647, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.278431, 0.352941, 0.494118, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.588235, 0.486275, 0.282353, 0.72)
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_Transparent"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitNormal"]
-bg_color = Color(0.898039, 0.603922, 0.156863, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(0.976471, 0.87451, 0.545098, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.419608, 0.231373, 0.0313726, 0.65)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_SubmitNormal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitPressed"]
-bg_color = Color(0.768627, 0.490196, 0.0941176, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.952941, 0.788235, 0.411765, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="StyleBox_SubmitPressed"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_frame_cta_n")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
+modulate_color = Color(0.88, 0.82, 0.72, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_SubmitHover"]
-bg_color = Color(0.956863, 0.682353, 0.219608, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(1, 0.945098, 0.721569, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0.956863, 0.682353, 0.219608, 0.45)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBox_SubmitHover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_frame_cta_h")
+texture_margin_left = 28.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_SocialFacebook"]
 bg_color = Color(0.0941176, 0.466667, 0.94902, 1)
@@ -168,7 +165,29 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.113725, 0.172549, 0.278431, 1)
+color = Color(0.0470588, 0.0784314, 0.152941, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="." unique_id=726592326]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_login_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundDimmer" type="ColorRect" parent="." unique_id=1797356529]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.027451, 0.0470588, 0.105882, 0.36)
 
 [node name="SettingsButton" type="Button" parent="." unique_id=1245036238]
 layout_mode = 1
