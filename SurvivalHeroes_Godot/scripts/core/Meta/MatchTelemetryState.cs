@@ -119,7 +119,7 @@ public sealed class MatchTelemetryState
 	public const int HotbarSlotCount = 6;
 	public const int UnlockedBackpackSlots = 22;
 	public const int TotalBackpackSlots = 30;
-	public const int TotalGearSlotCount = 8;
+	public const int TotalGearSlotCount = 4;
 
 	public event Action TelemetryChanged;
 	public event Action InventoryUpdated;
@@ -159,6 +159,10 @@ public sealed class MatchTelemetryState
 	public bool IsMatchEnded { get; private set; }
 	public bool IsVictory { get; private set; }
 	public int FinalRank { get; private set; } = 1;
+	public int RewardGold { get; private set; }
+	public int RewardTokens { get; private set; }
+	public float RewardExpPercent { get; private set; }
+	public int RewardLevelsGained { get; private set; }
 	public int BaseAttackDamage { get; private set; } = 25;
 	public int BaseDefense { get; private set; } = 10;
 	public float HeroMoveSpeed { get; private set; } = 7.6f;
@@ -292,11 +296,21 @@ public sealed class MatchTelemetryState
 		AddLog("ELIMINATION", $"Bạn hạ gục {victimName} [{weaponLabel}]", MatchLogCategory.Eliminations, "#FBBF24", "⚔");
 	}
 
-	public void SetMatchOutcome(bool victory, int rank)
+	public void SetMatchOutcome(
+		bool victory,
+		int rank,
+		int rewardGold = 0,
+		int rewardTokens = 0,
+		float rewardExpPercent = 0f,
+		int rewardLevelsGained = 0)
 	{
 		IsMatchEnded = true;
 		IsVictory = victory;
 		FinalRank = rank;
+		RewardGold = Math.Max(0, rewardGold);
+		RewardTokens = Math.Max(0, rewardTokens);
+		RewardExpPercent = MathF.Max(0f, rewardExpPercent);
+		RewardLevelsGained = Math.Max(0, rewardLevelsGained);
 		TelemetryChanged?.Invoke();
 	}
 
@@ -455,6 +469,10 @@ public sealed class MatchTelemetryState
 		IsMatchEnded = false;
 		IsVictory = false;
 		FinalRank = 1;
+		RewardGold = 0;
+		RewardTokens = 0;
+		RewardExpPercent = 0f;
+		RewardLevelsGained = 0;
 		ShieldAmount = 0;
 		LiveHybridEquippedCount = 0;
 		RadarBlips.Clear();
@@ -485,7 +503,7 @@ public sealed class MatchTelemetryState
 		CurrentHp = MaxHp;
 		BaseAttackDamage = 25 + Math.Max(aether.PhysicalDamage, aether.MagicDamage);
 		BaseDefense = 10;
-		CritRatePct = 12 + aether.CritChancePct;
+		CritRatePct = 12 + (int)MathF.Round(aether.CritChancePct);
 		ArmorMitigPct = 15 + BaseDefense;
 		HeroMoveSpeed = 7.6f * (1f + aether.MoveSpeedPct / 100f);
 

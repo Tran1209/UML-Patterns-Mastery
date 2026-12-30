@@ -567,10 +567,10 @@ public partial class AetherCircuitController : BaseUiScreenController
 
 		if (_valMagicDmg != null) _valMagicDmg.Text = $"+{stats.MagicDamage}";
 		if (_valPhysDmg != null) _valPhysDmg.Text = $"+{stats.PhysicalDamage}";
-		if (_valCooldown != null) _valCooldown.Text = $"+{stats.CooldownReductionPct}%";
+		if (_valCooldown != null) _valCooldown.Text = $"+{stats.CooldownReductionPct:0.#}%";
 		if (_valMaxHp != null) _valMaxHp.Text = $"+{stats.MaxHp}";
-		if (_valCrit != null) _valCrit.Text = $"+{stats.CritChancePct}%";
-		if (_valMoveSpeed != null) _valMoveSpeed.Text = $"+{stats.MoveSpeedPct}%";
+		if (_valCrit != null) _valCrit.Text = $"+{stats.CritChancePct:0.#}%";
+		if (_valMoveSpeed != null) _valMoveSpeed.Text = $"+{stats.MoveSpeedPct:0.#}%";
 	}
 
 	private async void OnCraftGemPressed()

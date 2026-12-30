@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Godot3DArena.Core;
 using Godot3DArena.Core.Hybrid;
+using Godot3DArena.Services;
 
 namespace Godot3DArena.Gameplay.Hybrid;
 
@@ -50,6 +51,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	private HeroClassType _playerClass = HeroClassType.Mage;
 	private bool _playerDead;
 	private bool _matchEnded;
+	private bool _matchRewardsGranted;
 	private int _playerKills;
 	private int _playerKillStreak;
 
@@ -65,6 +67,13 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	private float _magicBarrierCd;
 	private float _sunfireTick;
 	private float _sprintBonusTimer;
+	private string _activeAetherCoreId = "set_day_chuyen";
+	private float _aetherShieldCoreCd;
+	private float _aetherChainCoreCd;
+	private float _aetherFireCoreCd;
+	private bool _lastPlayerAttackWasBasic;
+	private bool _lastPlayerAttackWasCrit;
+	private bool _inAetherCoreProc;
 	private float _airdropTimer = 22f;
 	private float _syncTimer;
 	private int _nextBotUid = 10;
@@ -144,6 +153,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	public void StartNewMatch()
 	{
 		_matchEnded = false;
+		_matchRewardsGranted = false;
 		_playerDead = false;
 		_playerKills = 0;
 		_playerKillStreak = 0;
@@ -194,6 +204,20 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			Inventory.EquipmentChanged += SyncEquippedGearToTelemetry;
 		}
 		Inventory.Reset(_playerClass, 550);
+
+		// Doc trang Mach Aether dang kich hoat & noi 3 Loi chien dau (Set Day Chuyen / Hoa Bao No / Khien Aether)
+		AetherPageData activeAetherPage = AetherCircuitState.Instance.GetWorkingCopy(AetherCircuitState.Instance.ActivePageIndex);
+		_activeAetherCoreId = activeAetherPage?.CoreId ?? "set_day_chuyen";
+		_aetherShieldCoreCd = 0f;
+		_aetherChainCoreCd = 0f;
+		_aetherFireCoreCd = 0f;
+		_lastPlayerAttackWasBasic = false;
+		_lastPlayerAttackWasCrit = false;
+		_inAetherCoreProc = false;
+
+		AetherTotalStats aetherStats = AetherCircuitState.Instance.CalculateStats(activeAetherPage);
+		AetherCoreDefinition coreDef = AetherCircuitState.Instance.GetCoreById(_activeAetherCoreId);
+		GD.Print($"[HybridMatchDirector] Aether active: {activeAetherPage?.PageName} ({coreDef?.Title}) | +HP={aetherStats.MaxHp}, +ATK={aetherStats.PhysicalDamage}, +AP={aetherStats.MagicDamage}, +Crit={aetherStats.CritChancePct:0.#}%, +CDR={aetherStats.CooldownReductionPct:0.#}%, +MS={aetherStats.MoveSpeedPct:0.#}%");
 
 		MaxHp = Inventory.GetStat("MAX_HP", 600f);
 		CurrentHp = MaxHp;
@@ -268,6 +292,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		_stasisCd = MathF.Max(0f, _stasisCd - dt);
 		_reviveCd = MathF.Max(0f, _reviveCd - dt);
 		_sprintBonusTimer = MathF.Max(0f, _sprintBonusTimer - dt);
+		_aetherChainCoreCd = MathF.Max(0f, _aetherChainCoreCd - dt);
+		_aetherFireCoreCd = MathF.Max(0f, _aetherFireCoreCd - dt);
 
 		_bushStealth.Tick(dt);
 		_playerBushPatchId = _bushStealth.GetBushPatchId(WorldPosition);
@@ -322,6 +348,23 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void TickPlayerPassives(float dt)
 	{
+		// Loi Mach Aether: Khien Aether — moi 12 giay tao lop giap hap thu 15% mau toi da
+		if (string.Equals(_activeAetherCoreId, "khien_aether", StringComparison.OrdinalIgnoreCase))
+		{
+			_aetherShieldCoreCd -= dt;
+			if (_aetherShieldCoreCd <= 0f)
+			{
+				_aetherShieldCoreCd = 12f;
+				float aetherShield = MaxHp * 0.15f;
+				if (Shield < aetherShield)
+				{
+					Shield = aetherShield;
+					SpawnUpgradeRingVfx(WorldPosition, new Color(0.42f, 0.90f, 1.0f));
+					SpawnFloatingText(WorldPosition + new Vector3(0f, 2.6f, 0f), $"🛡 KHIÊN AETHER (+{(int)aetherShield})", new Color(0.45f, 0.92f, 1.0f));
+				}
+			}
+		}
+
 		if (Inventory.HasPassive("passive_magic_barrier"))
 		{
 			_magicBarrierCd -= dt;
@@ -389,6 +432,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		float dmg = isMagic ? (atk * 0.55f + mp * 0.75f) : atk;
 		bool isCrit = _rng.NextDouble() < Inventory.GetStat("CRIT_RATE", 0f);
 		if (isCrit) dmg *= 1.75f;
+		_lastPlayerAttackWasBasic = true;
+		_lastPlayerAttackWasCrit = isCrit;
 
 		float pen = Inventory.HasPassive("passive_armor_pen_35") ? 0.35f : 0f;
 		bool antiHeal = Inventory.HasPassive("passive_anti_heal_40");
@@ -433,6 +478,8 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 		_playerStealthTimer = 0f;
 		_sprintBonusTimer = 2.5f;
+		_lastPlayerAttackWasBasic = false;
+		_lastPlayerAttackWasCrit = false;
 
 		Vector3 aimDir = GetPlayerAimDirection3D();
 		FacePlayerToward(aimDir);
@@ -670,7 +717,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			string killerName = killer?.DisplayName ?? (string.IsNullOrEmpty(tag) ? "Vòng Bo" : tag);
 			KillFeedPushed?.Invoke(killerName, _playerName, string.IsNullOrEmpty(tag) ? "Kỹ Năng" : tag);
 			_telemetry?.AddExternalLog("ELIMINATED", $"Bạn đã bị hạ bởi {killerName} (Hạng #{rank})", MatchLogCategory.Eliminations, "#F87171", "☠");
-			_telemetry?.SetMatchOutcome(false, rank);
+			GrantEndOfMatchRewards(false, rank);
 			SyncTelemetryToHud();
 			MatchEnded?.Invoke(false, rank, _playerKills);
 		}
@@ -768,6 +815,76 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	public void NotifyCombatHit(IHybridCombatTarget attacker, IHybridCombatTarget victim, bool firedFromBush = false)
 	{
 		_bushStealth.NotifyCombatHit(attacker, victim, firedFromBush);
+
+		if (attacker == this && victim != null && victim != this && victim.TeamId != TeamId && !_inAetherCoreProc && !_playerDead && !_matchEnded)
+		{
+			TriggerAetherCoreOnHit(victim);
+		}
+	}
+
+	private void TriggerAetherCoreOnHit(IHybridCombatTarget primaryVictim)
+	{
+		_inAetherCoreProc = true;
+		try
+		{
+			// 1. Loi Set Day Chuyen: danh thuong lan tia set sang toi da 2 muc tieu gan ke (<= 7.5m)
+			if (_lastPlayerAttackWasBasic &&
+				_aetherChainCoreCd <= 0f &&
+				string.Equals(_activeAetherCoreId, "set_day_chuyen", StringComparison.OrdinalIgnoreCase))
+			{
+				_aetherChainCoreCd = 0.45f;
+				Vector3 origin = primaryVictim.WorldPosition;
+				float chainDmg = MathF.Max(18f, (Inventory.GetStat("ATTACK", 50f) * 0.35f + Inventory.GetStat("MAGIC_POWER", 0f) * 0.40f));
+				IReadOnlyList<IHybridCombatTarget> all = GetAllTargets();
+				var candidates = new List<(IHybridCombatTarget Target, float DistSq)>();
+				for (int i = 0; i < all.Count; i++)
+				{
+					IHybridCombatTarget t = all[i];
+					if (t == null || t == this || t == primaryVictim || !t.IsAlive || t.TeamId == TeamId) continue;
+					float d2 = origin.DistanceSquaredTo(t.WorldPosition);
+					if (d2 <= 7.5f * 7.5f)
+						candidates.Add((t, d2));
+				}
+				candidates.Sort((a, b) => a.DistSq.CompareTo(b.DistSq));
+				int hits = Math.Min(2, candidates.Count);
+				for (int i = 0; i < hits; i++)
+				{
+					IHybridCombatTarget bounced = candidates[i].Target;
+					bounced.ReceiveDamage(chainDmg, true, this, 0f, false, 0f, true, _playerInBush);
+					SpawnUpgradeRingVfx(bounced.WorldPosition, new Color(0.45f, 0.85f, 1.0f));
+				}
+				if (hits > 0)
+				{
+					SpawnFloatingText(origin + new Vector3(0f, 2.5f, 0f), $"⚡ SÉT LAN x{hits}", new Color(0.55f, 0.90f, 1.0f));
+				}
+			}
+
+			// 2. Loi Hoa Bao No: don chi mang tao vu no lua gay sat thuong vung (ban kinh 3.4m)
+			if (_lastPlayerAttackWasCrit &&
+				_aetherFireCoreCd <= 0f &&
+				string.Equals(_activeAetherCoreId, "hoa_bao_no", StringComparison.OrdinalIgnoreCase))
+			{
+				_aetherFireCoreCd = 0.50f;
+				Vector3 center = primaryVictim.WorldPosition;
+				float blastDmg = 25f + (Inventory.GetStat("ATTACK", 50f) + Inventory.GetStat("MAGIC_POWER", 0f)) * 0.35f;
+				IReadOnlyList<IHybridCombatTarget> all = GetAllTargets();
+				for (int i = 0; i < all.Count; i++)
+				{
+					IHybridCombatTarget t = all[i];
+					if (t == null || t == this || !t.IsAlive || t.TeamId == TeamId) continue;
+					if (center.DistanceSquaredTo(t.WorldPosition) <= 3.4f * 3.4f)
+					{
+						t.ReceiveDamage(blastDmg, true, this, 0f, false, 0f, true, _playerInBush);
+					}
+				}
+				SpawnUpgradeRingVfx(center, new Color(1.0f, 0.42f, 0.14f));
+				SpawnFloatingText(center + new Vector3(0f, 2.6f, 0f), "🔥 HỎA BẠO NỔ!", new Color(1.0f, 0.56f, 0.18f));
+			}
+		}
+		finally
+		{
+			_inAetherCoreProc = false;
+		}
 	}
 
 	public CombatantVisibilityMode GetVisibilityForLocalPlayer(IHybridCombatTarget target)
@@ -1676,10 +1793,52 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		{
 			_matchEnded = true;
 			_telemetry?.AddExternalLog("VICTORY", $"TOP #1 CHIẾN THẮNG SINH TỒN ({_playerKills} hạ gục)!", MatchLogCategory.Eliminations, "#FBBF24", "🏆");
-			_telemetry?.SetMatchOutcome(true, 1);
+			GrantEndOfMatchRewards(true, 1);
 			SyncTelemetryToHud();
 			MatchEnded?.Invoke(true, 1, _playerKills);
 		}
+	}
+
+	private void GrantEndOfMatchRewards(bool victory, int rank)
+	{
+		if (_matchRewardsGranted)
+		{
+			_telemetry?.SetMatchOutcome(victory, rank);
+			return;
+		}
+		_matchRewardsGranted = true;
+
+		int baseGold = victory ? 600 : (rank <= 3 ? 380 : (rank <= 6 ? 240 : 140));
+		int baseTokens = victory ? 25 : (rank <= 3 ? 14 : (rank <= 6 ? 8 : 4));
+		float baseExp = victory ? 55f : (rank <= 3 ? 35f : (rank <= 6 ? 22f : 14f));
+
+		int dmgBonusGold = Math.Min(300, (_telemetry?.DamageDealt ?? 0) / 15);
+		int totalGold = baseGold + _playerKills * 90 + dmgBonusGold;
+		int totalTokens = baseTokens + _playerKills * 3;
+		float totalExp = baseExp + _playerKills * 8f;
+
+		MatchRewardSummary reward = PlayerProfileState.Instance.GrantMatchRewards(totalGold, totalTokens, totalExp);
+		TaloService.Instance?.PushProfilePropsToCloud();
+		TaloService.Instance?.TrackEvent("match_reward_granted", new Dictionary<string, string>
+		{
+			["victory"] = victory ? "true" : "false",
+			["rank"] = rank.ToString(),
+			["kills"] = _playerKills.ToString(),
+			["gold"] = reward.Gold.ToString(),
+			["tokens"] = reward.Tokens.ToString(),
+			["exp_pct"] = ((int)MathF.Round(reward.ExpPercent)).ToString(),
+			["levels_gained"] = reward.LevelsGained.ToString()
+		});
+
+		_telemetry?.SetMatchOutcome(victory, rank, reward.Gold, reward.Tokens, reward.ExpPercent, reward.LevelsGained);
+		string lvMsg = reward.LevelsGained > 0 ? $" (LÊN CẤP Lv.{PlayerProfileState.Instance.Level}!)" : string.Empty;
+		_telemetry?.AddExternalLog(
+			"REWARD",
+			$"Phần thưởng về Sảnh: +{reward.Gold:N0} Vàng, +{reward.Tokens} Token, +{reward.ExpPercent:F0}% EXP{lvMsg}",
+			MatchLogCategory.System,
+			"#FCD34D",
+			"🎁");
+		GD.Print($"[HybridMatchDirector] Granted end-of-match rewards: +{reward.Gold} Gold, +{reward.Tokens} Token, +{reward.ExpPercent:F0}% EXP (Lv.{PlayerProfileState.Instance.Level})");
 	}
 
 	private int CountAliveSurvivors()

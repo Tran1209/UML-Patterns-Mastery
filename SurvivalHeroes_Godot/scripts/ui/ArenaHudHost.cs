@@ -1,4 +1,5 @@
 using Godot;
+using Godot3DArena.Core;
 using Godot3DArena.Gameplay.Hybrid;
 using Godot3DArena.Services;
 
@@ -43,9 +44,9 @@ public partial class ArenaHudHost : Node
 		AddChild(_settingsOverlay);
 
 		_hud.SettingsRequested += _settingsOverlay.Toggle;
-		_hud.RestartRequested += RestartMatch;
+		_hud.ReturnToLobbyRequested += () => LeaveMatchToLobby(isCompletedMatch: true);
 		_hud.OverlayInputBlockingChanged += _ => SyncInputBlock();
-		_settingsOverlay.LeaveMatchRequested += LeaveMatchToLobby;
+		_settingsOverlay.LeaveMatchRequested += () => LeaveMatchToLobby(isCompletedMatch: false);
 		_settingsOverlay.VisibilityToggled += _ => SyncInputBlock();
 
 		// PlaytestHero & Map720 co the hoan tat spawn sau child _Ready -> bind & khoi dong Gameplay 1 frame sau
@@ -65,6 +66,7 @@ public partial class ArenaHudHost : Node
 			_director.Initialize(_trackedHero, _playtestController, _hud.Telemetry, WorldHalfExtent);
 			_hud.BindMatchDirector(_director);
 		}
+		GameSettings.Instance.ApplyGraphicsToTree(GetTree());
 	}
 
 	private Node3D ResolveTrackedHero()
@@ -99,6 +101,13 @@ public partial class ArenaHudHost : Node
 		if (@event is InputEventKey key && key.Pressed && !key.Echo &&
 			(key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape))
 		{
+			if (_hud != null && _hud.IsMatchEndedState)
+			{
+				GetViewport().SetInputAsHandled();
+				LeaveMatchToLobby(isCompletedMatch: true);
+				return;
+			}
+
 			if (_hud != null && _hud.TryCloseActiveOverlay())
 			{
 				GetViewport().SetInputAsHandled();
@@ -111,23 +120,12 @@ public partial class ArenaHudHost : Node
 		}
 	}
 
-	private void RestartMatch()
-	{
-		if (_playtestController != null && IsInstanceValid(_playtestController) &&
-			_playtestController.HasMethod("teleport_hero_to"))
-		{
-			_playtestController.Call("teleport_hero_to", new Vector2(4f, -65f));
-		}
-		_hud?.OnMatchRestarted();
-		_director?.StartNewMatch();
-	}
-
-	private void LeaveMatchToLobby()
+	private void LeaveMatchToLobby(bool isCompletedMatch = false)
 	{
 		if (_isLeavingMatch) return;
 		_isLeavingMatch = true;
 
-		TaloService.Instance?.TrackEvent("match_abandoned");
+		TaloService.Instance?.TrackEvent(isCompletedMatch ? "match_completed" : "match_abandoned");
 		GD.Print($"[ArenaHudHost] Thoat tran -> {LobbyScenePath}");
 
 		Error err = GetTree().ChangeSceneToFile(LobbyScenePath);

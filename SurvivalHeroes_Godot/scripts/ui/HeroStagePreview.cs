@@ -22,6 +22,9 @@ public partial class HeroStagePreview : Control
 	[Export]
 	public bool EnableHoverBob { get; set; } = true;
 
+	[Export]
+	public bool EnableAutoRotate { get; set; } = false;
+
 	private SubViewportContainer _viewportContainer;
 	private Node3D _pedestalGroup;
 	private MeshInstance3D _groundShadow;
@@ -70,7 +73,7 @@ public partial class HeroStagePreview : Control
 			_heroModelPivot.Position = pos;
 		}
 
-		if (!_isDragging)
+		if (EnableAutoRotate && !_isDragging)
 		{
 			_heroModelPivot.RotateY((float)delta * 0.25f);
 		}

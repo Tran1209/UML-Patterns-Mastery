@@ -29,11 +29,13 @@ public partial class ArenaHud : CanvasLayer
 	private const string IconGearPath = "res://assets/ui/hud/icon_hud_gear.png";
 
 	public event Action SettingsRequested;
-	public event Action RestartRequested;
+	public event Action ReturnToLobbyRequested;
 	public event Action<bool> OverlayInputBlockingChanged;
 
 	public bool IsBlockingOverlayOpen =>
 		(_tacticalMap?.Visible ?? false) || (_inventoryOverlay?.Visible ?? false);
+
+	public bool IsMatchEndedState => !_telemetry.IsHeroAlive || _telemetry.IsMatchEnded;
 
 	public MatchTelemetryState Telemetry => _telemetry;
 
@@ -84,6 +86,13 @@ public partial class ArenaHud : CanvasLayer
 	private PanelContainer _gameOverPanel;
 	private Label _gameOverTitleLbl;
 	private Label _gameOverSubLbl;
+	private Label _gameOverRewardLbl;
+	private Label _gameOverCountdownLbl;
+	private const float PostMatchStaySeconds = 30f;
+	private bool _postMatchActive;
+	private float _postMatchCountdown;
+	private bool _postMatchReturnSent;
+	private bool? _lastEndVictoryStyle;
 
 	private TacticalMapOverlay _tacticalMap;
 	private MatchStatisticsOverlay _matchStats;
@@ -272,6 +281,34 @@ public partial class ArenaHud : CanvasLayer
 			if (_toastTimer <= 0f && _toastPanel != null) _toastPanel.Visible = false;
 		}
 
+		// Dem nguoc 30 giay sau khi het tran -> tu dong chuyen ve sanh
+		bool showEndNow = IsMatchEndedState;
+		if (showEndNow)
+		{
+			if (!_postMatchActive)
+			{
+				_postMatchActive = true;
+				_postMatchCountdown = PostMatchStaySeconds;
+				_postMatchReturnSent = false;
+			}
+			else if (!_postMatchReturnSent)
+			{
+				_postMatchCountdown = MathF.Max(0f, _postMatchCountdown - dt);
+				if (_postMatchCountdown <= 0f)
+				{
+					_postMatchReturnSent = true;
+					ReturnToLobbyRequested?.Invoke();
+				}
+			}
+		}
+		else if (_postMatchActive)
+		{
+			_postMatchActive = false;
+			_postMatchCountdown = 0f;
+			_postMatchReturnSent = false;
+			_lastEndVictoryStyle = null;
+		}
+
 		// Cap nhat text & thanh HUD o tan suat 10Hz thay vi moi khung hinh de tiet kiem CPU
 		_hudRefreshAccum += dt;
 		if (_hudRefreshAccum < 0.10f)
@@ -379,21 +416,47 @@ public partial class ArenaHud : CanvasLayer
 		if (_matchStats != null && _matchStats.Visible) _matchStats.RefreshLive();
 		if (_inventoryOverlay != null && _inventoryOverlay.Visible) _inventoryOverlay.RefreshLiveStats();
 
-		bool showEnd = !_telemetry.IsHeroAlive || _telemetry.IsMatchEnded;
+		bool showEnd = IsMatchEndedState;
 		if (_gameOverPanel.Visible != showEnd) _gameOverPanel.Visible = showEnd;
 		if (showEnd && _gameOverTitleLbl != null && _gameOverSubLbl != null)
 		{
-			if (_telemetry.IsVictory)
+			if (_lastEndVictoryStyle != _telemetry.IsVictory)
 			{
-				_gameOverTitleLbl.Text = "🏆 TOP #1 CHIẾN THẮNG SINH TỒN!";
-				_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.86f, 0.28f));
+				_lastEndVictoryStyle = _telemetry.IsVictory;
+				Color borderCol = _telemetry.IsVictory
+					? new Color(0.98f, 0.80f, 0.24f)
+					: new Color(0.92f, 0.28f, 0.25f);
+				_gameOverPanel.AddThemeStyleboxOverride("panel", UiStyleFactory.CreateFlatBox(
+					new Color(0.08f, 0.09f, 0.13f, 0.92f), borderCol, 2, 12, 20, 14, shadowSize: 10));
+
+				if (_telemetry.IsVictory)
+				{
+					_gameOverTitleLbl.Text = "🏆 CHIẾN THẮNG — TOP #1 SINH TỒN!";
+					_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.86f, 0.28f));
+				}
+				else
+				{
+					_gameOverTitleLbl.Text = $"💀 BẠN ĐÃ TỬ TRẬN (HẠNG #{_telemetry.FinalRank})";
+					_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
+				}
 			}
-			else
+
+			_gameOverSubLbl.Text = $"Hạ gục: {_telemetry.PersonalKills}  |  Sát thương: {_telemetry.DamageDealt:N0}  |  Vàng trận: {_telemetry.MatchGoldEarned:N0}";
+			if (_gameOverRewardLbl != null)
 			{
-				_gameOverTitleLbl.Text = $"💀 BẠN ĐÃ TỬ TRẬN (HẠNG #{_telemetry.FinalRank})";
-				_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
+				string lvBonus = _telemetry.RewardLevelsGained > 0
+					? $"  •  🎉 LÊN CẤP Lv.{PlayerProfileState.Instance.Level}!"
+					: string.Empty;
+				_gameOverRewardLbl.Text =
+					$"🎁 Phần thưởng về Sảnh: +{_telemetry.RewardGold:N0} Vàng  •  +{_telemetry.RewardTokens} Token  •  +{_telemetry.RewardExpPercent:F0}% EXP{lvBonus}";
 			}
-			_gameOverSubLbl.Text = $"Hạ gục: {_telemetry.PersonalKills}  |  Sát thương: {_telemetry.DamageDealt:N0}  |  Vàng: {_telemetry.MatchGoldEarned:N0}";
+			if (_gameOverCountdownLbl != null)
+			{
+				int secLeft = Math.Max(0, (int)MathF.Ceiling(_postMatchCountdown));
+				_gameOverCountdownLbl.Text = secLeft > 0
+					? $"Tự động quay về sảnh sau {secLeft}s  •  Nhấn [ESC] để về sảnh ngay"
+					: "Đang quay về sảnh...";
+			}
 		}
 	}
 
@@ -894,39 +957,69 @@ public partial class ArenaHud : CanvasLayer
 
 	private void BuildGameOverOverlay()
 	{
-		_gameOverPanel = new PanelContainer { Name = "GameOverPanel", Visible = false };
+		_gameOverPanel = new PanelContainer
+		{
+			Name = "GameOverPanel",
+			Visible = false,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
 		_gameOverPanel.AddThemeStyleboxOverride("panel", UiStyleFactory.CreateFlatBox(
-			new Color(0.08f, 0.09f, 0.13f, 0.95f), new Color(0.92f, 0.28f, 0.25f), 2, 12, 20, 20, shadowSize: 10));
+			new Color(0.08f, 0.09f, 0.13f, 0.92f), new Color(0.98f, 0.80f, 0.24f), 2, 12, 20, 14, shadowSize: 10));
 		AddChild(_gameOverPanel);
 		_gameOverPanel.AnchorLeft = 0.5f;
 		_gameOverPanel.AnchorRight = 0.5f;
-		_gameOverPanel.AnchorTop = 0.5f;
-		_gameOverPanel.AnchorBottom = 0.5f;
-		_gameOverPanel.OffsetLeft = -210f;
-		_gameOverPanel.OffsetRight = 210f;
-		_gameOverPanel.OffsetTop = -90f;
-		_gameOverPanel.OffsetBottom = 90f;
+		_gameOverPanel.AnchorTop = 0.13f;
+		_gameOverPanel.AnchorBottom = 0.13f;
+		_gameOverPanel.OffsetLeft = -295f;
+		_gameOverPanel.OffsetRight = 295f;
+		_gameOverPanel.OffsetTop = 0f;
+		_gameOverPanel.OffsetBottom = 142f;
 
-		var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		box.AddThemeConstantOverride("separation", 10);
-		_gameOverTitleLbl = new Label { Text = "BẠN ĐÃ TỬ TRẬN!", HorizontalAlignment = HorizontalAlignment.Center };
+		var box = new VBoxContainer
+		{
+			Alignment = BoxContainer.AlignmentMode.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+		box.AddThemeConstantOverride("separation", 6);
+		_gameOverTitleLbl = new Label
+		{
+			Text = "🏆 CHIẾN THẮNG — TOP #1 SINH TỒN!",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
 		_gameOverTitleLbl.AddThemeFontSizeOverride("font_size", 22);
-		_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.32f));
+		_gameOverTitleLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.86f, 0.28f));
 		box.AddChild(_gameOverTitleLbl);
 
-		_gameOverSubLbl = new Label { Text = "", HorizontalAlignment = HorizontalAlignment.Center };
+		_gameOverSubLbl = new Label
+		{
+			Text = "",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
 		_gameOverSubLbl.AddThemeFontSizeOverride("font_size", 13);
 		_gameOverSubLbl.AddThemeColorOverride("font_color", new Color(0.88f, 0.92f, 0.98f));
 		box.AddChild(_gameOverSubLbl);
 
-		var btn = new Button
+		_gameOverRewardLbl = new Label
 		{
-			Text = "⚔ Chơi ván mới",
-			CustomMinimumSize = new Vector2(180f, 38f),
-			FocusMode = Control.FocusModeEnum.None
+			Text = "",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
 		};
-		btn.Pressed += () => RestartRequested?.Invoke();
-		box.AddChild(btn);
+		_gameOverRewardLbl.AddThemeFontSizeOverride("font_size", 13);
+		_gameOverRewardLbl.AddThemeColorOverride("font_color", new Color(1.0f, 0.88f, 0.42f));
+		box.AddChild(_gameOverRewardLbl);
+
+		_gameOverCountdownLbl = new Label
+		{
+			Text = "Tự động quay về sảnh sau 30s  •  Nhấn [ESC] để về sảnh ngay",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+		_gameOverCountdownLbl.AddThemeFontSizeOverride("font_size", 13);
+		_gameOverCountdownLbl.AddThemeColorOverride("font_color", new Color(0.55f, 0.94f, 0.68f));
+		box.AddChild(_gameOverCountdownLbl);
 
 		_gameOverPanel.AddChild(box);
 	}

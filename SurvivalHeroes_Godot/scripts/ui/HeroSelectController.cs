@@ -357,8 +357,14 @@ public partial class HeroSelectController : BaseUiScreenController
 			["mode"] = GameSettings.Instance.SelectedMatchMode.ToString()
 		});
 
-		GD.Print($"[HeroSelect] Vao tran voi {hero.VietnameseName} ({HeroSelectState.Instance.CharacterName}) -> {ArenaScenePath}");
-		NavigateToScene(ArenaScenePath, "scene đấu trường", _btnEnterGame);
+		GD.Print($"[HeroSelect] Vao tran voi {hero.VietnameseName} ({HeroSelectState.Instance.CharacterName}) -> LoadingScreen -> {ArenaScenePath}");
+		if (_btnEnterGame != null) _btnEnterGame.Disabled = true;
+		Error err = LoadingScreenController.TransitionToScene(GetTree(), ArenaScenePath);
+		if (err != Error.Ok)
+		{
+			if (_btnEnterGame != null) _btnEnterGame.Disabled = false;
+			ShowToast($"Không thể mở màn hình tải trận (lỗi: {err}).");
+		}
 	}
 
 	private void CommitPendingName()

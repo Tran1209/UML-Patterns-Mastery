@@ -23,10 +23,10 @@ public sealed record AetherGemDefinition(
 	int PowerLevel,
 	int MagicDamage = 0,
 	int PhysicalDamage = 0,
-	int CooldownReductionPct = 0,
+	float CooldownReductionPct = 0f,
 	int MaxHp = 0,
-	int CritChancePct = 0,
-	int MoveSpeedPct = 0,
+	float CritChancePct = 0f,
+	float MoveSpeedPct = 0f,
 	string UpgradeToId = null,
 	int CraftCost = 2,
 	string IconPath = null);
@@ -42,10 +42,10 @@ public readonly record struct AetherTotalStats(
 	int MaxCircuitLevel,
 	int MagicDamage,
 	int PhysicalDamage,
-	int CooldownReductionPct,
+	float CooldownReductionPct,
 	int MaxHp,
-	int CritChancePct,
-	int MoveSpeedPct);
+	float CritChancePct,
+	float MoveSpeedPct);
 
 public sealed class AetherPageData
 {
@@ -103,7 +103,7 @@ internal sealed class AetherPageDto
 public sealed class AetherCircuitState
 {
 	public const int SlotCount = 12;
-	public const int MaxCircuitLevel = 50;
+	public const int MaxCircuitLevel = 60;
 
 	public static AetherCircuitState Instance { get; } = new();
 
@@ -126,50 +126,50 @@ public sealed class AetherCircuitState
 
 	private AetherCircuitState()
 	{
-		// Bang cau hinh chi so ngoc trung tam: 6 dong ngoc x 5 cap (I -> V) = 30 vien ngoc co icon PNG rieng
+		// Bang cau hinh chi so ngoc trung tam da can bang 1:1 voi chi so tuong & gioi han tran (12 o x Bac V = Cap Mach 60)
 		GemCatalog = new List<AetherGemDefinition>
 		{
-			// 1. Ngoc Mau (menh_1..5)
-			new("menh_1", "Ngọc Máu I", "I", "MÁU\nI", "+40 Máu tối đa", AetherGemBranch.Defense, 1, MaxHp: 40, UpgradeToId: "menh_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_1.png"),
-			new("menh_2", "Ngọc Máu II", "II", "MÁU\nII", "+65 Máu tối đa", AetherGemBranch.Defense, 2, MaxHp: 65, UpgradeToId: "menh_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_2.png"),
-			new("menh_3", "Ngọc Máu III", "III", "MÁU\nIII", "+90 Máu tối đa", AetherGemBranch.Defense, 3, MaxHp: 90, UpgradeToId: "menh_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_3.png"),
-			new("menh_4", "Ngọc Máu IV", "IV", "MÁU\nIV", "+120 Máu tối đa", AetherGemBranch.Defense, 4, MaxHp: 120, UpgradeToId: "menh_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_4.png"),
-			new("menh_5", "Ngọc Máu V", "V", "MÁU\nV", "+170 Máu tối đa", AetherGemBranch.Defense, 5, MaxHp: 170, IconPath: "res://assets/ui/icons/gems/menh_5.png"),
+			// 1. Ngoc Mau (menh_1..5) — Max 12 o V = +660 HP (~90-115% HP goc)
+			new("menh_1", "Ngọc Máu I", "I", "MÁU\nI", "+12 Máu tối đa", AetherGemBranch.Defense, 1, MaxHp: 12, UpgradeToId: "menh_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_1.png"),
+			new("menh_2", "Ngọc Máu II", "II", "MÁU\nII", "+20 Máu tối đa", AetherGemBranch.Defense, 2, MaxHp: 20, UpgradeToId: "menh_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_2.png"),
+			new("menh_3", "Ngọc Máu III", "III", "MÁU\nIII", "+30 Máu tối đa", AetherGemBranch.Defense, 3, MaxHp: 30, UpgradeToId: "menh_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_3.png"),
+			new("menh_4", "Ngọc Máu IV", "IV", "MÁU\nIV", "+42 Máu tối đa", AetherGemBranch.Defense, 4, MaxHp: 42, UpgradeToId: "menh_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/menh_4.png"),
+			new("menh_5", "Ngọc Máu V", "V", "MÁU\nV", "+55 Máu tối đa", AetherGemBranch.Defense, 5, MaxHp: 55, IconPath: "res://assets/ui/icons/gems/menh_5.png"),
 
-			// 2. Ngoc Cong Vat Ly (vatly_1..5)
-			new("vatly_1", "Ngọc Công Vật Lý I", "I", "CÔNG\nI", "+4 Công vật lý", AetherGemBranch.Attack, 1, PhysicalDamage: 4, UpgradeToId: "vatly_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_1.png"),
-			new("vatly_2", "Ngọc Công Vật Lý II", "II", "CÔNG\nII", "+6 Công vật lý", AetherGemBranch.Attack, 2, PhysicalDamage: 6, UpgradeToId: "vatly_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_2.png"),
-			new("vatly_3", "Ngọc Công Vật Lý III", "III", "CÔNG\nIII", "+9 Công vật lý", AetherGemBranch.Attack, 3, PhysicalDamage: 9, UpgradeToId: "vatly_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_3.png"),
-			new("vatly_4", "Ngọc Công Vật Lý IV", "IV", "CÔNG\nIV", "+12 Công vật lý", AetherGemBranch.Attack, 4, PhysicalDamage: 12, UpgradeToId: "vatly_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_4.png"),
-			new("vatly_5", "Ngọc Công Vật Lý V", "V", "CÔNG\nV", "+16 Công vật lý", AetherGemBranch.Attack, 5, PhysicalDamage: 16, IconPath: "res://assets/ui/icons/gems/vatly_5.png"),
+			// 2. Ngoc Cong Vat Ly (vatly_1..5) — Max 12 o V = +72 ATK
+			new("vatly_1", "Ngọc Công Vật Lý I", "I", "CÔNG\nI", "+1 Công vật lý", AetherGemBranch.Attack, 1, PhysicalDamage: 1, UpgradeToId: "vatly_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_1.png"),
+			new("vatly_2", "Ngọc Công Vật Lý II", "II", "CÔNG\nII", "+2 Công vật lý", AetherGemBranch.Attack, 2, PhysicalDamage: 2, UpgradeToId: "vatly_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_2.png"),
+			new("vatly_3", "Ngọc Công Vật Lý III", "III", "CÔNG\nIII", "+3 Công vật lý", AetherGemBranch.Attack, 3, PhysicalDamage: 3, UpgradeToId: "vatly_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_3.png"),
+			new("vatly_4", "Ngọc Công Vật Lý IV", "IV", "CÔNG\nIV", "+4 Công vật lý", AetherGemBranch.Attack, 4, PhysicalDamage: 4, UpgradeToId: "vatly_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/vatly_4.png"),
+			new("vatly_5", "Ngọc Công Vật Lý V", "V", "CÔNG\nV", "+6 Công vật lý", AetherGemBranch.Attack, 5, PhysicalDamage: 6, IconPath: "res://assets/ui/icons/gems/vatly_5.png"),
 
-			// 3. Ngoc Toc Chay (gio_1..5)
-			new("gio_1", "Ngọc Tốc Chạy I", "I", "TỐC\nI", "+2% Tốc độ chạy", AetherGemBranch.Defense, 1, MoveSpeedPct: 2, UpgradeToId: "gio_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_1.png"),
-			new("gio_2", "Ngọc Tốc Chạy II", "II", "TỐC\nII", "+3% Tốc độ chạy", AetherGemBranch.Defense, 2, MoveSpeedPct: 3, UpgradeToId: "gio_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_2.png"),
-			new("gio_3", "Ngọc Tốc Chạy III", "III", "TỐC\nIII", "+4% Tốc độ chạy", AetherGemBranch.Defense, 3, MoveSpeedPct: 4, UpgradeToId: "gio_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_3.png"),
-			new("gio_4", "Ngọc Tốc Chạy IV", "IV", "TỐC\nIV", "+6% Tốc độ chạy", AetherGemBranch.Defense, 4, MoveSpeedPct: 6, UpgradeToId: "gio_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_4.png"),
-			new("gio_5", "Ngọc Tốc Chạy V", "V", "TỐC\nV", "+9% Tốc độ chạy", AetherGemBranch.Defense, 5, MoveSpeedPct: 9, IconPath: "res://assets/ui/icons/gems/gio_5.png"),
+			// 3. Ngoc Toc Chay (gio_1..5) — Max 12 o V = +19.2% Toc chay
+			new("gio_1", "Ngọc Tốc Chạy I", "I", "TỐC\nI", "+0.4% Tốc độ chạy", AetherGemBranch.Defense, 1, MoveSpeedPct: 0.4f, UpgradeToId: "gio_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_1.png"),
+			new("gio_2", "Ngọc Tốc Chạy II", "II", "TỐC\nII", "+0.7% Tốc độ chạy", AetherGemBranch.Defense, 2, MoveSpeedPct: 0.7f, UpgradeToId: "gio_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_2.png"),
+			new("gio_3", "Ngọc Tốc Chạy III", "III", "TỐC\nIII", "+1% Tốc độ chạy", AetherGemBranch.Defense, 3, MoveSpeedPct: 1.0f, UpgradeToId: "gio_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_3.png"),
+			new("gio_4", "Ngọc Tốc Chạy IV", "IV", "TỐC\nIV", "+1.3% Tốc độ chạy", AetherGemBranch.Defense, 4, MoveSpeedPct: 1.3f, UpgradeToId: "gio_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/gio_4.png"),
+			new("gio_5", "Ngọc Tốc Chạy V", "V", "TỐC\nV", "+1.6% Tốc độ chạy", AetherGemBranch.Defense, 5, MoveSpeedPct: 1.6f, IconPath: "res://assets/ui/icons/gems/gio_5.png"),
 
-			// 4. Ngoc Giam Hoi Chieu (tg_1..5)
-			new("tg_1", "Ngọc Hồi Chiêu I", "I", "HC\nI", "-2% Hồi chiêu", AetherGemBranch.Magic, 1, CooldownReductionPct: 2, UpgradeToId: "tg_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_1.png"),
-			new("tg_2", "Ngọc Hồi Chiêu II", "II", "HC\nII", "-3% Hồi chiêu", AetherGemBranch.Magic, 2, CooldownReductionPct: 3, UpgradeToId: "tg_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_2.png"),
-			new("tg_3", "Ngọc Hồi Chiêu III", "III", "HC\nIII", "-4% Hồi chiêu", AetherGemBranch.Magic, 3, CooldownReductionPct: 4, UpgradeToId: "tg_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_3.png"),
-			new("tg_4", "Ngọc Hồi Chiêu IV", "IV", "HC\nIV", "-5% Hồi chiêu", AetherGemBranch.Magic, 4, CooldownReductionPct: 5, UpgradeToId: "tg_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_4.png"),
-			new("tg_5", "Ngọc Hồi Chiêu V", "V", "HC\nV", "-8% Hồi chiêu", AetherGemBranch.Magic, 5, CooldownReductionPct: 8, IconPath: "res://assets/ui/icons/gems/tg_5.png"),
+			// 4. Ngoc Giam Hoi Chieu (tg_1..5) — Max 12 o V = -30% CDR (duoi tran 45%)
+			new("tg_1", "Ngọc Hồi Chiêu I", "I", "HC\nI", "-0.5% Hồi chiêu", AetherGemBranch.Magic, 1, CooldownReductionPct: 0.5f, UpgradeToId: "tg_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_1.png"),
+			new("tg_2", "Ngọc Hồi Chiêu II", "II", "HC\nII", "-1% Hồi chiêu", AetherGemBranch.Magic, 2, CooldownReductionPct: 1.0f, UpgradeToId: "tg_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_2.png"),
+			new("tg_3", "Ngọc Hồi Chiêu III", "III", "HC\nIII", "-1.5% Hồi chiêu", AetherGemBranch.Magic, 3, CooldownReductionPct: 1.5f, UpgradeToId: "tg_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_3.png"),
+			new("tg_4", "Ngọc Hồi Chiêu IV", "IV", "HC\nIV", "-2% Hồi chiêu", AetherGemBranch.Magic, 4, CooldownReductionPct: 2.0f, UpgradeToId: "tg_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/tg_4.png"),
+			new("tg_5", "Ngọc Hồi Chiêu V", "V", "HC\nV", "-2.5% Hồi chiêu", AetherGemBranch.Magic, 5, CooldownReductionPct: 2.5f, IconPath: "res://assets/ui/icons/gems/tg_5.png"),
 
-			// 5. Ngoc Ti Le Bao Kich (hoa_1..5)
-			new("hoa_1", "Ngọc Bạo Kích I", "I", "BẠO\nI", "+2% Bạo kích", AetherGemBranch.Attack, 1, CritChancePct: 2, UpgradeToId: "hoa_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_1.png"),
-			new("hoa_2", "Ngọc Bạo Kích II", "II", "BẠO\nII", "+4% Bạo kích", AetherGemBranch.Attack, 2, CritChancePct: 4, UpgradeToId: "hoa_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_2.png"),
-			new("hoa_3", "Ngọc Bạo Kích III", "III", "BẠO\nIII", "+6% Bạo kích", AetherGemBranch.Attack, 3, CritChancePct: 6, UpgradeToId: "hoa_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_3.png"),
-			new("hoa_4", "Ngọc Bạo Kích IV", "IV", "BẠO\nIV", "+10% Bạo kích", AetherGemBranch.Attack, 4, CritChancePct: 10, UpgradeToId: "hoa_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_4.png"),
-			new("hoa_5", "Ngọc Bạo Kích V", "V", "BẠO\nV", "+14% Bạo kích", AetherGemBranch.Attack, 5, CritChancePct: 14, IconPath: "res://assets/ui/icons/gems/hoa_5.png"),
+			// 5. Ngoc Ti Le Bao Kich (hoa_1..5) — Max 12 o V = +42% Crit
+			new("hoa_1", "Ngọc Bạo Kích I", "I", "BẠO\nI", "+0.5% Bạo kích", AetherGemBranch.Attack, 1, CritChancePct: 0.5f, UpgradeToId: "hoa_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_1.png"),
+			new("hoa_2", "Ngọc Bạo Kích II", "II", "BẠO\nII", "+1% Bạo kích", AetherGemBranch.Attack, 2, CritChancePct: 1.0f, UpgradeToId: "hoa_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_2.png"),
+			new("hoa_3", "Ngọc Bạo Kích III", "III", "BẠO\nIII", "+1.5% Bạo kích", AetherGemBranch.Attack, 3, CritChancePct: 1.5f, UpgradeToId: "hoa_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_3.png"),
+			new("hoa_4", "Ngọc Bạo Kích IV", "IV", "BẠO\nIV", "+2.5% Bạo kích", AetherGemBranch.Attack, 4, CritChancePct: 2.5f, UpgradeToId: "hoa_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/hoa_4.png"),
+			new("hoa_5", "Ngọc Bạo Kích V", "V", "BẠO\nV", "+3.5% Bạo kích", AetherGemBranch.Attack, 5, CritChancePct: 3.5f, IconPath: "res://assets/ui/icons/gems/hoa_5.png"),
 
-			// 6. Ngoc Phep (set_1..5)
-			new("set_1", "Ngọc Phép I", "I", "PHÉP\nI", "+4 Sát thương phép", AetherGemBranch.Magic, 1, MagicDamage: 4, UpgradeToId: "set_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_1.png"),
-			new("set_2", "Ngọc Phép II", "II", "PHÉP\nII", "+6 Sát thương phép", AetherGemBranch.Magic, 2, MagicDamage: 6, UpgradeToId: "set_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_2.png"),
-			new("set_3", "Ngọc Phép III", "III", "PHÉP\nIII", "+9 Sát thương phép", AetherGemBranch.Magic, 3, MagicDamage: 9, UpgradeToId: "set_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_3.png"),
-			new("set_4", "Ngọc Phép IV", "IV", "PHÉP\nIV", "+11 Sát thương phép", AetherGemBranch.Magic, 4, MagicDamage: 11, UpgradeToId: "set_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_4.png"),
-			new("set_5", "Ngọc Phép V", "V", "PHÉP\nV", "+14 Sát thương phép", AetherGemBranch.Magic, 5, MagicDamage: 14, IconPath: "res://assets/ui/icons/gems/set_5.png")
+			// 6. Ngoc Phep (set_1..5) — Max 12 o V = +132 AP (~1.8x ATK khop ty le ADAPTIVE_POWER)
+			new("set_1", "Ngọc Phép I", "I", "PHÉP\nI", "+2 Sát thương phép", AetherGemBranch.Magic, 1, MagicDamage: 2, UpgradeToId: "set_2", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_1.png"),
+			new("set_2", "Ngọc Phép II", "II", "PHÉP\nII", "+4 Sát thương phép", AetherGemBranch.Magic, 2, MagicDamage: 4, UpgradeToId: "set_3", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_2.png"),
+			new("set_3", "Ngọc Phép III", "III", "PHÉP\nIII", "+6 Sát thương phép", AetherGemBranch.Magic, 3, MagicDamage: 6, UpgradeToId: "set_4", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_3.png"),
+			new("set_4", "Ngọc Phép IV", "IV", "PHÉP\nIV", "+8 Sát thương phép", AetherGemBranch.Magic, 4, MagicDamage: 8, UpgradeToId: "set_5", CraftCost: 2, IconPath: "res://assets/ui/icons/gems/set_4.png"),
+			new("set_5", "Ngọc Phép V", "V", "PHÉP\nV", "+11 Sát thương phép", AetherGemBranch.Magic, 5, MagicDamage: 11, IconPath: "res://assets/ui/icons/gems/set_5.png")
 		};
 
 		_gemsById = GemCatalog.ToDictionary(g => g.Id, StringComparer.OrdinalIgnoreCase);
@@ -216,6 +216,13 @@ public sealed class AetherCircuitState
 				"gio_3", "menh_4", "", "set_5"
 			})
 		};
+
+		// Tu dong nap ban luu Mach Aether cuc bo (neu co) de vao tran ngay tu Lobby van ap dung dung trang ngoc da luu
+		if (LocalJsonStorage.TryReadText("user://aether_circuit_local.json", out string savedJson) &&
+			!string.IsNullOrWhiteSpace(savedJson))
+		{
+			TryLoadFromJson(savedJson);
+		}
 	}
 
 	public int PageCount => _savedPages.Count;
@@ -471,10 +478,10 @@ public sealed class AetherCircuitState
 		int level = 0;
 		int magicDamage = 0;
 		int physicalDamage = 0;
-		int cdr = 0;
+		float cdr = 0f;
 		int maxHp = 0;
-		int crit = 0;
-		int speed = 0;
+		float crit = 0f;
+		float speed = 0f;
 
 		foreach (string gemId in page.SlotGemIds)
 		{
@@ -495,10 +502,10 @@ public sealed class AetherCircuitState
 			MaxCircuitLevel,
 			magicDamage,
 			physicalDamage,
-			cdr,
+			MathF.Round(cdr, 1),
 			maxHp,
-			crit,
-			speed);
+			MathF.Round(crit, 1),
+			MathF.Round(speed, 1));
 	}
 
 	/// <summary>

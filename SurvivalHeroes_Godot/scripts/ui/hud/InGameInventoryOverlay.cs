@@ -401,16 +401,18 @@ public partial class InGameInventoryOverlay : Control
 		_playerNameLvLbl.OffsetRight = 196f;
 		_playerNameLvLbl.OffsetBottom = 384f;
 
-		AddSmallCaption(invRoot, "Weapon", 24f, 108f);
-		AddGearSlot(invRoot, "weapon", "res://assets/ui/hud/slot_weapon.png", 24f, 124f, 52f, 54f);
-		AddGearSlot(invRoot, "necklace", "res://assets/ui/hud/slot_necklace.png", 24f, 212f, 52f, 52f);
-		AddGearSlot(invRoot, "ring", "res://assets/ui/hud/slot_ring.png", 24f, 298f, 52f, 52f);
+		// 4 o trang bi tuong ung he thong Hybrid (Vu Khi, Phu Kien, Giap, Giay) — can doi 2 ben nhan vat
+		AddSmallCaption(invRoot, "Vũ Khí", 24f, 132f);
+		AddGearSlot(invRoot, "weapon", "res://assets/ui/hud/slot_weapon.png", 24f, 148f, 52f, 54f);
 
-		AddGearSlot(invRoot, "helm", "res://assets/ui/hud/slot_helm.png", 226f, 96f, 50f, 50f);
-		AddGearSlot(invRoot, "chest", "res://assets/ui/hud/slot_chest.png", 226f, 156f, 50f, 50f);
-		AddGearSlot(invRoot, "gloves", "res://assets/ui/hud/slot_gloves.png", 226f, 216f, 50f, 50f);
-		AddGearSlot(invRoot, "pants", "res://assets/ui/hud/slot_pants.png", 226f, 276f, 50f, 50f);
-		AddGearSlot(invRoot, "boots", "res://assets/ui/hud/slot_boots.png", 226f, 336f, 50f, 50f);
+		AddSmallCaption(invRoot, "Phụ Kiện", 24f, 242f);
+		AddGearSlot(invRoot, "necklace", "res://assets/ui/hud/slot_necklace.png", 24f, 258f, 52f, 54f);
+
+		AddSmallCaption(invRoot, "Giáp", 224f, 132f);
+		AddGearSlot(invRoot, "chest", "res://assets/ui/hud/slot_chest.png", 224f, 148f, 52f, 54f);
+
+		AddSmallCaption(invRoot, "Giày", 224f, 242f);
+		AddGearSlot(invRoot, "boots", "res://assets/ui/hud/slot_boots.png", 224f, 258f, 52f, 54f);
 
 		var statRow = new HBoxContainer();
 		statRow.AddThemeConstantOverride("separation", 6);

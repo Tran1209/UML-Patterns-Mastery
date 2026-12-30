@@ -43,6 +43,9 @@ public partial class SettingsOverlay : CanvasLayer
 	private ColorRect _backdrop;
 	private CheckBox _mouseCheck;
 	private CheckBox _keyboardCheck;
+	private readonly Button[] _graphicsButtons = new Button[3];
+	private Label _graphicsDescLabel;
+	private GraphicsQualityPreset _pendingGraphics = GraphicsQualityPreset.Medium;
 	private HSeparator _actionsSeparator;
 	private HBoxContainer _contextActionsRow;
 	private Button _btnLeaveMatch;
@@ -119,6 +122,75 @@ public partial class SettingsOverlay : CanvasLayer
 		var group = new ButtonGroup();
 		_keyboardCheck = CreateModeOption(group, "Bàn phím (WASD / Mũi tên)", MovementControlMode.Keyboard.GetSummary(), root);
 		_mouseCheck = CreateModeOption(group, "Chuột (MOBA / LOL)", MovementControlMode.Mouse.GetSummary(), root);
+
+		var gfxSectionLabel = new Label
+		{
+			Text = "Chất lượng đồ họa (Tối ưu FPS):"
+		};
+		gfxSectionLabel.AddThemeFontSizeOverride("font_size", 13);
+		gfxSectionLabel.AddThemeColorOverride("font_color", new Color(0.78f, 0.84f, 0.94f, 1f));
+		root.AddChild(gfxSectionLabel);
+
+		var gfxCard = new PanelContainer();
+		gfxCard.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+		{
+			BgColor = new Color(0.117647f, 0.172549f, 0.298039f, 0.95f),
+			BorderColor = new Color(0.32f, 0.42f, 0.58f, 0.85f),
+			BorderWidthLeft = 1,
+			BorderWidthRight = 1,
+			BorderWidthTop = 1,
+			BorderWidthBottom = 1,
+			CornerRadiusTopLeft = 8,
+			CornerRadiusTopRight = 8,
+			CornerRadiusBottomLeft = 8,
+			CornerRadiusBottomRight = 8,
+			ContentMarginLeft = 12,
+			ContentMarginRight = 12,
+			ContentMarginTop = 10,
+			ContentMarginBottom = 10
+		});
+		var gfxBox = new VBoxContainer();
+		gfxBox.AddThemeConstantOverride("separation", 8);
+		gfxCard.AddChild(gfxBox);
+
+		var gfxRow = new HBoxContainer();
+		gfxRow.AddThemeConstantOverride("separation", 8);
+		gfxBox.AddChild(gfxRow);
+
+		GraphicsQualityPreset[] presets =
+		{
+			GraphicsQualityPreset.Low,
+			GraphicsQualityPreset.Medium,
+			GraphicsQualityPreset.High
+		};
+		for (int i = 0; i < presets.Length; i++)
+		{
+			GraphicsQualityPreset preset = presets[i];
+			var btn = new Button
+			{
+				Name = $"BtnGfx_{preset}",
+				Text = preset.GetDisplayName(),
+				CustomMinimumSize = new Vector2(0f, 34f),
+				SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+				FocusMode = Control.FocusModeEnum.None,
+				MouseDefaultCursorShape = Control.CursorShape.PointingHand
+			};
+			btn.AddThemeFontSizeOverride("font_size", 13);
+			btn.Pressed += () => SelectPendingGraphics(preset);
+			gfxRow.AddChild(btn);
+			_graphicsButtons[i] = btn;
+		}
+
+		_graphicsDescLabel = new Label
+		{
+			Text = GameSettings.Instance.GraphicsQuality.GetSummary(),
+			AutowrapMode = TextServer.AutowrapMode.WordSmart
+		};
+		_graphicsDescLabel.AddThemeFontSizeOverride("font_size", 12);
+		_graphicsDescLabel.AddThemeColorOverride("font_color", new Color(0.75f, 0.84f, 0.94f));
+		gfxBox.AddChild(_graphicsDescLabel);
+
+		root.AddChild(gfxCard);
 
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
 		buttons.AddThemeConstantOverride("separation", 10);
@@ -274,9 +346,35 @@ public partial class SettingsOverlay : CanvasLayer
 		MovementControlMode current = GameSettings.Instance.MovementMode;
 		_keyboardCheck.ButtonPressed = current == MovementControlMode.Keyboard;
 		_mouseCheck.ButtonPressed = current == MovementControlMode.Mouse;
+		SelectPendingGraphics(GameSettings.Instance.GraphicsQuality);
 		RefreshContextActions();
 		_backdrop.Visible = true;
 		VisibilityToggled?.Invoke(true);
+	}
+
+	private void SelectPendingGraphics(GraphicsQualityPreset preset)
+	{
+		_pendingGraphics = preset;
+		for (int i = 0; i < _graphicsButtons.Length; i++)
+		{
+			Button btn = _graphicsButtons[i];
+			if (btn == null) continue;
+			bool active = i == (int)preset;
+			Color bg = active
+				? new Color(0.84f, 0.56f, 0.14f, 1f)
+				: new Color(0.14f, 0.20f, 0.34f, 1f);
+			Color border = active
+				? new Color(1.0f, 0.89f, 0.54f, 1f)
+				: new Color(0.38f, 0.48f, 0.66f, 0.9f);
+			btn.AddThemeStyleboxOverride("normal", BuildFlatStyle(bg, border));
+			btn.AddThemeStyleboxOverride("hover", BuildFlatStyle(bg.Lightened(0.12f), border));
+			btn.AddThemeStyleboxOverride("pressed", BuildFlatStyle(bg.Darkened(0.12f), border));
+			btn.AddThemeColorOverride("font_color", active ? new Color(0.08f, 0.06f, 0.02f) : Colors.White);
+		}
+		if (_graphicsDescLabel != null)
+		{
+			_graphicsDescLabel.Text = preset.GetSummary();
+		}
 	}
 
 	public void Close()
@@ -296,6 +394,8 @@ public partial class SettingsOverlay : CanvasLayer
 		GameSettings.Instance.MovementMode = _keyboardCheck.ButtonPressed
 			? MovementControlMode.Keyboard
 			: MovementControlMode.Mouse;
+		GameSettings.Instance.GraphicsQuality = _pendingGraphics;
+		GameSettings.Instance.ApplyGraphicsToTree(GetTree());
 		Close();
 	}
 

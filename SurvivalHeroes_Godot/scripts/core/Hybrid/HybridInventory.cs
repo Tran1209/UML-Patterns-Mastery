@@ -307,10 +307,12 @@ public sealed class HybridInventory
 		{
 			AetherPageData activePage = AetherCircuitState.Instance.GetWorkingCopy(AetherCircuitState.Instance.ActivePageIndex);
 			AetherTotalStats aether = AetherCircuitState.Instance.CalculateStats(activePage);
-			flatAdd["MAX_HP"] += aether.MaxHp * 2.5f;
-			flatAdd["ATTACK"] += aether.PhysicalDamage * 1.4f;
-			flatAdd["MAGIC_POWER"] += aether.MagicDamage * 1.8f;
+			// Ap dung 1:1 dung nhu chi so hien thi tren bang Mach Aether (khong nhan an)
+			flatAdd["MAX_HP"] += aether.MaxHp;
+			flatAdd["ATTACK"] += aether.PhysicalDamage;
+			flatAdd["MAGIC_POWER"] += aether.MagicDamage;
 			flatAdd["CRIT_RATE"] += aether.CritChancePct / 100f;
+			flatAdd["CDR"] += aether.CooldownReductionPct / 100f;
 			pctAdd["MOVE_SPEED"] += aether.MoveSpeedPct / 100f;
 		}
 

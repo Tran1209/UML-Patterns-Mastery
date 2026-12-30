@@ -188,8 +188,14 @@ public partial class LobbyController : BaseUiScreenController
 		{
 			["mode"] = _selectedMode.ToString()
 		});
-		GD.Print($"[Lobby] Bat dau tran dau ({_selectedMode.GetDisplayName()}) -> {ArenaScenePath}");
-		NavigateToScene(ArenaScenePath, "scene đấu trường", _btnStart);
+		GD.Print($"[Lobby] Bat dau tran dau ({_selectedMode.GetDisplayName()}) -> LoadingScreen -> {ArenaScenePath}");
+		if (_btnStart != null) _btnStart.Disabled = true;
+		Error err = LoadingScreenController.TransitionToScene(GetTree(), ArenaScenePath);
+		if (err != Error.Ok)
+		{
+			if (_btnStart != null) _btnStart.Disabled = false;
+			ShowToast($"Không thể mở màn hình tải trận (lỗi: {err}).");
+		}
 	}
 
 	private void BindLeftMenuButtons()

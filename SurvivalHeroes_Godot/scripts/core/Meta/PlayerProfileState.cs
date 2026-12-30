@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text.Json;
 
 namespace Godot3DArena.Core;
 
@@ -10,12 +11,26 @@ public enum CurrencyType
 	Token
 }
 
+public readonly record struct MatchRewardSummary(int Gold, int Tokens, float ExpPercent, int LevelsGained);
+
+internal sealed class PlayerProfileLocalDto
+{
+	public string Identifier { get; set; } = "trung_kien_01";
+	public string DisplayName { get; set; } = "Trung Kiên";
+	public int Level { get; set; } = 1;
+	public float ExpPercent { get; set; }
+	public int Gold { get; set; } = 25400;
+	public int Diamonds { get; set; } = 480;
+	public int Tokens { get; set; } = 120;
+}
+
 /// <summary>
 /// Singleton + Observer Pattern: luu tru ho so nguoi choi va tien te dung chung giua
 /// Lobby, Mach Aether, Cua Hang va lop dong bo backend (TaloService).
 /// </summary>
 public sealed class PlayerProfileState
 {
+	public const string LocalSavePath = "user://player_profile_local.json";
 	public const int DefaultStartingLevel = 1;
 	public const float DefaultStartingExpPercent = 0f;
 
@@ -33,7 +48,10 @@ public sealed class PlayerProfileState
 	public bool IsOnlineSynced { get; private set; }
 	public string SyncStatusText { get; private set; } = "Offline (Chưa gắn Talo Key)";
 
-	private PlayerProfileState() { }
+	private PlayerProfileState()
+	{
+		LoadLocalIfPresent();
+	}
 
 	public void ResetLevelProgress()
 	{
@@ -42,6 +60,7 @@ public sealed class PlayerProfileState
 
 		Level = DefaultStartingLevel;
 		ExpPercent = DefaultStartingExpPercent;
+		SaveLocal();
 		ProfileChanged?.Invoke();
 	}
 
@@ -66,6 +85,7 @@ public sealed class PlayerProfileState
 		IsOnlineSynced = isOnlineSynced;
 		SyncStatusText = syncStatusText ?? string.Empty;
 
+		SaveLocal();
 		ProfileChanged?.Invoke();
 	}
 
@@ -75,6 +95,7 @@ public sealed class PlayerProfileState
 		string trimmed = displayName.Trim();
 		if (string.Equals(DisplayName, trimmed, StringComparison.Ordinal)) return;
 		DisplayName = trimmed;
+		SaveLocal();
 		ProfileChanged?.Invoke();
 	}
 
@@ -105,8 +126,76 @@ public sealed class PlayerProfileState
 				return false;
 		}
 
+		SaveLocal();
 		ProfileChanged?.Invoke();
 		return true;
+	}
+
+	public MatchRewardSummary GrantMatchRewards(int goldGain, int tokenGain, float expPercentGain)
+	{
+		int safeGold = Math.Max(0, goldGain);
+		int safeTokens = Math.Max(0, tokenGain);
+		float safeExp = MathF.Max(0f, expPercentGain);
+
+		Gold += safeGold;
+		Tokens += safeTokens;
+		ExpPercent += safeExp;
+
+		int levelsGained = 0;
+		while (ExpPercent >= 100f)
+		{
+			ExpPercent -= 100f;
+			Level++;
+			levelsGained++;
+		}
+
+		SaveLocal();
+		ProfileChanged?.Invoke();
+		return new MatchRewardSummary(safeGold, safeTokens, safeExp, levelsGained);
+	}
+
+	private void SaveLocal()
+	{
+		try
+		{
+			var dto = new PlayerProfileLocalDto
+			{
+				Identifier = Identifier,
+				DisplayName = DisplayName,
+				Level = Level,
+				ExpPercent = ExpPercent,
+				Gold = Gold,
+				Diamonds = Diamonds,
+				Tokens = Tokens
+			};
+			LocalJsonStorage.SaveText(LocalSavePath, JsonSerializer.Serialize(dto));
+		}
+		catch
+		{
+			// Khong chan gameplay neu khong ghi duoc file cuc bo
+		}
+	}
+
+	private void LoadLocalIfPresent()
+	{
+		if (!LocalJsonStorage.TryReadText(LocalSavePath, out string json) || string.IsNullOrWhiteSpace(json))
+			return;
+		try
+		{
+			var dto = JsonSerializer.Deserialize<PlayerProfileLocalDto>(json);
+			if (dto == null) return;
+			if (!string.IsNullOrWhiteSpace(dto.Identifier)) Identifier = dto.Identifier;
+			if (!string.IsNullOrWhiteSpace(dto.DisplayName)) DisplayName = dto.DisplayName;
+			Level = Math.Max(1, dto.Level);
+			ExpPercent = Math.Clamp(dto.ExpPercent, 0f, 99.9f);
+			Gold = Math.Max(0, dto.Gold);
+			Diamonds = Math.Max(0, dto.Diamonds);
+			Tokens = Math.Max(0, dto.Tokens);
+		}
+		catch
+		{
+			// Bo qua file loi dinh dang
+		}
 	}
 
 	public static string FormatAmount(int amount)
