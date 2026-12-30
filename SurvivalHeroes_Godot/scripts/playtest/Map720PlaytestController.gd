@@ -485,23 +485,99 @@ func _ensure_map_loaded() -> void:
 		_optimize_runtime_map_rendering()
 
 
+func _extract_multimesh_origins_xz(mmi: MultiMeshInstance3D) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if mmi == null or mmi.multimesh == null:
+		return out
+	var mm: MultiMesh = mmi.multimesh
+	var cnt: int = mm.instance_count
+	if cnt <= 0:
+		return out
+	var buf: PackedFloat32Array = mm.buffer
+	var stride: int = int(buf.size() / cnt)
+	if stride < 12:
+		return out
+	var m_xf: Transform3D = mmi.transform
+	for i in range(cnt):
+		var o: int = i * stride
+		var local_p := Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+		out.append(m_xf * local_p)
+	return out
+
+
 func _unlock_grass_bush_colliders() -> void:
 	if map_root == null:
 		return
-	# 1. Remove 3,442 invisible box colliders covering dark-green stealth grass (LargeClusterColliders)
+
+	# Collect exact world positions of all stealth bushes, visible trees, and rocks
+	# (reads MultiMesh raw buffer so it works identically in OpenGL3 AND headless!)
+	var bush_list: Array[Dictionary] = []
+	for bn in get_tree().get_nodes_in_group("stealth_bush_zone"):
+		if bn is Node3D:
+			var n3 := bn as Node3D
+			bush_list.append({
+				"pos": Vector2(n3.global_position.x, n3.global_position.z),
+				"r": maxf(1.2, float(n3.get_meta("bush_radius", 2.2))),
+			})
+
+	var tree_origins: Array[Vector3] = []
+	var tree_grid: Dictionary = {}
+	var rock_grid: Dictionary = {}
+	const CELL: float = 10.0
+
+	for m_node in map_root.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := m_node as MultiMeshInstance3D
+		if mmi == null or not mmi.visible:
+			continue
+		var mname: String = String(mmi.name)
+		if mname.begins_with("TreeVariant_"):
+			var pts := _extract_multimesh_origins_xz(mmi)
+			for p in pts:
+				tree_origins.append(p)
+				var k := Vector2i(int(floor(p.x / CELL)), int(floor(p.z / CELL)))
+				if not tree_grid.has(k):
+					tree_grid[k] = []
+				(tree_grid[k] as Array).append(Vector2(p.x, p.z))
+		elif mname == "RocksMultiMesh":
+			var rpts := _extract_multimesh_origins_xz(mmi)
+			for p in rpts:
+				var k := Vector2i(int(floor(p.x / CELL)), int(floor(p.z / CELL)))
+				if not rock_grid.has(k):
+					rock_grid[k] = []
+				(rock_grid[k] as Array).append(Vector2(p.x, p.z))
+
+	# 1. Smart filter LargeClusterColliders (3,442 boxes):
+	#    KEEP all ~2,863 boxes that cover real TREES or ROCKS;
+	#    REMOVE only ~579 empty invisible boxes on grass or overlapping stealth bushes!
+	var kept_lcc: int = 0
+	var removed_lcc: int = 0
 	for cb in map_root.find_children("LargeClusterColliders", "StaticBody3D", true, false):
 		var body := cb as StaticBody3D
 		if body == null:
 			continue
-		body.collision_layer = 0
-		body.collision_mask = 0
-		for ch in body.get_children():
-			if ch is CollisionShape3D:
-				(ch as CollisionShape3D).disabled = true
-		body.queue_free()
+		var children_copy: Array[Node] = body.get_children().duplicate()
+		for ch in children_copy:
+			if not (ch is CollisionShape3D):
+				continue
+			var cs := ch as CollisionShape3D
+			var cx: float = cs.global_position.x
+			var cz: float = cs.global_position.z
+			var hx: float = 1.0
+			var hz: float = 1.0
+			if cs.shape is BoxShape3D:
+				hx = (cs.shape as BoxShape3D).size.x * 0.5
+				hz = (cs.shape as BoxShape3D).size.z * 0.5
+			if _box_overlaps_any_bush(cx, cz, hx, hz, bush_list, 0.72) or not _box_contains_tree_or_rock(cx, cz, hx + 1.0, hz + 1.0, tree_grid, rock_grid, CELL):
+				cs.disabled = true
+				cs.queue_free()
+				removed_lcc += 1
+			else:
+				kept_lcc += 1
 
-	# 2. Remove 711 invisible natural neg_z grass occluders while keeping all cliffs, walls, buildings & tight_barriers
-	var natural_neg_z_indices: Dictionary = {}
+	# 2. Smart filter ObstacleColliders neg_z_occluder natural (711 barriers):
+	#    KEEP all ~699 real building-edge / cliff / rock barriers;
+	#    REMOVE only the few directly blocking stealth bushes or floating over empty grass!
+	var natural_neg_z_meta: Dictionary = {}
 	var obs_json_path: String = "res://assets/maps/map720/obstacle_colliders.json"
 	if FileAccess.file_exists(obs_json_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(obs_json_path))
@@ -516,19 +592,92 @@ func _unlock_grass_bush_colliders() -> void:
 						var kind: String = str(ed.get("kind", ""))
 						var style: String = str(ed.get("style", ""))
 						if kind == "neg_z_occluder" and style != "tight_barrier":
-							natural_neg_z_indices[i] = true
+							natural_neg_z_meta[i] = ed
 
-	if not natural_neg_z_indices.is_empty():
+	var kept_nat: int = 0
+	var removed_nat: int = 0
+	if not natural_neg_z_meta.is_empty():
 		for ob in map_root.find_children("ObstacleColliders", "StaticBody3D", true, false):
-			for ch in ob.get_children():
+			var ob_children: Array[Node] = ob.get_children().duplicate()
+			for ch in ob_children:
 				if not (ch is CollisionShape3D):
 					continue
 				var cname: String = String(ch.name)
 				if cname.begins_with("Obstacle_neg_z_occluder_"):
 					var idx_str: String = cname.trim_prefix("Obstacle_neg_z_occluder_")
-					if idx_str.is_valid_int() and natural_neg_z_indices.has(int(idx_str)):
-						(ch as CollisionShape3D).disabled = true
-						ch.queue_free()
+					if idx_str.is_valid_int() and natural_neg_z_meta.has(int(idx_str)):
+						var ed: Dictionary = natural_neg_z_meta[int(idx_str)]
+						var ex: float = float(ed.get("x", 0.0))
+						var ez: float = float(ed.get("z", 0.0))
+						var hw: float = float(ed.get("w", 1.0)) * 0.5
+						var hd: float = float(ed.get("d", 1.0)) * 0.5
+						var near_bush: bool = _box_overlaps_any_bush(ex, ez, hw, hd, bush_list, 0.75)
+						var has_obj: bool = _box_contains_tree_or_rock(ex, ez, hw + 1.5, hd + 1.5, tree_grid, rock_grid, CELL)
+						if near_bush or not has_obj:
+							(ch as CollisionShape3D).disabled = true
+							ch.queue_free()
+							removed_nat += 1
+						else:
+							kept_nat += 1
+
+	# 3. Guarantee EVERY visible TreeVariant_* trunk (all 1,926 trees) has a solid trunk collider!
+	#    (Covers the ~159 trees in town/roads/edges that weren't inside LargeClusterColliders)
+	if not tree_origins.is_empty():
+		var trunk_body := StaticBody3D.new()
+		trunk_body.name = "RuntimeTreeTrunkColliders"
+		trunk_body.collision_layer = 1
+		trunk_body.collision_mask = 0
+		map_root.add_child(trunk_body)
+
+		var shared_trunk_shape := CylinderShape3D.new()
+		shared_trunk_shape.radius = 0.44
+		shared_trunk_shape.height = 3.2
+
+		var added_trunks: int = 0
+		for tp in tree_origins:
+			# Never block entry inside a stealth bush
+			if _box_overlaps_any_bush(tp.x, tp.z, 0.35, 0.35, bush_list, 0.65):
+				continue
+			var cs := CollisionShape3D.new()
+			cs.shape = shared_trunk_shape
+			cs.position = Vector3(tp.x, tp.y + 1.6, tp.z)
+			trunk_body.add_child(cs)
+			added_trunks += 1
+		print("[Map720Colliders] Kept LargeCluster=%d (freed %d empty) | Kept neg_z=%d (freed %d empty/bush) | TreeTrunks=%d" % [
+			kept_lcc, removed_lcc, kept_nat, removed_nat, added_trunks
+		])
+
+
+static func _box_overlaps_any_bush(cx: float, cz: float, hx: float, hz: float, bushes: Array[Dictionary], rad_mult: float) -> bool:
+	for b in bushes:
+		var bp: Vector2 = b["pos"] as Vector2
+		var br: float = float(b["r"]) * rad_mult
+		var dx: float = maxf(0.0, absf(bp.x - cx) - hx)
+		var dz: float = maxf(0.0, absf(bp.y - cz) - hz)
+		if dx * dx + dz * dz <= br * br:
+			return true
+	return false
+
+
+static func _box_contains_tree_or_rock(cx: float, cz: float, hx: float, hz: float, tree_grid: Dictionary, rock_grid: Dictionary, cell_sz: float) -> bool:
+	var min_gx: int = int(floor((cx - hx) / cell_sz))
+	var max_gx: int = int(floor((cx + hx) / cell_sz))
+	var min_gz: int = int(floor((cz - hz) / cell_sz))
+	var max_gz: int = int(floor((cz + hz) / cell_sz))
+	for gx in range(min_gx, max_gx + 1):
+		for gz in range(min_gz, max_gz + 1):
+			var k := Vector2i(gx, gz)
+			if tree_grid.has(k):
+				for tp in (tree_grid[k] as Array):
+					var v: Vector2 = tp as Vector2
+					if absf(v.x - cx) <= hx and absf(v.y - cz) <= hz:
+						return true
+			if rock_grid.has(k):
+				for rp in (rock_grid[k] as Array):
+					var v2: Vector2 = rp as Vector2
+					if absf(v2.x - cx) <= hx and absf(v2.y - cz) <= hz:
+						return true
+	return false
 
 
 func _optimize_runtime_map_rendering() -> void:
@@ -2291,7 +2440,17 @@ func _physics_process(delta: float) -> void:
 		vy = maxf(-28.0, vy - 32.0 * delta)
 
 	hero.velocity = Vector3(horiz_vel.x, vy, horiz_vel.z)
-	hero.move_and_slide()
+	if dash_timer > 0.0:
+		# Sub-step dash movement so high-speed dashes NEVER tunnel through thin building walls or rocks
+		var dash_step_dist: float = Vector2(horiz_vel.x, horiz_vel.z).length() * delta
+		var substeps: int = clampi(int(ceil(dash_step_dist / 0.35)), 1, 6)
+		var saved_vel := hero.velocity
+		for _sub in range(substeps):
+			hero.velocity = Vector3(saved_vel.x / float(substeps), vy if _sub == 0 else 0.0, saved_vel.z / float(substeps))
+			hero.move_and_slide()
+		hero.velocity = saved_vel
+	else:
+		hero.move_and_slide()
 
 	# Keep hero within walkable map interior bounds
 	hero.global_position.x = clampf(hero.global_position.x, -352.0, 352.0)
