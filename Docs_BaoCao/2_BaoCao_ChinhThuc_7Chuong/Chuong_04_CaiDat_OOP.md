@@ -1,51 +1,54 @@
-# PHẦN IV: CÀI ĐẶT HƯỚNG ĐỐI TƯỢNG (OOP IMPLEMENTATION & NETCODE)
+# PHẦN IV: CÀI ĐẶT HƯỚNG ĐỐI TƯỢNG (OOP IMPLEMENTATION, ANDROID & GODOT 4 C# NETCODE)
 
 > **Môn học**: Lập trình Hướng đối tượng (OOP)  
 > **Trường**: Đại học Xây dựng Hà Nội (HUCE) — Khoa Công nghệ Thông tin  
 > **Nhóm sinh viên thực hiện (Nhóm 1)**:  
-> 1. **Trung Kiên** (Trưởng nhóm / Team Leader) — *Phụ trách Combat Engine, Kỹ năng AOV & Điều khiển WASD/Chuột*  
-> 2. **Duy Nam** (Kiến trúc sư trưởng / Lead Architect) — *Phụ trách Core Domain Architecture, State Machine & Tích hợp*  
-> 3. **Nguyễn Đức Huy** (Kỹ sư Mạng / Network Engineer) — *Phụ trách Dedicated Server 20Hz, Mạng Hybrid LAN & Sảnh Chờ*  
-> 4. **Đức Anh** (Kỹ sư Đồ họa / 2.5D Graphics Engineer) — *Phụ trách Đồ họa 2.5D, LPC Sprite, Z-Sorting & Camera2D*  
-> 5. **Huy Hoàng** (Kỹ sư Quái vật & QA / Mobs & QA Engineer) — *Phụ trách Quái vật Mobs AI, Lưu trữ JSON & 15/15 Unit Tests*  
-> **Môi trường cài đặt**: Java SE Development Kit 17/21 (LTS), Pure Socket TCP API, Không sử dụng thư viện/Game Engine ngoài.
+> 1. **Trung Kiên** (Trưởng nhóm / Team Leader) — *Phụ trách Combat Engine, Kỹ năng AOV & Điều khiển Click-to-Move*  
+> 2. **Duy Nam** (Kiến trúc sư trưởng / Lead Architect) — *Phụ trách Core Domain, Android Port & mở rộng 3D `SurvivalHeroes_Godot`*  
+> 3. **Nguyễn Đức Huy** (Kỹ sư Mạng / Network Engineer) — *Phụ trách Dedicated Server, Hybrid LAN/MQTT 4G Relay & Photon*  
+> 4. **Đức Anh** (Kỹ sư Đồ họa / 2.5D Graphics Engineer) — *Phụ trách Đồ họa 2.5D Dimetric, LPC Sprite, Z-Sorting & Camera2D*  
+> 5. **Huy Hoàng** (Kỹ sư Quái vật & QA / Mobs & QA Engineer) — *Phụ trách Lưu trữ JSON, Quái vật & Bộ 15/15 Unit Tests*  
+> **Môi trường cài đặt thực tế**:  
+> - **Giai đoạn 1**: Pure Java SE (`javac`/`java`, đã kiểm chứng chạy trên `JDK 26.0.2.1`) + Android Multi-Touch (`Android_Game/`), không dùng Game Engine ngoài.  
+> - **Giai đoạn 2**: `Godot 4.7.2-stable Mono`, `C# .NET 8`, `Jolt Physics 3D`, `GL Compatibility` (OpenGL 3.3), `Photon3Unity3D.dll v4.1.4.5`.
 
 ---
 
-## 4.1. TỔNG QUAN KIẾN TRÚC MÃ NGUỒN VÀ PHÂN GÓI
+## 4.1. TỔNG QUAN KIẾN TRÚC MÃ NGUỒN VÀ THỐNG KÊ THỰC TẾ
 
-### 4.1.1. Cấu trúc Gói Phân vùng Trách nhiệm (Package Architecture)
+### 4.1.1. Giai đoạn 1 — Cấu trúc 7 Package Java thuần + Android (`56` file `.java`, `10,210` dòng)
 
-Toàn bộ mã nguồn Java của trò chơi được đặt tại thư mục [`Src_Game/`](file:///E:/UML-Patterns-Mastery/Src_Game) và được phân chia thành 5 gói độc lập, tương ứng chính xác với 5 phân vùng lãnh thổ và 5 nhánh Git của các thành viên trong nhóm:
+Toàn bộ mã nguồn Java được tổ chức tại [`Src_Game/`](../../Src_Game/), [`Android_Game/`](../../Android_Game/) và [`Tests/`](../../Tests/):
 
-```
-Src_Game/
-├── Core/           (Duy Nam    - nhánh main)   : Vector2D, LivingEntity, Player, GameEngineLoop, IPlayerState
-├── Combat/         (Trung Kiên - nhánh Kien)   : Hitbox, IDamageStrategy, CombatEngine, 3 Kỹ Năng AOV
-├── Network/        (Đức Huy    - nhánh Huy)    : Dedicated Server 20Hz, Socket UDP/TCP, Cloud MQTT Relay
-├── Render/         (Đức Anh    - nhánh Anh)    : LPC Animated Sprite, Camera2D, 2.5D Dimetric Z-Sorting
-└── Persistence/    (Huy Hoàng  - nhánh Hoang)  : MatchSummary, JSON Data, Mobs AI, 15/15 Unit Tests
-```
+| Phân hệ / Thư mục | Số file `.java` | Số dòng | Các lớp tiêu biểu | Thành viên chính |
+|:---|---:|---:|:---|:---|
+| **`Src_Game/` (Root)** | 1 | 106 | `Main.java` (điểm vào PC / Server / Test) | Duy Nam |
+| **`Src_Game/Core/`** | 7 | 855 | `Vector2D`, `LivingEntity`, `Player`, `Monster`, `IPlayerState`, `GameWorld`, `GameEngineLoop` | Duy Nam |
+| **`Src_Game/Combat/`** | 10 | 771 | `CombatEngine`, `CombatEffects`, `ISkillAction`, `DashStrikeSkill`, `FireWhirlwindSkill`, `MeteorUltimateSkill`, `IDamageStrategy`, `PhysicalDamageStrategy`, `Hitbox`, `SpatialGridAoI` | Trung Kiên |
+| **`Src_Game/Network/`** | 9 | 1,395 | `NetworkGameClient`, `LanDiscovery`, `MiniMqttClient`, `CloudServerBridge`, `SnapshotInterpolator`, `GamePacket`, `PacketType`, `PlayerInputPayload`, `WorldSnapshotPayload` | Nguyễn Đức Huy |
+| **`Src_Game/Server/`** | 1 | 351 | `DedicatedGameServer` (Headless Authoritative Server) | Nguyễn Đức Huy |
+| **`Src_Game/Render/`** | 12 | 1,488 | `Camera2D`, `Arena3DSceneRenderer`, `LpcCanvasRenderer`, `LpcSpriteSheet`, `CompositeCharacterVisual`, `LpcCharacterBuilder`, `CharacterRenderer`, `SpriteLayer`, `Direction`, `FrameBounds`, `LayerType`, `LpcAnimationType` | Đức Anh |
+| **`Src_Game/UI/`** | 6 | 2,041 | `GameWindow`, `LobbyPanel`, `GameCanvas`, `DesktopHudRenderer`, `HudObserver`, `IEntityEventListener` | Đức Anh |
+| **`Src_Game/Persistence/`** | 3 | 96 | `IMatchRepository`, `JsonFileMatchRepository`, `MatchSummary` | Huy Hoàng |
+| **`Android_Game/`** | 6 | 2,878 | `MainActivity`, `AndroidLobbyView`, `AndroidGameView`, `AndroidGameRenderer`, `VirtualJoystick`, `TouchButton` | Duy Nam |
+| **`Tests/`** | 1 | 229 | `GameUnitTestSuite` (11 phương thức test / **15 assertions PASS**) | Huy Hoàng |
+| **Tổng cộng GĐ1** | **56** | **10,210** | *(Kiến trúc Pure OOP + Zero external game engine)* | **Cả nhóm 1** |
 
-### 4.1.2. Môi trường Thực thi và Ràng buộc Kỹ thuật
-* **Nền tảng**: Java 17/21 LTS — Khai thác các đặc tính hiện đại: `record`, `switch pattern matching`, và `Virtual Threads (Project Loom)` cho máy chủ socket đa luồng hiệu năng cao.
-* **Nguyên tắc "Pure OOP"**: Nhóm tự tay cài đặt toàn bộ Game Loop, thuật toán va chạm hình học, bộ đệm nội suy LERP và tuần tự hóa nhị phân bằng thư viện chuẩn `java.net.*` và `java.io.*` — không dựa dẫm vào bất kỳ game engine thương mại nào (Unity, LibGDX, Unreal), nhằm chứng minh năng lực lập trình hướng đối tượng thuần túy.
+### 4.1.2. Nguyên tắc "Pure OOP" (Giai đoạn 1) và "Multi-Engine Portability" (Giai đoạn 2)
+* **Giai đoạn 1**: Nhóm tự cài đặt toàn bộ Game Loop, va chạm AABB, phân vùng lưới `SpatialGridAoI`, phép chiếu 2.5D Dimetric + Z-Sorting, bộ đệm nội suy LERP, UDP LAN Discovery và MQTT Cloud Client hoàn toàn bằng thư viện chuẩn Java (`java.net.*`, `java.io.*`, `java.util.concurrent.*`).
+* **Giai đoạn 2**: Chuyển thể nguyên lý thiết kế sang **Godot 4.7.2 + C# `.NET 8`** (`SurvivalHeroes_Godot/` — **15,357 dòng** code cốt lõi `core` + `gameplay` + `PhotonBridge`), minh chứng Clean Architecture không bị trói buộc vào một ngôn ngữ hay framework duy nhất.
 
 ---
 
-## 4.2. CÀI ĐẶT MODULE CORE (VÒNG LẶP THẾ GIỚI & MÁY TRẠNG THÁI)
+## 4.2. CÀI ĐẶT MODULE `Core` (`Src_Game/Core/`)
 
-*(Thành viên phụ trách: **Duy Nam** — Nhánh `main`)*
+*(Phụ trách: **Duy Nam**)*
 
-Module Core là trái tim của hệ thống, quản lý sự sống của các thực thể và nhịp đập thời gian của thế giới game.
-
-### 4.2.1. Vector2D — Thiết kế Đối tượng Giá trị Bất biến (Value Object)
-Theo nguyên lý Domain-Driven Design (Vaughn Vernon), tọa độ không gian $(x, y)$ là một đối tượng giá trị (Value Object) — không có định danh độc lập và phải luôn bất biến (Immutable):
+### 4.2.1. `Vector2D` — Đối tượng Giá trị Bất biến (Value Object)
+Theo DDD (Vaughn Vernon), tọa độ không gian là một **Value Object** — bất biến (`final` field, không setter) nhằm triệt tiêu race condition khi nhiều luồng truy cập:
 
 ```java
 // File: Src_Game/Core/Vector2D.java
-package core;
-
 public final class Vector2D {
     private final double x;
     private final double y;
@@ -55,9 +58,6 @@ public final class Vector2D {
         this.y = y;
     }
 
-    public double getX() { return x; }
-    public double getY() { return y; }
-
     public Vector2D add(Vector2D other) {
         return new Vector2D(this.x + other.x, this.y + other.y);
     }
@@ -65,242 +65,140 @@ public final class Vector2D {
     public Vector2D multiply(double scalar) {
         return new Vector2D(this.x * scalar, this.y * scalar);
     }
-    // ... length(), normalize()
-}
-```
-> **Điểm sáng kiến trúc**: Mỗi phép toán cộng, trừ, nhân vector đều trả về một `new Vector2D(...)` mới. Điều này loại bỏ hoàn toàn lỗi tranh chấp bộ nhớ (Race Condition) khi nhiều luồng cùng truy cập tọa độ nhân vật.
-
----
-
-### 4.2.2. LivingEntity & Player — Áp dụng Kế thừa và Information Expert
-Lớp trừu tượng [`LivingEntity`](file:///E:/UML-Patterns-Mastery/Src_Game/Core/LivingEntity.java) tự bảo vệ trạng thái của mình thông qua phương thức nghiệp vụ đóng gói:
-
-```java
-// File: Src_Game/Core/LivingEntity.java
-public abstract class LivingEntity {
-    protected final String id;
-    protected Vector2D position;
-    protected int currentHp;
-    protected int maxHp;
-    protected int defense;
-    protected boolean isAlive;
-
-    public int takeDamage(int incomingDamage) {
-        if (!isAlive()) return 0;
-        int effectiveDamage = Math.max(1, incomingDamage - (defense / 2));
-        currentHp = Math.max(0, currentHp - effectiveDamage);
-        if (currentHp == 0) {
-            isAlive = false;
-            onDeath(); // Template Method Pattern
-        }
-        return effectiveDamage;
-    }
-    protected abstract void onDeath();
 }
 ```
 
-Lớp con [`Player`](file:///E:/UML-Patterns-Mastery/Src_Game/Core/Player.java) kế thừa `LivingEntity` và tích hợp máy trạng thái thông qua mẫu thiết kế **State Pattern (GoF)**:
-* `IdleState`: Đứng yên, vận tốc bằng 0, có thể tấn công và di chuyển.
-* `MovingState`: Đang di chuyển, cập nhật tọa độ liên tục.
-* `AttackingState`: Vung kiếm trong 300ms, tạm thời khóa di chuyển để tạo trọng lượng cho đòn đánh.
-* `DeadState`: Khi $HP = 0$, khóa hoàn toàn mọi tương tác.
+### 4.2.2. `LivingEntity` & `Player` — Kế thừa, Information Expert & State Pattern
+Lớp trừu tượng [`LivingEntity`](../../Src_Game/Core/LivingEntity.java) tự đóng gói quy tắc trừ máu & bảo vệ bất biến `HP >= 0`, sau đó gọi hook trừu tượng `onDeath()` (**Template Method Pattern**). Lớp [`Player`](../../Src_Game/Core/Player.java) kế thừa `LivingEntity` và quản lý trạng thái qua [`IPlayerState`](../../Src_Game/Core/IPlayerState.java):
+* `IdleState`: Đứng yên, cho phép di chuyển & tấn công.
+* `MovingState`: Đang di chuyển theo vector hướng.
+* `AttackingState`: Tạm khóa di chuyển để tạo "trọng lượng" ra đòn.
+* `DeadState`: Khóa toàn bộ di chuyển và tấn công khi `HP == 0`.
+
+### 4.2.3. `GameEngineLoop` — Vòng lặp Fixed Timestep (Robert Nystrom)
+[`GameEngineLoop.java`](../../Src_Game/Core/GameEngineLoop.java) tách bước cập nhật vật lý cố định (`1/60s`, có kẹp `Math.min(elapsedTime, 0.25)` chống *spiral of death*) khỏi pha render kèm hệ số nội suy `alpha`.
 
 ---
 
-### 4.2.3. GameEngineLoop — Vòng lặp Fixed Timestep (Robert Nystrom)
-Để đảm bảo tính toán vật lý luôn đồng nhất giữa máy cấu hình cao và máy cấu hình thấp, nhóm cài đặt Game Loop theo mô hình **Fixed Update** (Robert Nystrom, Ch. 9):
+## 4.3. CÀI ĐẶT MODULE `Combat` (`Src_Game/Combat/`)
 
-```java
-// File: Src_Game/Core/GameEngineLoop.java
-public abstract class GameEngineLoop implements Runnable {
-    private final double timeStepSeconds = 1.0 / 60.0; // 60Hz logic
+*(Phụ trách: **Trung Kiên**)*
 
-    @Override
-    public void run() {
-        long previousTime = System.nanoTime();
-        double accumulator = 0.0;
+### 4.3.1. `ISkillAction` — Strategy / Command Pattern cho 3 Kỹ năng AOV (OCP)
+Trước khi tái cấu trúc, `CombatEngine.java` dài `528` dòng chứa nhiều nhánh `if-else`. Nhóm đã tách thành giao diện [`ISkillAction.java`](../../Src_Game/Combat/ISkillAction.java) và **3 lớp kỹ năng độc lập** được đăng ký vào `Map<Integer, ISkillAction> skillRegistry`:
+1. [`DashStrikeSkill.java`](../../Src_Game/Combat/DashStrikeSkill.java) (`82` dòng) — Chiêu 1: Xung Kích (`SKILL1_MAX_RANGE = 165`, `CORRIDOR_WIDTH = 64`).
+2. [`FireWhirlwindSkill.java`](../../Src_Game/Combat/FireWhirlwindSkill.java) (`65` dòng) — Chiêu 2: Vòng Xoáy Lửa (`SKILL2_MAX_RANGE = 210`, `AOE_RADIUS = 120`).
+3. [`MeteorUltimateSkill.java`](../../Src_Game/Combat/MeteorUltimateSkill.java) (`78` dòng) — Chiêu 3: Thiên Phạt Ultimate (`SKILL3_MAX_RANGE = 280`, `AOE_RADIUS = 165`).
 
-        while (isRunning) {
-            long currentTime = System.nanoTime();
-            double elapsedTime = (currentTime - previousTime) / 1_000_000_000.0;
-            previousTime = currentTime;
-            accumulator += Math.min(elapsedTime, 0.25); // Chống spiral of death
+Kết hợp tách 4 lớp hiệu ứng sang [`CombatEffects.java`](../../Src_Game/Combat/CombatEffects.java) (`117` dòng) và chuyển danh sách hiệu ứng sang **`CopyOnWriteArrayList`** để triệt tiêu hoàn toàn lỗi `ConcurrentModificationException` khi spam chiêu đa luồng — giúp [`CombatEngine.java`](../../Src_Game/Combat/CombatEngine.java) rút gọn sạch còn **`275` dòng**.
 
-            // Vòng lặp vật lý với chu kỳ cố định 16.6ms
-            while (accumulator >= timeStepSeconds) {
-                fixedUpdate(timeStepSeconds);
-                accumulator -= timeStepSeconds;
-            }
-
-            // Tính hệ số nội suy alpha phục vụ vẽ mượt mà
-            float alpha = (float) (accumulator / timeStepSeconds);
-            render(alpha);
-        }
-    }
-}
-```
+### 4.3.2. `Hitbox`, `PhysicalDamageStrategy` & `SpatialGridAoI`
+* [`Hitbox.java`](../../Src_Game/Combat/Hitbox.java) tự kiểm tra giao cắt AABB (`intersects(Hitbox other)`).
+* [`PhysicalDamageStrategy.java`](../../Src_Game/Combat/PhysicalDamageStrategy.java) cài đặt [`IDamageStrategy`](../../Src_Game/Combat/IDamageStrategy.java), dễ mở rộng sát thương phép/chuẩn mà không đụng `LivingEntity`.
+* [`SpatialGridAoI.java`](../../Src_Game/Combat/SpatialGridAoI.java) chia bản đồ thành các ô `128×128 px`, chỉ quét 9 ô lân cận thay vì duyệt cặp đôi toàn bản đồ ($O(N^2) \rightarrow O(N)$ cục bộ).
 
 ---
 
-## 4.3. CÀI ĐẶT MODULE COMBAT & PHYSICS (VA CHẠM & CHIẾN LƯỢC SÁT THƯƠNG)
+## 4.4. CÀI ĐẶT MODULE `Server`, `Network` & `Android_Game`
 
-*(Thành viên phụ trách: **Trung Kiên** — Nhánh `Kien`)*
+*(Phụ trách: **Nguyễn Đức Huy** & **Duy Nam**)*
 
-### 4.3.1. Hitbox — Kiểm tra Va chạm Hộp bao AABB
-Lớp [`Hitbox`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/Hitbox.java) tự kiểm tra va chạm với các hộp bao khác mà không cần đối tượng trung gian:
+### 4.4.1. `DedicatedGameServer` — Headless Authoritative Server
+[`DedicatedGameServer.java`](../../Src_Game/Server/DedicatedGameServer.java) (`351` dòng) vận hành hoàn toàn không GUI, tắt thuật toán Nagle (`setTcpNoDelay(true)`) và bật cờ `IPTOS_LOWDELAY` (`0x10`) giảm độ trễ Wi-Fi.
+> **Ghi chú kỹ thuật trung thực (đối soát trực tiếp mã nguồn dòng 62):** Dù tên hàm và dòng log ban đầu ghi `20 Hz (50ms)`, lịch chạy thực tế hiện tại là `scheduleAtFixedRate(this::tickServer20Hz, 33, 33, TimeUnit.MILLISECONDS)` — tức **`~30.3 Hz` (`33 ms/tick`)** nhằm tăng độ mượt khi đánh nhau nhanh. Client chỉ gửi ý định thô (`PlayerInputPayload`), còn Server giữ toàn quyền phán quyết va chạm, sinh quái và phát `WorldSnapshotPayload`.
 
-```java
-// File: Src_Game/Combat/Hitbox.java
-public class Hitbox {
-    private double centerX, centerY;
-    private final double halfWidth, halfHeight;
+### 4.4.2. `SnapshotInterpolator` (LERP) & Mạng Hybrid LAN + 4G Cloud MQTT Relay
+* [`SnapshotInterpolator.java`](../../Src_Game/Network/SnapshotInterpolator.java) (`96` dòng) giữ hàng đợi lịch sử trạng thái và nội suy tuyến tính với độ trễ đệm `100 ms`:
+  $$P_{render}(t) = P_{old} + (P_{new} - P_{old}) \times \alpha, \quad \alpha = \text{clamp}\left(\frac{t_{render} - t_{old}}{t_{new} - t_{old}}, 0, 1\right)$$
+* [`LanDiscovery.java`](../../Src_Game/Network/LanDiscovery.java) (`370` dòng) dò phòng tự động qua UDP Broadcast trong cùng mạng Wi-Fi; nếu khác mạng hoặc dùng 4G, [`MiniMqttClient.java`](../../Src_Game/Network/MiniMqttClient.java) (`254` dòng) + [`CloudServerBridge.java`](../../Src_Game/Network/CloudServerBridge.java) (`168` dòng) tự chuyển tiếp qua MQTT Cloud Broker (không cần mở port Router).
 
-    public boolean intersects(Hitbox other) {
-        if (this.getMaxX() < other.getMinX() || this.getMinX() > other.getMaxX()) return false;
-        if (this.getMaxY() < other.getMinY() || this.getMinY() > other.getMaxY()) return false;
-        return true;
-    }
-}
-```
+### 4.4.3. `Android_Game/` — Zero-Allocation Render & Multi-Touch (`2,878` dòng)
+* [`AndroidGameRenderer.java`](../../Android_Game/src/com/huce/oop/game/AndroidGameRenderer.java) tái sử dụng toàn bộ `Paint`/`RectF`/`Path` được cấp phát trước để tránh GC Pause khi vẽ `60 FPS` trên điện thoại.
+* [`AndroidGameView.java`](../../Android_Game/src/com/huce/oop/game/AndroidGameView.java) chỉ bật cờ tín hiệu (`pendingSkillCast`) trên UI Thread và để `GameLoopThread` thực thi logic chiến đấu an toàn.
+* [`VirtualJoystick.java`](../../Android_Game/src/com/huce/oop/game/VirtualJoystick.java) và [`TouchButton.java`](../../Android_Game/src/com/huce/oop/game/TouchButton.java) hỗ trợ kéo thả định hướng chiêu `360°` & nút hủy chiêu.
 
 ---
 
-### 4.3.2. IDamageStrategy — Hiện thực hóa Strategy Pattern
-Chiến lược tính sát thương vật lý được cô lập trong [`PhysicalDamageStrategy`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/PhysicalDamageStrategy.java), cho phép dễ dàng bổ sung các loại sát thương phép thuật hoặc sát thương chuẩn trong tương lai mà không sửa đổi lớp `LivingEntity`:
+## 4.5. CÀI ĐẶT MODULE `Render`, `UI` & `Persistence`
 
-```java
-// File: Src_Game/Combat/PhysicalDamageStrategy.java
-public class PhysicalDamageStrategy implements IDamageStrategy {
-    @Override
-    public int calculateDamage(int basePower, LivingEntity attacker, LivingEntity victim) {
-        int armor = victim.getDefense();
-        return Math.max(1, (attacker.getAttackPower() + basePower) - armor);
-    }
-}
-```
+*(Phụ trách: **Đức Anh** & **Huy Hoàng**)*
+
+* **Hệ thống 2.5D Dimetric & LPC Character** (`Src_Game/Render/`):
+  * [`Camera2D.java`](../../Src_Game/Render/Camera2D.java) (`171` dòng): chiếu Dimetric MOBA (`currentPitchTilt ≈ 0.68`, góc nhìn `55°`), nội suy mượt 3 chế độ khi bấm `[V]` và khóa tâm theo nhân vật chính (`getLocalPlayerWorldPos()`).
+  * [`Arena3DSceneRenderer.java`](../../Src_Game/Render/Arena3DSceneRenderer.java) (`377` dòng): vẽ địa hình, sông, cầu đá, trụ thánh tích & cây cổ thụ 2.5D kết hợp **Z-Sorting**.
+  * **Flyweight + Builder + Composite**: [`LpcSpriteSheet.java`](../../Src_Game/Render/LpcSpriteSheet.java) chia sẻ cắt frame `64×64`, [`LpcCharacterBuilder.java`](../../Src_Game/Render/LpcCharacterBuilder.java) lắp ráp Fluent API (ném `IllegalStateException` nếu thiếu `BODY`), [`CompositeCharacterVisual.java`](../../Src_Game/Render/CompositeCharacterVisual.java) tự sắp xếp Z-Index (`BODY → HAIR → WEAPON`).
+* **Observer & Tách HUD**: [`HudObserver.java`](../../Src_Game/UI/HudObserver.java) hiện thực [`IEntityEventListener`](../../Src_Game/UI/IEntityEventListener.java); [`DesktopHudRenderer.java`](../../Src_Game/UI/DesktopHudRenderer.java) (`262` dòng) được tách khỏi `GameCanvas.java` để tuân thủ SRP.
+* **Data Mapper / Repository**: [`JsonFileMatchRepository.java`](../../Src_Game/Persistence/JsonFileMatchRepository.java) hiện thực [`IMatchRepository`](../../Src_Game/Persistence/IMatchRepository.java), tuần tự hóa [`MatchSummary`](../../Src_Game/Persistence/MatchSummary.java) xuống tệp JSON độc lập thư viện ngoài.
 
 ---
 
-### 4.3.3. SpatialGridAoI — Thuật toán Phân vùng Không gian Tối ưu $O(N)$
-Khi số lượng thực thể tăng cao, việc kiểm tra va chạm cặp đôi từng thực thể với nhau có độ phức tạp $O(N^2)$ — làm sụt giảm nghiêm trọng hiệu năng Server. Lớp [`SpatialGridAoI`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/SpatialGridAoI.java) chia bản đồ thành các ô lưới kích thước $128 \times 128$ pixels. Một thực thể chỉ kiểm tra va chạm với các thực thể nằm trong ô hiện tại và 8 ô lân cận:
+## 4.6. CÀI ĐẶT GIAI ĐOẠN 2: `SurvivalHeroes_Godot` (Godot 4.7.2 + C# `.NET 8` + Jolt + Photon)
 
-```java
-// File: Src_Game/Combat/SpatialGridAoI.java
-public class SpatialGridAoI {
-    private final int cellSize;
-    private final Map<Long, List<LivingEntity>> gridBuckets = new HashMap<>();
+Mở rộng toàn diện đặt tại [`SurvivalHeroes_Godot/`](../../SurvivalHeroes_Godot/) (tổng cộng **`15,357` dòng** code lõi `core` + `gameplay` + `PhotonBridge`, ngoài `PhotonRealtime` SDK và công cụ build map):
 
-    public List<LivingEntity> queryNearby(Vector2D centerPosition) {
-        List<LivingEntity> nearby = new ArrayList<>();
-        int centerCellX = (int) Math.floor(centerPosition.getX() / cellSize);
-        int centerCellY = (int) Math.floor(centerPosition.getY() / cellSize);
-
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                long key = hashCoordinate(centerCellX + dx, centerCellY + dy);
-                List<LivingEntity> bucket = gridBuckets.get(key);
-                if (bucket != null) nearby.addAll(bucket);
-            }
-        }
-        return nearby; // Chỉ quét các thực thể trong lân cận -> O(N)
-    }
-}
-```
+| Phân hệ C# / GDScript | File tiêu biểu | Điểm kỹ thuật nổi bật |
+|:---|:---|:---|
+| **`scripts/core/`** (`614` dòng) | `SpatialHashGrid2D.cs`, `GodotNodePool.cs`, `HeroStateMachine.cs`, `InputBufferQueue.cs`, `ArenaEventBus.cs`, `PlanarConstraintXZ.cs`, `IDamageable`/`IExplodable`/`ISwitchable` | **Zero `System.Linq`** trên toàn bộ code game; `SpatialHashGrid2D` dùng flat array + stamp-dedup + Liang-Barsky/DDA; `GodotNodePool` tắt `_Process` cho `131` node rảnh |
+| **`scripts/gameplay/`** (`12,910` dòng) | `ArenaGameManager.cs` (`2,695L`), `HeroCharacter.cs` (`1,515L`), `WeaponSkillSystem.cs`, `CombatProjectilesAndVfx.cs`, `HeroAiBotController.cs`, `HeroLocalInputController.cs`, `Map720HudAndLobbyController.cs` (`1,623L`) | Đủ vòng lặp `Lobby → AirshipDrop → ActiveCombat → MatchEnded`; 11 AI Bot có timer lệch pha chống spike; 6 slot giáp/hiếm; đổi 2 vũ khí; Boss Hắc Long |
+| **Tối ưu `Intel(R) UHD`** | `World/Map720RuntimeOptimizer.cs` (`848L`) + `shaders/terrain/terrain_720.gdshader` (`615L`) | Phân mảnh **`10×10` (`72×72m`)** cho đá/cây/prop/tường tại runtime (không sửa `Map720.tscn` trên đĩa), `CameraFar = 115m`, `ShadowMaxDistance = 38m`, cờ `low_spec_fast_pbr` |
+| **Tương tác `Map720`** | `Items/Map720InteractablesManager.cs` (`753L`) + `Map720Interactable3D.cs` | Nối sống `158` rương thường, `4` rương vàng (đóng → mở), `29` cụm thùng gỗ/rượu, `21` rào chắn; xác nhận **2 pha `MasterClient`** (`Event 12/13`) chống dupe đồ |
+| **Tầm nhìn & Công trình** | `World/FogOfWarSystem.cs`, `World/BuildingPrefabController.gd`, `Hero/MaleRoverVisual.gd` | Ray-AABB qua lưới tường `SpatialHashGrid2D` + `160` bụi cỏ + `ScoutWard3D`; ẩn đồng thời `Roof` & `Roof_Upper` (không ẩn nhầm sân chữ L); chuẩn hóa `MaleRoverMage` `2.15m` + `ALPHA_HASH` |
+| **`scripts/network/PhotonBridge/`** (`1,833` dòng) | `GodotPhotonService.cs`, `GodotPhotonView.cs` (`StaticTypeRpcCache`), `GodotPhotonTransformViews.cs`, `GodotPunUtilities.cs` (`GodotCullArea 6×6`) | Hỗ trợ song song **Local Loopback Room** (chạy offline ngay không cần AppId) & **Photon Cloud thật**; cache `[PunRPC]` reflection 1 lần mỗi `Type`; mã sự kiện `10..18` |
+| **Pipeline Map 2D → 3D** | `tools/map_pipeline/extract_semantic_map_720.py` + `scripts/map_builder/MapBuilder720.gd` | Tự bóc ảnh 2D thành `heightmap`, `road`, `region`, `walkable`, `ground_layout_mask` + 3 JSON; dựng `Map720.tscn` (`106` nhà tách bộ phận, `9` mẫu cây `.glb`, `1,926` cây, `12,453` đá) |
 
 ---
 
-## 4.4. CÀI ĐẶT MODULE NETWORK & DEDICATED SERVER (REAL-TIME NETCODE)
+## 4.7. PHÒNG MỔ KỸ THUẬT: 5 CA "VỠ TRẬN → GIẢI CỨU" BẰNG TƯ DUY OOP
 
-*(Thành viên phụ trách: **Nguyễn Đức Huy** — Nhánh `Huy`)*
+Điểm khác biệt giữa "chép mẫu từ sách" và "làm game thực chiến" nằm ở những lần hệ thống **vỡ trận ngoài dự kiến** và cách nhóm dùng đúng nguyên lý OOP để giải cứu:
 
-### 4.4.1. Kiến trúc Dedicated Authoritative Server
-Máy chủ Socket TCP lắng nghe kết nối của các Client trên cổng 8080. Client chỉ có quyền gửi gói tin ý định di chuyển (`InputCommandPacket`). Server là nguồn sự thật duy nhất (Single Source of Truth), tự kiểm tra va chạm và phát sóng ảnh chụp thế giới (`WorldSnapshotPacket`) định kỳ ở chu kỳ 20Hz (50ms một lần).
+### Ca 1 — Spam đánh thường trên Android làm văng game & `CombatEngine` phình `528` dòng
+* **Nỗi đau thực tế**: Bấm liên hoàn nút đánh thường trên điện thoại lập tức văng `ConcurrentModificationException`; thêm Chiêu 1/2/3 khiến `CombatEngine.java` phình lên `528` dòng toàn `if (skillId == ...)`.
+* **Giải cứu bằng OOP**: Tách [`ISkillAction.java`](../../Src_Game/Combat/ISkillAction.java) (**Strategy/Command**) + 3 lớp kỹ năng riêng, chuyển danh sách hiệu ứng sang `CopyOnWriteArrayList` và để UI Thread chỉ bật cờ cho `GameLoopThread` xử lý. `CombatEngine.java` gọn còn **`275` dòng**, 0% crash.
 
----
+### Ca 2 — Màn hình `2400×1080` làm lệch vòng ngắm chiêu & 4G chặn kết nối LAN
+* **Nỗi đau thực tế**: Khi màn hình rộng hơn map (`halfW = 1200 > worldW - halfW`), công thức kẹp biên cũ khóa chết `Camera2D` ở giữa màn hình; mang ra quán cafe dùng 4G thì tường lửa NAT chặn TCP LAN.
+* **Giải cứu bằng OOP**: Chuyển `Camera2D` sang **MOBA Center-Follow** + `getLocalPlayerWorldPos()`; tách lớp truyền tải mạng để thêm [`MiniMqttClient.java`](../../Src_Game/Network/MiniMqttClient.java) & [`CloudServerBridge.java`](../../Src_Game/Network/CloudServerBridge.java) tự động fallback sang 4G Relay sau `1.4s` mà **không sửa một dòng code nào trong `Core` hay `Combat`**.
 
-### 4.4.2. SnapshotInterpolator — Giải thuật LERP Triệt tiêu Giật hình (Micro-stutter)
-Đây là **thành tựu kỹ thuật xuất sắc nhất trong đồ án**. Nhóm giải quyết bài toán lệch pha giữa Server phát trạng thái 20 lần/giây và Màn hình Client vẽ 60 khung hình/giây. Lớp [`SnapshotInterpolator`](file:///E:/UML-Patterns-Mastery/Src_Game/Network/SnapshotInterpolator.java) lưu trữ một hàng đợi các ảnh chụp trong quá khứ và tính toán nội suy vị trí mượt mà theo công thức:
+### Ca 3 — Bẫy ẩn mái `.glb` ("Bước vào nhà `.glb`, bước ra hiện hộp mái nâu khổng lồ!")
+* **Nỗi đau thực tế**: Khi gắn model nhà `.glb` thật (`square_building`) lên `Map720`, Godot không lưu nhóm `"building_roof"` trên node con nằm sâu trong nested `PackedScene`. Kết quả khi nhân vật bước vào nhà thì **mái ngói thật không ẩn**, còn lúc bước ra thì **hộp mái placeholder màu nâu lại tự bật ngược lên che kín nhà**!
+* **Giải cứu bằng OOP**: Thiết kế bộ điều khiển thống nhất [`BuildingPrefabController.gd`](../../SurvivalHeroes_Godot/scripts/gameplay/World/BuildingPrefabController.gd) cho toàn bộ **21 prefab wrapper `.tscn`**: gỡ sạch group cũ khỏi placeholder, tự quét đệ quy `Roof` + `Roof_Upper` + bản lề cửa `DoorPivot*` + cổng trượt `GatePivot*`, và dùng **`InteriorTrigger` nhiều hộp con** để nhà chữ L không bị ẩn nhầm mái khi đứng ở góc sân khuyết bên ngoài (`0/24` lỗi sân chữ L, `106/106` công trình hoạt động chuẩn).
 
-$$P_{render}(t) = P_{old} + \bigl(P_{new} - P_{old}\bigr) \times \alpha, \quad \alpha = \frac{t_{render} - t_{old}}{t_{new} - t_{old}}$$
+<p align="center">
+  <img src="../images/Hinh_08_Before_Loi_AnMai_HopNau.jpg" alt="Before - Lỗi hộp mái placeholder nâu hiện ngược đè lên nhà .glb" width="46%"/>
+  &nbsp;&nbsp;
+  <img src="../images/Hinh_09_After_AnMai_GLB_NoiThat.png" alt="After - Mái nhà tách bộ phận ẩn sạch lộ sàn gỗ, thảm, rương sắt và MaleRoverMage" width="46%"/>
+</p>
+<p align="center"><i>Trái (Before): Lỗi thực tế hộp mái placeholder nâu hiện ngược đè lên nhà .glb. Phải (After): Sau khi chuẩn hóa 21 wrapper + BuildingPrefabController.gd, mái ẩn sạch lộ nội thất & rương đồ.</i></p>
 
-```java
-// File: Src_Game/Network/SnapshotInterpolator.java
-public class SnapshotInterpolator {
-    private final long interpolationDelayMs = 100; // Độ trễ bộ đệm 100ms (2 ticks 20Hz)
+### Ca 4 — "Bật nét căng thì tụt `31 FPS` trên Intel UHD" (Bài toán đánh đổi Đồ họa ↔ Hiệu năng)
+* **Nỗi đau thực tế**: Khi nâng `1920×1080 + MSAA 4x + Shadow 2048 + AF 16x`, ảnh chụp rất nét nhưng vào trận thật trên card onboard `Intel(R) UHD Graphics` chỉ còn **`31.0 FPS`** (`p95 = 53.95 ms`).
+* **Giải cứu bằng OOP**: Thay vì hạ thấp chất lượng vĩnh viễn hay phá file `Map720.tscn`, nhóm tách [`Map720RuntimeOptimizer.cs`](../../SurvivalHeroes_Godot/scripts/gameplay/World/Map720RuntimeOptimizer.cs) chạy độc lập lúc runtime: chia `10×10` ô `72×72m`, bật `low_spec_fast_pbr`, giới hạn `ShadowMaxDistance = 38m` & `CameraFar = 115m`, tắt `_Process` trên `131` node rảnh của `GodotNodePool` → FPS tăng từ **`31.0` → `79.7 FPS`** (xem biểu đồ chi tiết ở Chương 5).
 
-    public Vector2D interpolate(String entityId, long currentClientTime) {
-        Deque<EntityTransform> buffer = historyBuffers.get(entityId);
-        long renderTimestamp = currentClientTime - interpolationDelayMs;
+### Ca 5 — Làm việc nhóm song song ngày `28/12/2026`: 3 Nhánh độc lập & Bài toán Tích hợp bằng Adapter
+Một minh chứng sống động nhất cho sức mạnh của **tách module & Git đa nhánh** là ngày `28/12/2026`, ba thành viên cùng tạo ra 3 khối đột phá lớn hoàn toàn song song mà **chỉ đụng nhau ở đúng 3 file**:
+1. **Nhánh `Local` (Duy Nam)**: Hoàn thiện chiến đấu Battle Royale `BattleRoyaleMap720.tscn` + tối ưu `Intel UHD 79.7 FPS` + `10/10` suite PASS.
+2. **Nhánh `origin/Kien` (`c10685e`, Trung Kiên — `381` file, `+26,636` dòng)**: Xây dựng trọn bộ **UI/UX + HUD + Meta Game + Talo Cloud** gồm 7 scene (`Login`, `Lobby` tự ẩn slot squad ở chế độ Solo, `HeroSelect` + `HeroStagePreview` + `HeroRadarChartView`, `Inventory`, `ShopMarket`, `AetherCircuit`), hệ thống `ArenaHud.cs` (`993L`), `InGameInventoryOverlay.cs` (`940L`), `~90` art UI, `scripts/core/Meta/` (`10` file) và tích hợp backend `addons/talo/` + `TaloService.cs`.
+3. **Nhánh `origin/Anh` (`4f84d90`, Đức Anh — `+4,341` dòng)**: Xây dựng **24 model quái & Boss 3D có xương + hoạt ảnh mượt**, đấu trường Boss, VFX chiến đấu (`scripts/gameplay/Monsters/`: `MonsterVisualBuilder.gd`, `MonsterEntity3D.gd`, `MonsterCampManager.gd`, `MonsterZoneCatalog.gd`) cùng **6 bức concept art quái/Boss theo 6 vùng**.
 
-        EntityTransform pOld = null, pNew = null;
-        for (EntityTransform t : buffer) {
-            if (t.timestamp <= renderTimestamp) pOld = t;
-            else { pNew = t; break; }
-        }
-
-        if (pOld == null || pNew == null) return buffer.peekLast().position;
-
-        double progress = renderTimestamp - pOld.timestamp;
-        double duration = pNew.timestamp - pOld.timestamp;
-        float alpha = (float) Math.max(0.0, Math.min(1.0, progress / duration));
-
-        return lerp(pOld.position, pNew.position, alpha);
-    }
-}
-```
+> **Bài học kiến trúc khi ghép 3 nhánh (`Local` + `Kien` + `Anh`)**: Xung đột thực sự không nằm ở Git (chỉ trùng `project.godot`, `Map720PlaytestController.gd` và `Nguoi3_GiaoDuong_TangKim.tscn`), mà nằm ở **2 tầng View song song** (HUD `Godot3DArena.UI` của Kiên vs HUD `SurvivalHeroes.Gameplay.UI` của Nam; rig quái GDScript của Anh vs `JungleMonster3D.cs` của Nam). Nhờ tuân thủ **Model-View Separation**, hướng ghép sạch nhất là dùng **Adapter** cắm UI của Kiên và bộ rig 3D của Anh làm tầng **View** cho lõi chiến đấu/Photon C# của `BattleRoyaleMap720.tscn` mà không phải viết lại logic chiến đấu!
 
 ---
 
-## 4.5. CÀI ĐẶT MODULE UI & PERSISTENCE (QUAN SÁT VIÊN & LƯU TRỮ DỮ LIỆU)
+## 4.8. TỰ ĐÁNH GIÁ CHẤT LƯỢNG MÃ NGUỒN THEO SOLID & GRASP (TRUNG THỰC KỸ THUẬT)
 
-*(Thành viên phụ trách: **Đức Anh** — Nhánh `Anh` & **Huy Hoàng** — Nhánh `Hoang`)*
-
-### 4.5.1. HudObserver — Áp dụng Mẫu Observer Pattern
-Lớp [`HudObserver`](file:///E:/UML-Patterns-Mastery/Src_Game/UI/HudObserver.java) hiện thực giao diện [`IEntityEventListener`](file:///E:/UML-Patterns-Mastery/Src_Game/UI/IEntityEventListener.java), giúp giao diện thanh máu và thông báo trận đấu lắng nghe các sự kiện tử vong và sát thương mà không phụ thuộc vào lớp `LivingEntity`.
-
----
-
-### 4.5.2. JsonFileMatchRepository — Hiện thực hóa Data Mapper Pattern (Martin Fowler)
-Lớp [`JsonFileMatchRepository`](file:///E:/UML-Patterns-Mastery/Src_Game/Persistence/JsonFileMatchRepository.java) hiện thực interface [`IMatchRepository`](file:///E:/UML-Patterns-Mastery/Src_Game/Persistence/IMatchRepository.java), tuần tự hóa đối tượng `MatchSummary` thành tệp văn bản JSON tiêu chuẩn khi trận đấu kết thúc:
-
-```java
-// File: Src_Game/Persistence/JsonFileMatchRepository.java
-public class JsonFileMatchRepository implements IMatchRepository {
-    @Override
-    public synchronized boolean saveMatch(MatchSummary summary) {
-        // Tuần tự hóa JSON thuần túy, an toàn và độc lập với thư viện ngoài
-        StringBuilder jsonBuilder = new StringBuilder();
-        jsonBuilder.append("{\n");
-        jsonBuilder.append(String.format("  \"matchId\": \"%s\",\n", summary.getMatchId()));
-        jsonBuilder.append(String.format("  \"winnerId\": \"%s\",\n", summary.getWinnerId()));
-        jsonBuilder.append(String.format("  \"durationSeconds\": %d\n", summary.getDurationSeconds()));
-        jsonBuilder.append("}\n");
-
-        try (FileWriter writer = new FileWriter(new File(filePath), true)) {
-            writer.write(jsonBuilder.toString());
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-}
-```
+| Nguyên lý | Minh chứng đạt tốt | Điểm còn cần tái cấu trúc (Audit `21/12/2026`) |
+|:---|:---|:---|
+| **SRP** | `SnapshotInterpolator`, `SpatialGridAoI`, `SpatialHashGrid2D`, `HudObserver`, `DesktopHudRenderer` đều tách nhiệm vụ rất gọn | `ArenaGameManager.cs` (`2,695L`) và `MapBuilder720.gd` (`4,392L`) vẫn còn lớn, cần tách thêm `MatchFlowController`, `CombatResolver` |
+| **OCP** | Thêm kỹ năng Java mới chỉ cần tạo lớp mới implement `ISkillAction` (không sửa `CombatEngine`) | Cân bằng vũ khí/giáp/quái ở GĐ2 đang hardcode trong C# (`WeaponSkillSystem.cs`, `EquipmentSystem.cs`), nên chuyển sang `.tres`/JSON |
+| **LSP** | Mọi lớp con `LivingEntity` (`Player`, `Monster`) đều thay thế an toàn cho lớp cha | Đạt chuẩn tốt ở cả GĐ1 & GĐ2 |
+| **ISP** | Tách nhỏ `IPlayerState`, `IDamageStrategy`, `IEntityEventListener`, `IMatchRepository`, `IDamageable`, `IExplodable`, `ISwitchable` | Đạt chuẩn tốt ở cả GĐ1 & GĐ2 |
+| **DIP** | Tầng nghiệp vụ gọi qua interface trừu tượng (`IMatchRepository`, `ISkillAction`, `ICombatCommand`) | GĐ2 còn `6` Singleton (`168` điểm gọi `.Instance.`), cần thay dần bằng dependency injection / `ArenaEventBus` |
 
 ---
 
-## 4.6. ĐÁNH GIÁ CHẤT LƯỢNG MÃ NGUỒN THEO NGUYÊN LÝ SOLID & GRASP
-
-| Nguyên lý | Biểu hiện cụ thể trong mã nguồn Java của nhóm | Đánh giá đạt chuẩn |
-|:---|:---|:---:|
-| **Single Responsibility (SRP)** | `SnapshotInterpolator` chỉ làm việc LERP, `SpatialGridAoI` chỉ lo phân vùng lưới, `HudObserver` chỉ lo vẽ HUD. | ⭐⭐⭐⭐⭐ |
-| **Open-Closed (OCP)** | Thêm vũ khí mới bằng cách tạo class mới cài đặt `IDamageStrategy`, không sửa code `LivingEntity`. | ⭐⭐⭐⭐⭐ |
-| **Liskov Substitution (LSP)** | Mọi lớp con kế thừa `LivingEntity` (`Player`) đều có thể thay thế hoàn hảo cho lớp cha mà không làm sập chương trình. | ⭐⭐⭐⭐⭐ |
-| **Interface Segregation (ISP)** | Tách nhỏ các giao diện: `IPlayerState`, `IDamageStrategy`, `IEntityEventListener`, `IMatchRepository`. | ⭐⭐⭐⭐⭐ |
-| **Dependency Inversion (DIP)** | Các tầng cao phụ thuộc vào Interface trừu tượng (`IMatchRepository`) thay vì lớp cụ thể (`JsonFileMatchRepository`). | ⭐⭐⭐⭐⭐ |
-
----
-
-*Tài liệu tham khảo chuyên sâu cho chương này:*
-- *[1] Joshua Glazer & Sanjay Madhav — Multiplayer Game Programming (2015), Chương 7: Latency, Jitter, and Reliability.*
-- *[2] Robert Nystrom — Game Programming Patterns (2014), Chương 9 (Game Loop) & Chương 19 (Spatial Partition).*
-- *[3] Martin Fowler — Patterns of Enterprise Application Architecture (2002), Chương 10 (Data Mapper).*
+*Tài liệu tham khảo cho chương này:*
+- *[1] Joshua Glazer & Sanjay Madhav — Multiplayer Game Programming (2015), Ch. 6–8.*
+- *[2] Robert Nystrom — Game Programming Patterns (2014), Ch. 9 (Game Loop) & Ch. 19 (Spatial Partition).*
+- *[3] Martin Fowler — Patterns of Enterprise Application Architecture (2002), Ch. 10 (Data Mapper).*
+- *[4] Godot Engine 4.7.2 & Exit Games Photon Realtime Documentation.*

@@ -3,23 +3,39 @@
 > **Môn học**: Lập trình Hướng đối tượng (OOP)
 > **Trường**: Đại học Xây dựng Hà Nội (HUCE) — Khoa Công nghệ Thông tin
 > **Nhóm thực hiện**: Nhóm 1 (Trung Kiên · Duy Nam · Nguyễn Đức Huy · Đức Anh · Huy Hoàng)
-> **Ngôn ngữ cài đặt**: Java (Pure Java SE 21+ / Clean Architecture / 2.5D Dimetric)
+> **Ngôn ngữ & Nền tảng cài đặt**:  
+> - **Giai đoạn 1 (Pure OOP)**: Java SE 17/21+ (Clean Architecture, 2.5D Dimetric, Socket TCP/UDP + MQTT 4G Relay) & Android Multi-Touch  
+> - **Giai đoạn 2 (Mở rộng 3D Studio)**: Godot 4.7.2 Mono, C# `.NET 8`, Jolt Physics 3D, `GL Compatibility` & Photon Cloud (`SurvivalHeroes_Godot/`)
 
 ---
 
-## 1.0. GIỚI THIỆU TỔNG QUAN
+## 1.0. CÂU CHUYỆN KHỞI NGUỒN: BẢN ĐỒ TIẾN HÓA 4 ĐỜI SẢN PHẨM CỦA NHÓM 1
 
-Trong thập niên 2020, phần mềm không còn tồn tại đơn lẻ. Hầu hết ứng dụng hiện đại — từ trò chơi trực tuyến đến hệ thống thương mại điện tử — đều vận hành trên nền tảng **phân tán, đa người dùng, thời gian thực**. Điều này đặt ra một yêu cầu căn bản với kỹ sư phần mềm hiện đại: không chỉ biết viết code chạy đúng, mà phải biết **thiết kế hệ thống chịu tải, dễ bảo trì và không bị vỡ khi mở rộng quy mô**.
+Nếu nhìn vào báo cáo này như một bản đặc tả khô khan, bạn sẽ thấy đủ Use Case, Domain Model, GRASP, GoF. Nhưng đằng sau những trang sơ đồ đó là **hành trình hơn 2,5 tháng "vừa làm, vừa đập đi xây lại, vừa trưởng thành"** rất thật của 5 sinh viên Khoa CNTT — Đại học Xây dựng Hà Nội (HUCE).
 
-Báo cáo này trình bày quá trình phân tích, thiết kế và cài đặt một **trò chơi đối kháng nhiều người chơi qua mạng (Real-time Multiplayer 2D Action RPG)** bằng ngôn ngữ Java, áp dụng phương pháp luận **Object-Oriented Analysis & Design (OOAD)** theo khung Unified Process của Craig Larman. Đây là bài toán phần mềm đại diện cho ba thách thức kỹ thuật cốt lõi mà một sinh viên OOP cần chinh phục trước khi tốt nghiệp:
+Thay vì chọn một ứng dụng CRUD an toàn (quản lý thư viện/bán hàng), Nhóm 1 cố tình lao vào một bài toán **"khó nhằn nhất của OOP"**: xây dựng một tựa game Đấu trường Hành động trực tuyến nhiều người chơi. Và thực tế đã "dạy" chúng tôi những bài học không sách vở nào thay thế được, tạo nên **4 đời tiến hóa rõ rệt**:
 
-1. **Mô hình hóa thế giới thực bằng đối tượng** — thiết kế phân cấp lớp, quan hệ kế thừa, giao diện, đa hình.
-2. **Đồng bộ trạng thái qua mạng** — xử lý độ trễ, mất gói, đảm bảo tính nhất quán giữa Server và nhiều Client.
-3. **Kiến trúc sạch, dễ kiểm thử** — tách biệt tầng nghiệp vụ, giao diện và lưu trữ; áp dụng các mẫu thiết kế để mã nguồn không bị "vỡ" khi thêm tính năng.
+```mermaid
+flowchart LR
+    G1["DOI 1 (10/2026) - Java 2D Thuan & Android: Va vap Crash da luong, Camera lech tam, tuong lua 4G NAT -> Tu viet MiniMqttClient"]
+    G2["DOI 2 (31/10 - 05/11) - Lot xac 2.5D & Dong bang 4 ngay doc 5 sach: Chuyen Dimetric 55 do, tach ISkillAction, 15/15 Java Tests"]
+    G3["DOI 3 (11 - 12/2026) - Studio 3D Map720 (Godot 4.7.2 + C# .NET 8): Boc 2D->3D 720m, 106 nha tach bo phan, don nha sang o D:"]
+    G4["DOI 4 (21 - 28/12/2026) - Bung no lam viec nhom song song: Nam (BR + Intel UHD 79.7 FPS) + Kien (UI/UX + Talo) + Anh (24 Boss 3D)"]
 
-### Tại sao lại là game — không phải một CRUD app thông thường?
+    G1 --> G2 --> G3 --> G4
+```
 
-Ứng dụng quản lý thông thường (CRUD) về cơ bản là một lớp bọc cho cơ sở dữ liệu. Trong khi đó, game multiplayer thời gian thực đặt ra toàn bộ các vấn đề OOP và kỹ nghệ phần mềm trong một bài toán duy nhất: vòng lặp game (Game Loop), máy trạng thái (State Machine), chiến lược đa hình (Strategy Pattern), quan sát sự kiện (Observer), đồng bộ mạng, kiểm thử tự động, và phân chia công việc nhóm. Đây là lý do nhóm lựa chọn bài toán này như một **"phòng thực hành OOP toàn diện"**.
+* **Đời 1 — Vỡ mộng code cảm tính (`17/10 – 29/10/2026`)**: Bản Java 2D đầu tiên chạy được nhưng liên tục gặp sự cố thực chiến: bấm spam đánh thường trên điện thoại Android là văng `ConcurrentModificationException`; màn hình điện thoại rộng `2400×1080` làm `Camera2D` kẹp biên đảo ngược; mang ra quán cafe 1 máy Wi-Fi + 1 máy 4G thì bị tường lửa NAT chặn kết nối. Chính những cú vấp đó buộc nhóm tự viết `MiniMqttClient` + `CloudServerBridge`, chuyển danh sách hiệu ứng sang `CopyOnWriteArrayList`, và tách `CombatEngine` (`528` dòng đầy `if-else`) thành `ISkillAction`.
+* **Đời 2 — Cú phanh gấp "4 ngày không code để học lại từ gốc" (`31/10 – 05/11/2026`)**: Sau đêm `31/10` chuyển sang **2.5D Dimetric `55°`** (giải bài toán méo hình *Perspective Swimming*), cả nhóm thống nhất **đóng băng code 4 ngày** để bóc tách 5 đầu sách kinh điển (*Larman 38 chương*, *Nystrom 10 đợt*, *Vernon IDDD 14 chương*), chốt kiến trúc OOA/OOD và nộp Báo cáo Giai đoạn 1.
+* **Đời 3 — Bước nhảy vọt sang Studio 3D `SurvivalHeroes_Godot` (`17/11 – 14/12/2026`)**: Mang toàn bộ tư duy OOP/Design Patterns sang **Godot 4.7.2 Mono + C# `.NET 8` + Jolt Physics + Photon Cloud**. Tự viết pipeline Python bóc ảnh 2D thành bản đồ `720×720m` (22 địa danh Việt, 106 công trình), áp dụng Level Design MOBA (*Outdoor Rooms*, *Edge Dressing*, *Grayscale Readability*), giải ca lỗi ẩn mái `.glb` nhà chữ L, dọn dự án chuẩn studio sang ổ `D:` và tách khu xếp tay độc lập cho 3 người (`manual_team/`).
+* **Đời 4 — Tăng tốc song song đa nhánh (`19/12 – 28/12/2026`)**:
+  * **Duy Nam** hoàn thiện trọn bộ vòng lặp chiến đấu Battle Royale + đồng bộ Photon trên `BattleRoyaleMap720.tscn` và thực hiện cuộc chiến tối ưu **`Intel(R) UHD Graphics`** từ **`31.0 → 79.7 FPS`** (`10/10` bộ kiểm thử PASS).
+  * **Trung Kiên** (`origin/Kien`, commit `c10685e`) xây dựng nguyên bộ **UI/UX + HUD + Meta Game + Talo Cloud** (`381` file, `+26,636` dòng, `7` scene `Login → Lobby → HeroSelect → Inventory → ShopMarket → AetherCircuit`, `~90` art UI).
+  * **Đức Anh** (`origin/Anh`, commit `4f84d90`) xây dựng **24 model quái/Boss 3D có xương & hoạt ảnh mượt**, đấu trường Boss, combat VFX và 6 bức concept art theo 6 vùng (`+4,341` dòng).
+
+### Tại sao báo cáo này giữ khung Larman nhưng kể chuyện bằng "vết sẹo kỹ thuật thật"?
+
+Ứng dụng CRUD đơn giản khó bộc lộ giá trị của OOP: bạn có thể viết bừa vào 1 file vẫn chạy. Ngược lại, trong một game thời gian thực 5 người cùng làm qua 2 nền tảng (Java + Godot C#), **mọi vi phạm SOLID/GRASP đều trả giá ngay lập tức** bằng giật hình (`31 FPS`), crash đa luồng, lệch vị trí mạng hay xung đột nhánh Git. Vì vậy, xuyên suốt 7 chương báo cáo này, mỗi nguyên lý lý thuyết đều gắn liền với một bài toán thật mà nhóm đã đối mặt và giải quyết.
 
 ---
 
@@ -76,13 +92,13 @@ Nhóm chọn đề tài game multiplayer vì ba lý do:
 
 | Thuộc tính                | Nội dung                                                                    |
 | :------------------------ | :-------------------------------------------------------------------------- |
-| **Tên dự án**             |                                                                             |
-| **Nền tảng mã nguồn mẫu** | Arcane-Engine-2D (Aethelgard)                                               |
-| **Thể loại**              | Đấu trường đối kháng nhiều người chơi (2–4 người) qua mạng LAN / Socket TCP |
-| **Góc nhìn**              | 2D                                                                          |
-| **Ngôn ngữ cài đặt**      | **Java (JDK 17 / 21)**                                                      |
-| **Giao tiếp mạng**        | `java.net.Socket` / `ServerSocket` (TCP thuần)                              |
-| **Kiến trúc Server**      | Dedicated Authoritative Server — Server là nguồn phán quyết duy nhất        |
+| **Tên dự án**             | **Aethelgard Engine (2.5D Action RPG Arena)** & Bản mở rộng **Survival Heroes 3D (`Map720`)** |
+| **Nền tảng mã nguồn**     | GĐ1: `Src_Game/` (Java thuần) + `Android_Game/` · GĐ2: `SurvivalHeroes_Godot/` (Godot 4.7.2 C# `.NET 8`) |
+| **Thể loại**              | Đấu trường đối kháng & Sinh tồn Battle Royale nhiều người chơi (PvP + AI Bot) |
+| **Góc nhìn**              | 2.5D Dimetric MOBA (`55°`, phím `[V]` đổi 3 góc) & 3D MOBA cố định (`-55°`, ẩn mái nhà) |
+| **Ngôn ngữ cài đặt**      | **Java SE 17/21 (Pure OOP)** (GĐ1) · **C# `.NET 8` + GDScript** (GĐ2) |
+| **Giao tiếp mạng**        | GĐ1: `java.net.Socket` / `ServerSocket` + `LanDiscovery` UDP + `MiniMqttClient` 4G Relay · GĐ2: `Photon3Unity3D.dll` (`Local Loopback` + `Photon Cloud`) |
+| **Kiến trúc Server**      | Dedicated Authoritative Server (GĐ1, chu kỳ tick thực tế `33 ms` / `~30 Hz`) & `MasterClient`-authoritative 2-phase claim (GĐ2) |
 
 ### 1.2.2. Tầm nhìn sản phẩm (Product Vision)
 
@@ -121,6 +137,12 @@ $$P_{render}(t) = P_{old} + \bigl(P_{new} - P_{old}\bigr) \times \alpha, \quad \
 - Trận kết thúc khi chỉ còn 1 người sống (Last Man Standing) hoặc hết giờ.
 - Server ghi kết quả xuống file JSON qua **Data Mapper Pattern** (Martin Fowler).
 - Bảng thành tích hiển thị, tất cả trở về phòng chờ.
+
+**Giai đoạn 2 mở rộng (Battle Royale 3D — `SurvivalHeroes_Godot`):**
+Ngoài bản Java/Android thuần ở Giai đoạn 1, nhóm triển khai phiên bản mở rộng quy mô lớn trên **Godot 4.7.2 Mono (`C# .NET 8` + `Jolt Physics`)** nhằm chứng minh cùng một nền tảng kiến trúc OOP/Design Patterns có thể chuyển giao sang Engine 3D thực tế:
+- Bản đồ **`720×720m`** bóc tách tự động từ ảnh 2D bằng Python (`NumPy`, `SciPy`, `scikit-image`): 6 vùng sinh thái, 22 địa danh Việt, **106 công trình** chia 2 phong cách (`63` tàn tích `ruin_rim` nhiều bụi ẩn thân vs `43` đô thị `urban_compound` có tường sân chọn lọc).
+- Đầy đủ vòng lặp Battle Royale: `Lobby` → `AirshipDrop` (nhảy dù từ khinh khí cầu) → `ActiveCombat` (11 AI Bot, quái rừng & Boss Hắc Long, `158` rương thường, `4` rương vàng, `29` cụm thùng/bình, `21` rào chắn, `3` Lều Thần Bí, vòng bo co dần, sương mù tầm nhìn `FogOfWarSystem` Ray-AABB, `160` bụi cỏ ẩn thân, mắt soi `ScoutWard3D`) → `MatchEnded`.
+- Giữ vững hiệu năng **`79.7 FPS`** trung bình trên card onboard **`Intel(R) UHD Graphics`** (`GL Compatibility`) nhờ phân mảnh `10×10` (`72×72m`), `SpatialHashGrid2D` và `GodotNodePool` (`131` node VFX/text).
 
 ---
 
@@ -244,10 +266,16 @@ gantt
     Composite Buff · HUD Observer · Input Command   :it2_2, 2026-11-08, 14d
     Viết Chương 3 + 4 (DCD, GRASP, GoF + Code)     :it2_3, 2026-11-08, 14d
 
-    section Iteration 3 — Polish & Nộp bài (Tuần 6-7)
-    Data Mapper JSON · JUnit Test Suite             :fin_1, 2026-11-22, 7d
-    Thực nghiệm 4 máy LAN · Đo đạc Jitter · Demo  :fin_2, 2026-11-22, 7d
-    Hoàn thiện Chương 5 + 6 · Đóng gói 100 trang  :fin_3, 2026-11-22, 7d
+    section Iteration 3 — Polish & Báo cáo GĐ1 (Tuần 6-7)
+    Data Mapper JSON · 15/15 Java Unit Tests           :done, fin_1, 2026-11-01, 5d
+    Báo cáo GĐ1 (.docx/.html) · Kho 5 sách lý thuyết   :done, fin_2, 2026-11-01, 5d
+
+    section Giai đoạn 2 — Mở rộng 3D & Song song 3 nhánh (Tháng 11-12)
+    Godot 4.7.2 C# + Photon Cloud + Map720 22 POI      :done, ph2_1, 2026-11-17, 15d
+    Tích hợp 106 nhà tách bộ phận + 9 cây + MaleRover  :done, ph2_2, 2026-12-08, 7d
+    Nam: Chiến đấu BR + Intel UHD 79.7 FPS (10/10)     :done, ph2_3, 2026-12-19, 4d
+    Kiên (UI/UX+Talo) & Anh (24 Boss 3D có xương)      :done, ph2_4, 2026-12-22, 7d
+    Static Audit & Hoàn thiện Báo cáo 7 Chương         :done, ph2_5, 2026-12-28, 2d
 ```
 
 ---

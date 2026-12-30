@@ -583,10 +583,6 @@ flowchart TD
 Biểu đồ Triển khai mô tả kiến trúc phân tán thực tế khi hệ thống vận hành trên môi trường mạng cục bộ LAN (Phòng máy trường HUCE):
 
 ```mermaid
-deploymentDiagram
-```
-
-```mermaid
 flowchart LR
     subgraph NODE_SERVER["🖥️ MÁY CHỦ VẬT LÝ (SERVER NODE - IP: 192.168.1.100)"]
         JVM_SERVER["Java Virtual Machine (JDK 17/21)"]
@@ -615,7 +611,99 @@ flowchart LR
 
 ---
 
-## 3.7. TỔNG KẾT BƯỚC CHUYỂN TIẾP TỪ OOD SANG OOP
+## 3.7. MỞ RỘNG THIẾT KẾ OOD CHO GIAI ĐOẠN 2 (`SurvivalHeroes_Godot` — C# `.NET 8` + `Photon Cloud`)
+
+Điểm mạnh lớn nhất của kiến trúc hướng đối tượng tốt là **khả năng tái sử dụng thiết kế xuyên nền tảng**. Khi chuyển sang Godot 4.7.2 Mono (`C# .NET 8` + `Jolt Physics` + `Photon3Unity3D.dll`), toàn bộ 9 mẫu thiết kế cốt lõi từ Giai đoạn 1 (`Java`) được ánh xạ trực tiếp $1:1$ sang `SurvivalHeroes_Godot/scripts/`:
+
+### 3.7.1. Bảng Ánh xạ Xuyên Ngôn ngữ: Java Pure OOP ↔ C# Godot 4.7.2
+
+| Mẫu thiết kế / Nguyên lý | Cài đặt Giai đoạn 1 (`Src_Game/` — Java) | Cài đặt Giai đoạn 2 (`SurvivalHeroes_Godot/` — C# / GDScript) | Vấn đề giải quyết |
+|:---|:---|:---|:---|
+| **State Pattern** | `IPlayerState`, `Player.*State` | `core/StateMachine/HeroStateMachine.cs` (`IHeroState`) | Tách bạch trạng thái `Idle / Move / Cast / Dash / Stunned / Dead` |
+| **Command / Input Buffer** | `PlayerInputPayload`, `ISkillAction` | `core/Command/InputBufferQueue.cs` (`ICombatCommand`) | Xếp hàng combo kỹ năng, chống "nuốt chiêu" |
+| **Observer Pattern** | `IEntityEventListener`, `HudObserver` | `core/Events/ArenaEventBus.cs` | Tách hẳn tầng Combat khỏi tầng UI HUD / Floating Text |
+| **Object Pool** *(Nystrom)* | Pre-allocated `Paint`/`RectF` trên Android | `core/ObjectPool/GodotNodePool.cs` (`131` node VFX/text) | Chống giật GC trên `Intel(R) UHD Graphics` (`_Process` tắt khi rảnh) |
+| **Strategy Pattern** | `IDamageStrategy`, `PhysicalDamageStrategy`, 3 lớp `ISkillAction` | `gameplay/WeaponSkillSystem.cs` (`WeaponType`, `SkillDefinition`) | Mở rộng vũ khí & chiêu thức theo chuẩn OCP |
+| **Spatial Partition** *(Nystrom)* | `SpatialGridAoI.java` (`128px` cell) | `core/Physics/SpatialHashGrid2D.cs` (`24m` cell, flat array + DDA) | Tìm tường chắn LoS & rương gần trong $O(1)$ không cấp phát heap |
+| **Interface Segregation (ISP)** | `IDamageStrategy`, `IMatchRepository`, `IEntityEventListener` | `core/Interfaces/` (`IDamageable`, `IExplodable`, `ISwitchable`) | Thực thể mới (quái, thùng nổ, rào chắn) chỉ implement đúng vai trò |
+| **Model-View Separation** | `CharacterRenderer`, `LpcCanvasRenderer` tách `Core` | `MaleRoverVisual.gd` + `BuildingPrefabController.gd` | Tách riêng logic gameplay C# khỏi xử lý mesh/material/roof fade |
+| **Interest Management / Cull** | Lưới `SpatialGridAoI` phía Server | `GodotCullArea` (`6×6` group) + `Map720RuntimeOptimizer` (`10×10` chunk `72×72m`) | Giảm cả băng thông mạng lẫn số draw calls trên GPU onboard |
+
+### 3.7.2. Biểu đồ Lớp Thiết kế Cốt lõi (`SurvivalHeroes_Godot` — C# `.NET 8`)
+
+```mermaid
+classDiagram
+    class ArenaGameManager {
+        +MatchPhase CurrentMatchPhase
+        +FogOfWarSystem FogOfWar
+        +List~HeroCharacter~ AllHeroes
+        +RegisterSceneStealthBushes() int
+        +ApplyAoeDamage() void
+    }
+    class HeroCharacter {
+        +HeroStateMachine StateMachine
+        +float Health
+        +float Shield
+        +TakeDamage(amount) void
+        +TriggerSkillSlotRpc() void
+    }
+    class Map720RuntimeOptimizer {
+        +GraphicsQualityPreset CurrentPreset
+        +InitializeAndOptimize(mapRoot, preset) void
+    }
+    class Map720InteractablesManager {
+        -SpatialHashGrid2D _grid
+        +int TotalCount
+        +TryClaimInteractable() void
+    }
+    class FogOfWarSystem {
+        -SpatialHashGrid2D _wallGrid
+        +IsLineOfSightBlockedByWall(from, to) bool
+    }
+    class GodotPhotonService {
+        +bool IsLocalSimulationMode
+        +bool IsMasterClient
+        +RaiseCustomEvent(code, data) void
+    }
+    class BuildingPrefabController {
+        +set_roof_hidden(hidden) void
+    }
+
+    ArenaGameManager --> Map720RuntimeOptimizer : tối ưu Intel UHD
+    ArenaGameManager --> Map720InteractablesManager : nối 158+4 rương, thùng, rào
+    ArenaGameManager --> FogOfWarSystem : Ray-AABB + bụi cỏ
+    ArenaGameManager o-- HeroCharacter : điều phối người & 11 bot
+    ArenaGameManager ..> GodotPhotonService : đồng bộ mã 10..18
+    HeroCharacter ..> BuildingPrefabController : InteriorTrigger ẩn mái
+```
+
+### 3.7.3. Biểu đồ Triển khai Đa Nền tảng (`Local Loopback` & `Photon Cloud`)
+
+```mermaid
+flowchart LR
+    subgraph CLIENT_PC["Máy người chơi (Windows / Intel UHD GL3)"]
+        GAME["BattleRoyaleMap720.tscn (Godot 4.7.2 + .NET 8)"]
+        JOLT["Jolt Physics 3D + PlanarConstraintXZ"]
+        LOOP["Local Loopback Room (Test offline không cần mạng)"]
+        GAME --- JOLT
+        GAME -.-> LOOP
+    end
+
+    subgraph CLOUD["Photon Cloud (Region: asia)"]
+        PHOTON["Photon Realtime Relay (AppId + RoomCode)"]
+    end
+
+    subgraph MASTER["Client giữ quyền MasterClient"]
+        AUTH["Authoritative Loot (Event 10..13) + Monsters (14..15) + AI Bot Handover"]
+    end
+
+    GAME <==>|"Photon3Unity3D.dll (SendRate 20Hz / Serialize 12Hz)"| PHOTON
+    PHOTON <==>|"Group / CullArea 6x6"| AUTH
+```
+
+---
+
+## 3.8. TỔNG KẾT BƯỚC CHUYỂN TIẾP TỪ OOD SANG OOP
 
 Khép lại giai đoạn Thiết kế Hướng đối tượng (OOD), toàn bộ các câu hỏi kiến trúc hóc búa nhất đã được giải quyết bằng lý luận khoa học:
 1. **Phân bổ phương thức**: Đã được chứng minh bằng **9 nguyên lý GRASP** của Craig Larman.

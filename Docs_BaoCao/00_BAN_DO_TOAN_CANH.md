@@ -19,12 +19,13 @@ flowchart TD
     F1 --> N4["[[Docs_BaoCao/1_QuanLy_Nhom_Va_NhatKy/04_KeHoach_4_Ngay_KhoKienThuc_va_ThietKe|04. Kế hoạch 4 Ngày: Kho Kiến Thức & Thiết Kế OOA/OOD]]"]
 
     F2 --> C0["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/00_Trang_Bia_BaoCao_HUCE|00. Trang Bìa Báo Cáo HUCE]]"]
+    F2 --> CM["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/00_MUC_LUC_VA_CHECKLIST_NOP_BAI|00b. Mục Lục & Checklist Nộp Bài]]"]
     F2 --> C1["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_01_PhatBieu_BaiToan|Chương 1: Phát biểu Bài toán & FURPS+]]"]
-    F2 --> C2["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_02_PhanTich_OOA|Chương 2: Phân tích OOA (Use Case & Domain Model)]]"]
-    F2 --> C3["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_03_ThietKe_OOD|Chương 3: Thiết kế OOD (9 GRASP & GoF Patterns)]]"]
-    F2 --> C4["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_04_CaiDat_OOP|Chương 4: Cài đặt OOP, 3D Perspective & Netcode]]"]
-    F2 --> C5["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_05_KiemThu_va_ThucNghiem|Chương 5: Kiểm thử 15/15 Unit Tests & Thực nghiệm]]"]
-    F2 --> C6["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_06_KetLuan_va_PhanBien|Chương 6: Kết luận & Câu hỏi Phản biện]]"]
+    F2 --> C2["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_02_PhanTich_OOA|Chương 2: Phân tích OOA (UC-01..08 & Domain Model)]]"]
+    F2 --> C3["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_03_ThietKe_OOD|Chương 3: Thiết kế OOD (GRASP, GoF & Godot C#)]]"]
+    F2 --> C4["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_04_CaiDat_OOP|Chương 4: Cài đặt OOP (Java, Android & Map720 C#)]]"]
+    F2 --> C5["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_05_KiemThu_va_ThucNghiem|Chương 5: Kiểm thử 15/15 Java & 10/10 Godot (79.7 FPS)]]"]
+    F2 --> C6["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_06_KetLuan_va_PhanBien|Chương 6: Kết luận, Phản biện & 10 Câu Vấn đáp]]"]
     F2 --> C7["[[Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_07_TaiLieuThamKhao|Chương 7: Tài liệu Tham khảo]]"]
 ```
 

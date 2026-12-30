@@ -258,6 +258,36 @@ flowchart LR
 |  `dbd99bc`  | 04/11/2026 | `docs(kb): bo sung 10 dot boc tach chuyen sau sach Vaughn Vernon IDDD va phu luc`              | `05_Vaughn_Vernon_IDDD/` (Đức Anh hoàn thành 10 đợt + toàn tập 14 chương)                         |
 |  `e7cd633`  | 05/11/2026 | `docs(report): add comprehensive Phase 1 milestone report and archive week 1 draft notes`      | `Docs_BaoCao/BaoCao_GiaiDoan_1_Nhom1_HUCE.md`, `.html`, lưu trữ `_Ban_Thao_So_Khai_Tuan_1/`       |
 |  `df153ad`  | 05/11/2026 | `docs(report): generate official Microsoft Word report (.docx) for Milestone 1 submission`     | `Docs_BaoCao/BaoCao_GiaiDoan_1_Nhom1_HUCE.docx` (Chuẩn mực A4 nộp thầy, đồng bộ 5/5 nhánh)        |
+|  `221b65b`  | 17/11/2026 | `feat: add 2.5D SOLID/Design Patterns & Photon analysis (VI/EN) + Survival Heroes Godot 4 C# Demo` | `Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/`, `SurvivalHeroes_Godot4_Demo/`                  |
+|  `c85f61f`  | 17/11/2026 | `docs & feat(2.5D): add explicit Hybrid 2.5D Physics, Dual-Layer Axis Locking & DepthSorter25D` | Khóa trục vật lý 2.5D & Depth sorting                                                             |
+|  `b875c05`  | 17/11/2026 | `feat(SurvivalHeroes): add 6-Slot Armor, Dual Weapon Swap, Parachute, Wards, Dragon Boss`       | Hệ thống chiến đấu Battle Royale C#                                                               |
+|  `85aaee3`  | 17/11/2026 | `feat(Multiplayer): add Room Code, 1-Click Invite, Team Selection & Remote Player spawn`        | Phòng chơi Photon Cloud & đồng bộ nhiều người                                                     |
+|  `c2638c5`  | 18/11/2026 | `refactor(CleanArchitecture): resolve 4 architectural reviews (StaticTypeRpcCache, 2-phase loot, FogOfWar)` | Tái cấu trúc sạch `PhotonBridge`, `FogOfWarSystem`, `Map720`                                      |
+|  `cadafe3`  | 18/11/2026 | `fix(PhotonBridge): replace Thread.Abort with native .NET 8 System.Threading.Timer`             | Khắc phục tương thích `.NET 8` trong `GodotPhotonService.cs`                                      |
+|  `1cbf9a6`  | 09/12/2026 | `feat(SurvivalHeroes_Godot): add studio 720m 3D map, 3-person manual team scenes & README board`| `SurvivalHeroes_Godot/` (`Map720`, 106 nhà tách bộ phận, `manual_team/`), cập nhật `README.md`    |
+|  *(local)*  | 21/12/2026 | Hoàn thiện chiến đấu Battle Royale `Map720`, tối ưu `Intel UHD` (`31.0 → 79.7 FPS`) & `10/10` suites | `BattleRoyaleMap720.tscn`, `Map720RuntimeOptimizer.cs`, `Map720InteractablesManager.cs`, `DEVELOPER_HANDBOOK.md` |
+|  `c10685e`  | 28/12/2026 | `feat(Kien): arrange Nguoi3 map, integrate UI/UX + HUD, and hide squad slots in Solo mode` (`origin/Kien`) | `scenes/ui/` (7 scene), `scripts/ui/`, `scripts/core/Meta/`, `addons/talo/`, `assets/ui/` (~90 art), `Nguoi3` |
+|  `4f84d90`  | 28/12/2026 | `feat(godot): upgrade 24 articulated 3D monster/boss rigs, fluid animations, boss arenas & VFX` (`origin/Anh`) | `scripts/gameplay/Monsters/` (24 rig quái/Boss 3D), 6 concept art, `Nguoi3`, `Src_Game/UI/` |
+|  *(local)*  | 29/12/2026 | Hoàn thiện & thổi hồn sáng tạo toàn bộ Báo cáo OOP 7 Chương + ảnh Before/After + chạy thật `15/15` Java Tests | `Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/`, `Docs_BaoCao/images/Hinh_08..12`, `01_NhatKy_TienDo_Va_SuaLoi.md` |
+
+---
+
+### 🛠️ Ca sửa chữa & nâng cấp 11 (17/11 – 18/11/2026): Mở rộng Giai đoạn 2 sang Godot 4.7 C# `.NET 8` & Photon Cloud
+* Khảo sát toàn diện `177` script mẫu Unity SOLID/Patterns và chuyển đổi sang `Godot 4.7.2 + C# .NET 8` (`Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/`).
+* Triển khai `GodotPhotonService.cs` (hỗ trợ song song `Local Loopback` & `Photon Cloud`), `StaticTypeRpcCache`, `MasterClient` 2-phase loot, `FogOfWarSystem` Ray-AABB và chuyển `Thread.Abort` sang `System.Threading.Timer` tương thích `.NET 8`.
+
+### 🛠️ Ca sửa chữa & nâng cấp 12 (08/12 – 09/12/2026): Chuẩn hóa Studio `SurvivalHeroes_Godot` (`Map720` + 106 nhà tách bộ phận + Team 3 người)
+* Tổ chức lại dự án chuẩn studio tại `D:\5_Projcet\SurvivalHeroes_Godot` (giữ bản gốc ổ `E:` làm backup), kiểm toán & tích hợp **21 prefab nhà tách bộ phận** (`wrappers/*.tscn` + `BuildingPrefabController.gd`, không ẩn nhầm sân chữ L), **9 mẫu cây `.glb`** (`1,926` cây), `4` rương vàng, đạo cụ mới & nhân vật `MaleRoverMage`.
+* Tách khu xếp tay độc lập cho nhóm 3 người tại `scenes/world/manual_team/` (`Nguoi1/2/3`, `TerrainBase_KhongSua`, `Playtest_TeamMaster`, `HUONG_DAN_3_NGUOI.md`) và đẩy lên `main` (`1cbf9a6`).
+
+### 🛠️ Ca sửa chữa & nâng cấp 13 (19/12 – 21/12/2026): Tối ưu `Intel(R) UHD Graphics` (`31.0 → 79.7 FPS`) & Tích hợp trọn bộ Chiến đấu Battle Royale
+* Tạo màn chơi chính thức `scenes/game/BattleRoyaleMap720.tscn` (`run/main_scene`), nối sống `158` rương thường, `4` rương vàng, `29` cụm thùng/rượu, `21` rào chắn, `11` AI Bot, quái rừng & Boss Hắc Long, vòng bo, sương mù và Lobby Photon.
+* Áp dụng `Map720RuntimeOptimizer.cs` (`10×10` ô `72×72m`), `low_spec_fast_pbr`, `SpatialHashGrid2D.cs`, và tắt `_Process` cho `131` node rảnh trong `GodotNodePool` → **`79.7 FPS` TB (`p50 = 12.18 ms`, `p95 = 19.95 ms`, `max = 61.12 ms`)**; vượt qua **`10/10` bộ kiểm thử tự động**.
+* Thực hiện **Static Architecture Audit (`21/12/2026`)**, biên soạn `DEVELOPER_HANDBOOK.md` và `PROJECT_BRIEF_FOR_AI.txt`.
+
+### 🛠️ Ca sửa chữa & nâng cấp 14 (29/12/2026): Rà soát Chéo & Hoàn thiện Báo cáo OOP 7 Chương Chuẩn Nộp
+* Chạy trực tiếp `Tests/GameUnitTestSuite.java` (`JDK 26.0.2.1`) xác nhận **`15/15 PASS` (`168 ms`)**, đính chính mâu thuẫn số liệu cũ (`7/7` / `11/11` / `20/20`).
+* Cập nhật đầy đủ Trang bìa, Mục lục & Checklist nộp bài, sửa lỗi Mermaid trống ở Chương 3, sửa hết liên kết cứng `E:/`, và mở rộng trọn vẹn Chương 1–7 cho cả **Giai đoạn 1 (Java + Android)** lẫn **Giai đoạn 2 (Godot 4.7.2 + C# + Photon)** kèm **10 câu hỏi vấn đáp** và tự kiểm điểm trung thực từ Static Audit.
 
 ---
 

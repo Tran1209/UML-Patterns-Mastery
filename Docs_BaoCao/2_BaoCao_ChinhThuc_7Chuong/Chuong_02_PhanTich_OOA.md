@@ -625,6 +625,33 @@ flowchart TD
 
 ---
 
+### 2.5.6. Mở rộng Phân tích OOA cho Giai đoạn 2 (`Survival Heroes 3D — Map720`)
+
+Khi mở rộng hệ thống từ Đấu trường `2.5D` (`Src_Game/`) sang **Battle Royale `3D` (`SurvivalHeroes_Godot/`)** trên bản đồ `720×720m`, các ca sử dụng và khái niệm miền được mở rộng tự nhiên mà **không phá vỡ** mô hình lõi ở trên:
+
+#### A. Bổ sung 4 Ca sử dụng cốt lõi (`UC-05` – `UC-08`)
+
+| Mã UC | Tên Ca sử dụng | Tác nhân chính | Tiền điều kiện | Hậu điều kiện nghiệp vụ |
+|:---:|:---|:---:|:---|:---|
+| **UC-05** | Nhảy dù & Co vòng bo sinh tồn (`AirshipDrop` & `SafeZone`) | Người chơi, `MasterClient` | Phòng đấu đã bắt đầu trận | Người chơi tiếp đất trong `720×720m`; vòng bo co theo pha và gây sát thương ngoài bo. |
+| **UC-06** | Mở rương 2 pha & Giao dịch Lều Thần Bí | Người chơi, `MasterClient` | Đứng gần rương/thùng/lều & còn sống | Đúng 1 người chơi duy nhất nhận được chiến lợi phẩm (`Claim` nguyên tử chống nhân đôi đồ). |
+| **UC-07** | Ẩn thân bụi cỏ & Phá tàng hình bằng Mắt soi | Người chơi, Đối thủ | Di chuyển vào `StealthBush` (`160` bụi) | Người chơi tàng hình với đối thủ ngoài bụi trừ khi bị `ScoutWard` soi xuyên tường/bụi. |
+| **UC-08** | Ẩn mái nhà tự động khi bước vào trong (`Roof Cutaway`) | Người chơi | Bước qua ngưỡng cửa nhà (`106` công trình) | Mái nhà (`Roof`, `Roof_Upper`) mờ/ẩn đi để lộ nội thất & rương đồ; ra khỏi nhà mái hiện lại. |
+
+#### B. Mở rộng Từ điển Khái niệm Miền (`Domain Concepts` — THUẦN THUỘC TÍNH, KHÔNG METHOD)
+
+| Khái niệm (Concept) | Vai trò thế giới thực | Thuộc tính khái niệm tiêu biểu | Ràng buộc bất biến |
+|:---|:---|:---|:---|
+| **`SafeZone`** | Vòng bo năng lượng sinh tồn co dần theo thời gian | `phaseIndex`, `currentRadius`, `targetRadius`, `damagePerSecond` | `currentRadius >= 0`; sát thương tăng theo pha |
+| **`StealthBush`** | Bụi cỏ cao che giấu tầm nhìn đối thủ | `bushId`, `centerXZ`, `radius`, `areaStyle` (`ruin_rim` / `urban_compound`) | Không cản vật lý di chuyển; `ruin_rim` có mật độ dày hơn `urban_compound` (`132` vs `28`) |
+| **`ScoutWard`** | Mắt kiểm soát cắm trên bản đồ soi bụi & vượt tường | `wardId`, `ownerTeamId`, `visionRadius`, `remainingSeconds` | Tự biến mất khi hết thời lượng |
+| **`SupplyInteractable`** | Rương sắt, rương vàng, thùng gỗ, thùng rượu, rào chắn | `interactableId`, `kind`, `hp`, `isClaimed`, `rewardSeed` | Mỗi rương/thùng chỉ trao thưởng **tối đa 1 lần** |
+| **`MysteryShopTent`** | Lều thương nhân thần bí (`3` lều trên `Map720`) | `shopIndex`, `locationPoi`, `catalogItems` | Chỉ giao dịch khi người chơi đủ vàng và đứng trong bán kính |
+| **`JungleMonster`** | Quái rừng & Boss Hắc Long Cổ Đại (`7` điểm spawn) | `monsterName`, `isBoss`, `maxHp`, `aggroRadius`, `respawnTimer` | Rớt trang bị/vàng khi bị hạ gục |
+| **`BuildingShell`** | Công trình kiến trúc có mái tách rời (`106` nhà) | `buildingId`, `shapeCategory`, `areaStyle`, `widthM`, `depthM` | Luôn có `Roof` tách khỏi `Walls` để nhìn xuyên nội thất |
+
+---
+
 ## 2.6. TỔNG KẾT BƯỚC CHUYỂN TIẾP TỪ OOA SANG OOD
 
 Khép lại giai đoạn Phân tích Hướng đối tượng (OOA), nhóm đã hoàn thành toàn bộ các yêu cầu của Craig Larman:

@@ -1,109 +1,96 @@
-# PHẦN VI: KẾT LUẬN & PHẢN BIỆN HỌC THUẬT (LARMAN 2004 VS HIỆN ĐẠI 2026)
+# PHẦN VI: KẾT LUẬN, PHẢN BIỆN HỌC THUẬT & NGÂN HÀNG CÂU HỎI VẤN ĐÁP
 
 > **Môn học**: Lập trình Hướng đối tượng (OOP)  
 > **Trường**: Đại học Xây dựng Hà Nội (HUCE) — Khoa Công nghệ Thông tin  
-> **Nhóm sinh viên thực hiện (Nhóm 1)**:  
-> 1. **Trung Kiên** (Trưởng nhóm / Team Leader) — *Phụ trách Combat Engine, Kỹ năng AOV & Điều khiển WASD/Chuột*  
-> 2. **Duy Nam** (Kiến trúc sư trưởng / Lead Architect) — *Phụ trách Core Domain Architecture, State Machine & Tích hợp*  
-> 3. **Nguyễn Đức Huy** (Kỹ sư Mạng / Network Engineer) — *Phụ trách Dedicated Server 20Hz, Mạng Hybrid LAN & Sảnh Chờ*  
-> 4. **Đức Anh** (Kỹ sư Đồ họa / 2.5D Graphics Engineer) — *Phụ trách Đồ họa 2.5D, LPC Sprite, Z-Sorting & Camera2D*  
-> 5. **Huy Hoàng** (Kỹ sư Quái vật & QA / Mobs & QA Engineer) — *Phụ trách Quái vật Mobs AI, Lưu trữ JSON & 15/15 Unit Tests*  
-> **Tư tưởng chủ đạo**: Đánh giá khách quan, tôn vinh nền tảng kinh điển nhưng phản biện sắc bén bằng tư duy kỹ nghệ năm 2026.
+> **Nhóm sinh viên thực hiện**: Nhóm 1 (Trung Kiên · Duy Nam · Nguyễn Đức Huy · Đức Anh · Huy Hoàng)  
+> **Tư tưởng chủ đạo**: Đánh giá khách quan, tôn vinh nền tảng kinh điển nhưng phản biện sắc bén bằng tư duy kỹ nghệ thực chiến và **nhìn nhận trung thực** các điểm còn hạn chế từ Static Audit `21/12/2026`.
 
 ---
 
-## 6.1. TỔNG KẾT KẾT QUẢ ĐẠT ĐƯỢC CỦA ĐỒ ÁN
-
-Sau 7 tuần nghiên cứu và thực hiện theo tiến trình lặp Unified Process (UP), Nhóm 1 (gồm 5 sinh viên) đã hoàn thành xuất sắc đồ án môn Lập trình Hướng đối tượng với các kết quả cụ thể:
+## 6.1. TỔNG KẾT KẾT QUẢ ĐẠT ĐƯỢC SAU 2 GIAI ĐOẠN
 
 1. **Về mặt Học thuật & Phương pháp luận**:
-   * Hoàn thành trọn vẹn tập tài liệu báo cáo kỹ thuật 7 chương bám sát 100% barem chấm điểm của Khoa CNTT - Trường ĐH Xây dựng Hà Nội (HUCE).
-   * Áp dụng nhuần nhuyễn quy trình phân tích và thiết kế từ **Use Case $\rightarrow$ SSD $\rightarrow$ Operation Contracts $\rightarrow$ Domain Model (OOA) $\rightarrow$ GRASP & GoF $\rightarrow$ DCD $\rightarrow$ Component & Deployment (OOD)** của Craig Larman.
-2. **Về mặt Sản phẩm Mã nguồn (Java 17/21 Pure OOP)**:
-   * Xây dựng thành công hệ thống trò chơi đối kháng nhiều người chơi (Multiplayer Action RPG) 2–4 người qua mạng LAN bằng **100% mã nguồn Java thuần túy**, không sử dụng thư viện game engine ngoài.
-   * Cài đặt hoàn chỉnh kiến trúc **Dedicated Authoritative Server** chống gian lận, cùng thuật toán **Snapshot Interpolation (LERP)** triệt tiêu hoàn toàn lỗi giật hình mạng (Micro-stutter).
-3. **Về mặt Kiểm thử & Đảm bảo Chất lượng**:
-   * Xây dựng bộ kiểm thử tự động đạt **$100\%$ tỷ lệ thành công (11/11 Test Cases Passed)**.
-   * Triển khai thực nghiệm đo đạc thành công trên mạng LAN 4 máy trạm: Duy trì Server Tick Rate $20.0$ Hz, độ trễ truyền gói tin dưới $5$ms, kích thước gói tin tối ưu dưới $100$ bytes.
+   * Hoàn thành trọn bộ báo cáo kỹ thuật **7 chương** bám sát khung UP của Craig Larman (*Use Case → SSD → Operation Contracts → Domain Model không method → 9 GRASP & GoF → DCD → Component & Deployment*).
+   * Xây dựng kho tri thức tham khảo chuyên sâu từ các đầu sách kinh điển (*Nystrom*, *Larman 38 chương*, *Vernon IDDD 14 chương*) trong [`3_PhuLuc_UML_Va_LyThuyet/`](../3_PhuLuc_UML_Va_LyThuyet/).
+2. **Về mặt Sản phẩm Giai đoạn 1 (`Java Pure OOP` + `Android Multi-Touch`)**:
+   * **56 file `.java` (`10,210` dòng)** chia sạch theo 7 package `Src_Game/` + `Android_Game/` + `Tests/`, không phụ thuộc game engine ngoài.
+   * Hỗ trợ **Hybrid LAN (UDP Discovery + TCP Low-Delay) + 4G Cloud MQTT Relay**, phép chiếu **2.5D Dimetric**, 3 kỹ năng AOV (`ISkillAction`), bộ **Flyweight + Builder + Composite** cho LPC Character, và **`15/15` Unit Test Assertions PASS (`168 ms`)**.
+3. **Về mặt Sản phẩm Giai đoạn 2 (`SurvivalHeroes_Godot` — Godot 4.7.2 + C# `.NET 8`)**:
+   * Tái sử dụng trọn vẹn tư duy OOP/Design Patterns (`State`, `Command`, `Observer`, `Object Pool`, `Strategy`, `SpatialHashGrid2D`) sang thế giới 3D `720×720m` với **106 công trình tách bộ phận tự ẩn mái**, **160 bụi cỏ ẩn thân**, **9 mẫu cây `.glb`**, vòng lặp **Battle Royale đầy đủ** (`11 AI Bot`, quái rừng & Boss Hắc Long, `158+4` rương, `3` Lều Thần Bí, vòng bo, sương mù `FogOfWarSystem`), và đồng bộ **Photon (`Local Loopback` + `Cloud`)**.
+   * Đạt **`10/10` bộ kiểm thử tự động PASS**, tối ưu **`Intel(R) UHD Graphics`** từ **`31.0 → 79.7 FPS` (`p95 = 19.95 ms`, `pool = 131→131`)**.
 
 ---
 
-## 6.2. PHẢN BIỆN HỌC THUẬT: ĐỐI THOẠI GIỮA CRAIG LARMAN (2004) VÀ KỸ NGHỆ NĂM 2026
-
-Giáo trình *Applying UML and Patterns* (3rd Edition) của Craig Larman xuất bản năm 2004 là một tượng đài về phương pháp luận OOAD. Tuy nhiên, sau hơn hai thập kỷ phát triển vũ bão của ngành công nghiệp phần mềm, nhiều quan điểm năm 2004 đã bộc lộ những giới hạn lịch sử rõ rệt. Nhóm đưa ra 5 luận điểm phản biện học thuật đối chiếu giữa **Larman 2004** và **Thực tế Kỹ nghệ 2026**:
+## 6.2. PHẢN BIỆN HỌC THUẬT: CRAIG LARMAN (2004) ↔ KỸ NGHỆ PHẦN MỀM 2026
 
 ```mermaid
 flowchart TD
-    subgraph COMPARISON["ĐỐI THOẠI HỌC THUẬT: LARMAN 2004 vs KỸ NGHỆ 2026"]
-        C1["1. QUY TRÌNH: Heavyweight UP Documents vs Agile / TDD Living Docs"]
-        C2["2. YÊU CẦU: FURPS+ Tĩnh vs Real-Time Telemetry & SLO/SLI"]
-        C3["3. KIẾN TRÚC: Kế thừa sâu phân cấp vs Component / ECS Pattern"]
-        C4["4. MIỀN NGHIỆP VỤ: Anemic Domain Model vs DDD Rich Aggregates"]
-        C5["5. MẠNG PHÂN TÁN: Client-Server tĩnh vs Authoritative Netcode & LERP"]
+    subgraph COMPARISON["DOI THOAI HOC THUAT: LARMAN 2004 vs KY NGHE 2026"]
+        C1["1. Quy trinh: Heavyweight UP Docs vs TDD va Living Docs"]
+        C2["2. Yeu cau: FURPS+ tinh vs Telemetry, FPS p95 va SLO/SLI"]
+        C3["3. Kien truc: Ke thua sau vs Composition / Component"]
+        C4["4. Mien nghiep vu: Anemic Model vs DDD Rich Aggregates"]
+        C5["5. Mang phan tan: Request-Response vs Authoritative Netcode va LERP"]
     end
 ```
 
----
-
-### 6.2.1. Phản biện 1: Quy trình Tài liệu Hóa Nặng (Heavyweight UP) $\longleftrightarrow$ TDD & Living Documentation
-* **Quan điểm Larman (2004)**: Đề cao việc vẽ hàng loạt biểu đồ UML (Use Case, SSD, DSD, DCD) trước khi code. Trong các dự án lớn thời kỳ 2000, tài liệu đóng vai trò là "hợp đồng pháp lý" giữa các phòng ban.
-* **Thực tế 2026**: Trong kỷ nguyên Agile, DevOps và AI coding hiện nay, việc duy trì các tập tài liệu Word/PDF tĩnh hàng trăm trang thường dẫn đến hiện tượng **"Tài liệu mục rỗng" (Document Rot)** — tài liệu vẽ một đằng nhưng mã nguồn chạy một nẻo.
-* **Giải pháp của nhóm**: Áp dụng triết lý **"Living Documentation"** bằng hệ thống ghi chú liên kết hai chiều (Obsidian Second Brain) và sơ đồ Mermaid được nhúng thẳng vào Markdown/Git. Mã nguồn Unit Test tự động (JUnit) đóng vai trò là "Hợp đồng sống" kiểm chứng thiết kế liên tục ở mỗi commit.
-
----
-
-### 6.2.2. Phản biện 2: Mô hình FURPS+ Tĩnh $\longleftrightarrow$ Chỉ số SLO / SLI Đo đạc Thời gian thực
-* **Quan điểm Larman (2004)**: Phân loại yêu cầu phi chức năng thành các mục định tính trong bảng FURPS+ (Usability, Reliability, Performance, Supportability).
-* **Thực tế 2026**: Các hệ thống hiện đại không chấp nhận những mô tả định tính chung chung (như *"hệ thống phải chạy nhanh"*). Kỹ nghệ ngày nay đòi hỏi các chỉ số định lượng có thể đo đạc tự động bằng Telemetry:
-  * **SLI (Service Level Indicator)**: Server Tick Rate = $20.0 \pm 0.2$ Hz, Client Framerate $\ge 60$ FPS.
-  * **SLO (Service Level Objective)**: $99\%$ số gói tin đồng bộ trong mạng LAN có độ trễ $\le 10$ms; $100\%$ các pha va chạm AABB phải được xử lý trong vòng $2$ms.
+1. **Heavyweight UP ↔ Living Documentation & Automated Tests**: Thay vì chỉ vẽ biểu đồ Word dễ mục rỗng (*Document Rot*), nhóm nhúng sơ đồ Mermaid ngay trong Markdown/Git và giữ `15/15` test Java + `10/10` suite Godot/Python như "hợp đồng sống" kiểm tra mỗi thay đổi.
+2. **FURPS+ định tính ↔ SLO/SLI định lượng**: Thay vì nói *"game chạy mượt"*, nhóm đặt ngưỡng đo thật: `avg_fps ≥ 45 FPS`, `p95 ≤ 22.2 ms`, `max ≤ 100 ms`, `0` rò rỉ pool — và đo đạt **`79.7 FPS` / `19.95 ms` / `61.12 ms`**.
+3. **Kế thừa sâu ↔ Composition over Inheritance**: Tránh *Gorilla-Banana Problem* bằng cách tách `Hitbox`, `HeroStateMachine`, `InputBufferQueue`, `BuildingPrefabController` thành các thành phần cắm ghép thay vì nhồi hết vào một cây kế thừa khổng lồ.
+4. **Anemic Domain Model ↔ DDD Rich Aggregates**: `LivingEntity`/`Player` (Java) và `HeroCharacter`/`Map720InteractablesManager` (C#) tự đóng gói và bảo vệ bất biến (`HP >= 0`, `Claim` rương tối đa 1 lần).
+5. **Ứng dụng POS tuần tự ↔ Đồng bộ trạng thái thời gian thực**: Giáo trình Larman tập trung vào NextGen POS không đòi hỏi tick `20–30 Hz`, nên nhóm bổ sung *Glazer & Madhav* (`SnapshotInterpolator` LERP, `MasterClient` 2 pha, `GodotCullArea 6×6`) để giải bài toán phân tán thực chiến.
 
 ---
 
-### 6.2.3. Phản biện 3: Kế thừa Sâu Phân cấp $\longleftrightarrow$ Thành phần Hóa (Component / ECS Pattern)
-* **Quan điểm Larman (2004)**: Tận dụng tối đa cây kế thừa đối tượng (`Object` $\rightarrow$ `Entity` $\rightarrow$ `LivingEntity` $\rightarrow$ `Player`).
-* **Hạn chế bộc lộ**: Trong lập trình trò chơi, kế thừa sâu tạo ra vấn đề nan giải **"Gorilla-Banana Problem"** (Joe Armstrong): *Bạn chỉ muốn một quả chuối, nhưng bạn buộc phải nhận cả con tinh tinh lẫn cả khu rừng nhiệt đới bọc quanh nó*. Khi muốn tạo một nhân vật vừa biết bay, vừa tàng hình, vừa có thuộc tính của xe cộ, cây kế thừa sẽ bị gãy đổ hoặc dẫn đến đa kế thừa phức tạp.
-* **Bước tiến hiện đại của nhóm**: Nhóm đã chuyển hóa một phần kiến trúc sang **Component Pattern** (Robert Nystrom) — ví dụ: `Hitbox` và `CompositeBuff` không phải là lớp cha của `Player`, mà là các thành phần (Components) được cắm ghép linh hoạt vào thực thể (*Composition over Inheritance*).
+## 6.3. NGÂN HÀNG 10 CÂU HỎI PHẢN BIỆN & GỢI Ý TRẢ LỜI KHI BẢO VỆ ĐỒ ÁN
+
+| # | Câu hỏi Hội đồng hay hỏi | Ý trả lời ngắn gọn, trúng điểm |
+|:---:|:---|:---|
+| **1** | *Domain Model ở OOA khác gì DCD ở OOD?* | Domain Model chỉ mô tả khái niệm thế giới thực & quan hệ (**không method**); DCD mới là bản vẽ lớp phần mềm (có method, kiểu dữ liệu, interface, GRASP/GoF). |
+| **2** | *Vì sao không viết thẳng `if (skillId == 1)` trong `CombatEngine`?* | Vi phạm **OCP** và **SRP**. Tách `ISkillAction` (`DashStrikeSkill`, `FireWhirlwindSkill`, `MeteorUltimateSkill`) giúp thêm chiêu mới chỉ cần tạo 1 lớp mới và `registerSkill()`, `CombatEngine` rút từ `528` → `275` dòng. |
+| **3** | *`LivingEntity.takeDamage()` thể hiện nguyên lý gì?* | **Information Expert** (tự giữ `currentHp`/`defense` nên tự tính trừ giáp) + **Template Method** (gọi hook trừu tượng `onDeath()`) + bảo vệ bất biến Aggregate `HP >= 0`. |
+| **4** | *Vì sao `Vector2D` phải khai báo `final` (bất biến)?* | Áp dụng **Value Object (DDD)**: mọi phép cộng/nhân trả về instance mới nên không bao giờ bị race condition khi luồng mạng, vật lý và vẽ cùng đọc tọa độ. |
+| **5** | *Tại sao lại dùng `CopyOnWriteArrayList` trong `CombatEngine`?* | Sửa lỗi `ConcurrentModificationException` khi UI Thread (spam đánh thường trên Android/PC) ghi thêm hiệu ứng cùng lúc `GameLoopThread` đang duyệt vẽ/xóa. |
+| **6** | *`LERP Snapshot Interpolation` khác gì chỉ nhận gói tin thô?* | Gói tin thô từ Server (`20–30 Hz`) gây nhảy cóc vị trí tới `16.6 px` khi vẽ `60 FPS` (*micro-stutter*). Đệm `100 ms` và nội suy `P = P_old + (P_new - P_old) * α` giúp độ lệch còn `≤ 0.5 px`. |
+| **7** | *Tại sao dùng `SpatialGridAoI` / `SpatialHashGrid2D`?* | Giảm kiểm tra va chạm / Line-of-Sight từ $O(N^2)$ xuống gần $O(1)$ cục bộ. Bản C# `SpatialHashGrid2D` dùng flat array + stamp deduplication nên **zero heap allocation** ở steady-state. |
+| **8** | *Chống gian lận (nhặt 1 rương 2 lần) trong `Map720` làm thế nào?* | Áp dụng **2-phase `MasterClient`-authoritative claim** (`EventRequestInteractable = 12` / `EventGrantInteractable = 13`) kèm `rewardSeed` xác định và tập `_rewardsGrantedIds` khử trùng lặp. |
+| **9** | *Làm sao kéo FPS `Map720` trên `Intel UHD` từ `31.0` lên `79.7 FPS`?* | Kết hợp 4 kỹ thuật: chia lưới runtime `10×10` (`72×72m`), `low_spec_fast_pbr` trong `terrain_720.gdshader`, `GodotNodePool` tắt `_Process` cho `131` node rảnh, và giới hạn `ShadowMaxDistance = 38m`, `CameraFar = 115m`. |
+| **10** | *Nếu làm tiếp 1 tháng nữa, nhóm sẽ sửa gì đầu tiên?* | Nêu thẳng 4 mục từ **Static Audit `21/12/2026`** ở Mục 6.5 (gom authority sát thương về `MasterClient`, khóa thread-safety `SendAcksOnly`, sửa `TransformView2D`/Random tâm bo, thêm SFX & animation Mixamo). |
+| **11** | *Nhánh `Kien` (UI/UX + Talo) và nhánh `Anh` (24 Boss 3D) làm song song thì ghép vào `BattleRoyaleMap720` kiểu gì không vỡ?* | Áp dụng **Adapter Pattern** + **Model-View Separation**: giữ `ArenaGameManager`/`JungleMonster3D` (C# + Photon) làm tầng Model/Network; viết Adapter cắm `ArenaHud`/`Login/Lobby` (`Godot3DArena.UI`) của Kiên và `MonsterVisualBuilder.gd` (24 rig xương) của Anh vào làm tầng View, sau đó đo lại `test_perf_intel_uhd_720.gd`. |
 
 ---
 
-### 6.2.4. Phản biện 4: Mô hình Miền Rỗng (Anemic) $\longleftrightarrow$ Domain-Driven Design (DDD) Aggregates
-* **Quan điểm Larman (2004)**: Domain Model tuyệt đối không có method, chỉ chứa thuộc tính. Khi sang thiết kế, các lập trình viên non tay dễ biến Domain Model thành các lớp chứa dữ liệu thụ động (chỉ có getter/setter), còn toàn bộ logic bị rút cạn và nhét vào các Controller/Service (gọi là Anti-pattern *Anemic Domain Model* - Martin Fowler).
-* **Bước tiến hiện đại của nhóm**: Tích hợp tư tưởng **Aggregate Root của Vaughn Vernon (IDDD)**. Các thực thể `GameRoom` và `Player` là các Rich Entities có phương thức nghiệp vụ đóng gói (`takeDamage()`, `changeState()`), chủ động bảo vệ các bất biến nghiệp vụ thay vì để bên ngoài tùy tiện thao tác dữ liệu.
+## 6.4. CHÂN DUNG & DẤU ẤN SÁNG TẠO CỦA 5 THÀNH VIÊN NHÓM 1
+
+Mỗi thành viên không chỉ "làm cho xong phần được giao" mà đều để lại một dấu ấn kỹ nghệ rất riêng trên kho mã nguồn:
+
+| Thành viên | Dấu ấn sáng tạo nổi bật trong dự án | Bài học đắt giá nhất |
+|:---|:---|:---|
+| **Trung Kiên** *(Trưởng nhóm)* | GĐ1: Tách `ISkillAction` 3 kỹ năng AOV kéo thả & Click-to-Move. GĐ2 (`c10685e`): Tự tay dựng nguyên hệ **UI/UX + HUD + Meta + Talo Cloud** (`381` file, `+26,636` dòng, `7` scene hoàn chỉnh, `~90` art UI, tự ẩn squad slot khi chơi Solo). | Tư duy **Strategy/Command** và tách State Meta (`scripts/core/Meta/`) giúp giao diện đẹp mà không làm bẩn lõi chiến đấu. |
+| **Duy Nam** *(Lead Architect)* | Kiến trúc xương sống cả 2 giai đoạn: Core Java, Android Multi-Touch, pipeline Python bóc map `720×720m` (106 nhà tách bộ phận), tích hợp trọn bộ Battle Royale C# + Photon, kéo `Intel UHD` từ **`31.0 → 79.7 FPS`** & viết `DEVELOPER_HANDBOOK.md`. | Kiến trúc tốt là thứ sống sót qua 4 đời lột xác (từ Java 2D sang Godot 3D C#); đo đạc thực tế quan trọng hơn phỏng đoán. |
+| **Nguyễn Đức Huy** | Xây dựng `DedicatedGameServer`, `SnapshotInterpolator` (LERP), tự viết `MiniMqttClient` + `CloudServerBridge` vượt tường lửa NAT 4G không cần mở port, và đặt nền tảng đồng bộ `Photon`. | Luôn thiết kế cho mạng có trễ & mất gói; nắm chắc ranh giới `Authoritative Server` / `MasterClient`. |
+| **Đức Anh** | GĐ1: Phép chiếu 2.5D Dimetric + LPC Flyweight/Builder/Composite + cày trọn **10 đợt trích xuất sách Vaughn Vernon IDDD** (`365 KB`). GĐ2 (`4f84d90`): Dựng **24 model quái & Boss 3D có xương + hoạt ảnh mượt** & 6 concept art theo 6 vùng (`+4,341` dòng). | **Model-View Separation** cho phép nâng cấp hình ảnh từ 2D Sprite lên 24 Boss 3D có xương mà không đụng logic gốc. |
+| **Huy Hoàng** | Tầng lưu trữ `IMatchRepository` / `JsonFileMatchRepository` (Fowler PoEAA) và xây dựng lưới an toàn kiểm thử (`15/15` Java Unit Tests + phối hợp kiểm định hồi quy). | Có bộ kiểm thử tự động trong tay thì cả nhóm mới dám tái cấu trúc mạnh tay mà không sợ vỡ tính năng cũ. |
 
 ---
 
-### 6.2.5. Phản biện 5: Khoảng trống Mạng Thời gian thực $\longleftrightarrow$ Netcode LERP của Glazer & Madhav
-* **Quan điểm Larman (2004)**: Giáo trình của Craig Larman tập trung gần như hoàn toàn vào ca học NextGen POS (ứng dụng quản lý bán hàng tại quầy — bản chất là ứng dụng giao dịch Request-Response, độ trễ vài giây không thành vấn đề). Larman hoàn toàn không đề cập đến bài toán **Đồng bộ trạng thái phân tán thời gian thực (Real-time Distributed State Synchronization)** ở tần số cao.
-* **Bước tiến vượt bậc của nhóm**: Bổ sung trụ cột sách thứ 3 (*Multiplayer Game Programming* của Joshua Glazer & Sanjay Madhav) để giải quyết bài toán: Dedicated Authoritative Server, nén gói tin nhị phân và thuật toán Snapshot Interpolation (LERP) triệt tiêu lỗi Micro-stutter. Đây chính là điểm nhấn giúp đồ án vượt xa quy mô của một bài tập lớn đại học thông thường.
+## 6.5. ĐÁNH GIÁ HẠN CHẾ HIỆN TẠI & LỘ TRÌNH NÂNG CẤP (TRUNG THỰC TỪ STATIC AUDIT `21/12/2026`)
+
+Qua quá trình **Static Architecture Audit ngày 21/12/2026**, nhóm nghiêm túc ghi nhận các giới hạn kỹ thuật còn tồn tại để làm lộ trình phát triển tiếp (`v2.2` → `v3.0`):
+
+* **Giai đoạn 1 (`Java Pure OOP`)**:
+  1. Đang dùng TCP Socket (dễ gặp *Head-of-Line Blocking* khi mất gói nặng) → hướng nâng cấp: `Reliable UDP` / `ENet`.
+  2. Lớp `DedicatedGameServer.java` hiện chạy lịch `33 ms (~30.3 Hz)` nhưng log cũ vẫn ghi `20 Hz` → cần đồng bộ tên hàm và log.
+* **Giai đoạn 2 (`SurvivalHeroes_Godot` — C# `.NET 8` + `Photon`)**:
+  1. **`[P0]` Thẩm quyền chiến đấu trên mạng WAN (`HeroCharacter.cs`)**: Hiện mở rương/quái rừng đã là `MasterClient`-authoritative, nhưng đòn đánh kỹ năng vẫn được mô phỏng cục bộ trên từng client và `OnPhotonSerializeView` ghi đè trực tiếp `Health`/`Shield`/`Kills` → dễ lệch hit khi ping cao. Cần gom toàn bộ phán quyết sát thương/hạ gục về `MasterClient`.
+  2. **`[P0]` An toàn đa luồng & vi sai đồng bộ (`GodotPhotonService.cs`, `GodotPhotonTransformViews.cs`)**: `SendAcksOnly()` gọi từ `System.Threading.Timer` cần khóa `lock` đồng bộ với `_PhysicsProcess`; sửa phép trừ phần dư `_serializeAccumulator -= serializeInterval` và hệ số `* rate` ở `TransformView2D`; đồng bộ group RPC với `GodotCullArea`.
+  3. **`[P0]` Vòng bo cố định tâm `(0, 0, 0)` (`SafeZoneController.cs`)**: Cần random tâm vòng bo cuối từ `matchSeed` trong vùng `walkable_mask` và kiểm tra kiểu an toàn khi đọc `SharedRoomProperties`.
+  4. **`[P1]` Dung lượng tài nguyên, God-files & Tìm đường AI Bot**: Thư mục `assets/models/buildings/` còn chứa bản lưu `classic/` và `dark_fantasy/` làm `.godot/` nặng (`458.5 MB`); `ArenaGameManager.cs` (`2,695L`) còn nhiều `.Instance.` (`168` điểm gọi); **11 AI Bot** đang né vật cản bằng raycast `2.6m` cục bộ nên dễ kẹt tường chữ L → cần lưới **A\*** thô từ `walkable_mask.png`.
+  5. **`[P2]` Âm thanh & Hoạt ảnh nhân vật**: Dự án hiện chưa có file SFX/BGM (`0` file âm thanh) và `MaleRoverMage` chưa có xương/animation Mixamo (`Idle/Run/Attack/Dash/Die`). Đồng thời vẫn thiếu một số asset phụ (`hero_mystery_shop_full_.glb`, `stealth_bush.glb`, ray mỏ, 6/15 màu cây) và cần test thực tế **2–4 máy qua Photon Cloud WAN**.
 
 ---
 
-## 6.3. BÀI HỌC KINH NGHIỆM CHO 5 THÀNH VIÊN
-
-| Thành viên                     | Trọng tâm phụ trách   | Bài học Kỹ nghệ Đắt giá Nhất Rút ra từ Đồ án                                                                                                                                                       |
-| :----------------------------- | :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Trung Kiên** *(Nhóm trưởng)*  | Combat Engine & Kỹ năng AOV | Nắm vững kiến trúc Strategy & Command Pattern cho chiêu thức định hướng; tối ưu phím bấm WASD + Q/E/R và xử lý va chạm Hitbox chuẩn xác trong không gian 2.5D. |
-| **Duy Nam** *(Lead Architect)*  | Core Domain, FSM & Clean Arch | Hiểu sâu sắc sự khác biệt sống còn giữa **Domain Model (OOA)** và **DCD (OOD)**; kinh nghiệm phân chia kiến trúc thành các Bounded Context độc lập để 5 người code cùng lúc không bị xung đột Git. |
-| **Nguyễn Đức Huy**              | Network Server 20Hz & Sảnh Chờ | Thấm thía định luật Murphy trong lập trình mạng: *"Mọi thứ đều có thể trễ và mất mát"*. Khắc phục triệt để tư duy Client-Authoritative; làm chủ giải thuật toán học LERP nội suy tọa độ và Relay 4G. |
-| **Đức Anh**                     | Đồ họa 2.5D, LPC Sprite & Z-Sorting | Làm chủ nguyên lý Model-View Separation: Xây dựng hệ thống Render 2.5D Dimetric tách rời hoàn toàn khỏi Core; áp dụng Flyweight và Z-Sorting sắp xếp chiều sâu không giật lag ở 60 FPS. |
-| **Huy Hoàng**                   | Mobs AI, JSON Data & QA Unit Tests | Tầm quan trọng của Unit Test tự động: Một hệ thống có bộ test tốt cho phép nhóm tự tin tái cấu trúc code mà không sợ vỡ tính năng cũ; thiết kế Mobs AI đa dạng và đồng bộ lưu trữ JSON. |
-
----
-
-## 6.4. ĐÁNH GIÁ GIỚI HẠN VÀ HƯỚNG PHÁT TRIỂN TIẾP THEO
-
-Mặc dù đã đạt được những kết quả rất ấn tượng, nhóm nghiêm túc nhìn nhận hệ thống vẫn còn một số giới hạn kỹ thuật cần tiếp tục hoàn thiện:
-1. **Giao thức Mạng**: Hiện tại hệ thống đang sử dụng giao thức **Socket TCP**. Dù TCP đảm bảo độ tin cậy $100\%$ không mất gói, cơ chế bắt tay và truyền lại (Retransmission) đôi khi gây ra hiện tượng *Head-of-Line Blocking* khi đường truyền mạng có tỷ lệ rớt gói cao.
-   * *Hướng phát triển*: Chuyển đổi sang giao thức **UDP thuần túy** kết hợp cơ chế độ tin cậy tùy biến (Reliable UDP / ENet) hoặc WebRTC Data Channels.
-2. **Kiến trúc Thực thể**: Hệ thống hiện tại đang sử dụng mô hình kết hợp OOP truyền thống và Component Pattern.
-   * *Hướng phát triển*: Chuyển đổi toàn diện sang mô hình **Data-Oriented Entity Component System (ECS)** thuần túy để tối ưu hóa bộ đệm CPU Cache L1/L2, cho phép hiển thị hàng nghìn quái vật cùng lúc.
-3. **Trí tuệ Nhân tạo (AI Bot)**: Hiện tại trò chơi chỉ hỗ trợ đấu giữa người chơi với người chơi (PvP).
-   * *Hướng phát triển*: Tích hợp các nhân vật máy (AI Bot) ứng dụng cây hành vi (**Behavior Trees**) hoặc lập trình mục tiêu (**Goal-Oriented Action Planning - GOAP**).
-
----
-
-*Tài liệu tham khảo chuyên sâu cho chương này:*
+*Tài liệu tham khảo cho chương này:*
 - *[1] Craig Larman — Applying UML and Patterns, 3rd ed. (2004).*
-- *[2] Martin Fowler — Refactoring: Improving the Design of Existing Code, 2nd ed. (2018).*
-- *[3] Eric Evans — Domain-Driven Design: Tackling Complexity in the Heart of Software (2003).*
+- *[2] Martin Fowler — Refactoring, 2nd ed. (2018).*
+- *[3] Báo cáo kiểm toán kiến trúc nội bộ `PROJECT_BRIEF_FOR_AI.txt` & `DEVELOPER_HANDBOOK.md` (2026-12-21).*

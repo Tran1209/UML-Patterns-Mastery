@@ -79,6 +79,11 @@ Dự án được xây dựng dựa trên sự tổng hòa lý thuyết và kỹ
 * **[8] Oracle Corporation**. (2023). *Java SE 17 & 21 (LTS) Language and Virtual Machine Specifications*. Oracle Documentation.
 * **[9] Kent Beck**. (2002). *Test-Driven Development: By Example*. Addison-Wesley Professional. (Bộ quy chuẩn Unit Test JUnit).
 * **[10] Martin Fowler**. (2018). *Refactoring: Improving the Design of Existing Code* (2nd Edition). Addison-Wesley Professional.
+* **[11] Godot Engine Contributors**. (2026). *Godot Engine 4.7.2 Official Documentation — C#/.NET, GL Compatibility Renderer & MultiMesh Optimization*. https://docs.godotengine.org/
+* **[12] Microsoft Corporation**. (2024). *.NET 8 & C# 12 Language Specification*. Microsoft Learn. https://learn.microsoft.com/dotnet/
+* **[13] Jorrit Rouwe**. (2024). *Jolt Physics: Multi-core Rigid Body Physics & Collision Detection Engine*. https://github.com/jrouwe/JoltPhysics
+* **[14] Exit Games GmbH**. (2025). *Photon Realtime & PUN Documentation (`LoadBalancingClient`, Interest Management & MasterClient Authority)*. https://doc.photonengine.com/
+* **[15] Khronos Group**. (2022). *glTF 2.0 Specification (3D Asset Delivery Format `.glb`)*. https://registry.khronos.org/glTF/specs/2.0/
 
 ---
 
