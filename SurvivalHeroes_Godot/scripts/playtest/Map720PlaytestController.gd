@@ -10,6 +10,9 @@ const MAP_SCENE_PATH := "res://scenes/world/Map720.tscn"
 const MONSTER_CAMP_MANAGER_SCRIPT = preload("res://scripts/gameplay/Monsters/MonsterCampManager.gd")
 const QUEST_SYSTEM_MANAGER_SCRIPT = preload("res://scripts/gameplay/Quests/QuestSystemManager.gd")
 const HERO_ANIMATOR_SCRIPT = preload("res://scripts/gameplay/Hero/HeroAnimator3D.gd")
+const STAT_CONFIG_SCRIPT = preload("res://scripts/gameplay/Stats/StatConfig.gd")
+const STAT_SYSTEM_SCRIPT = preload("res://scripts/gameplay/Stats/CharacterStatSystem.gd")
+const STAT_HUD_SCRIPT = preload("res://scripts/gameplay/Stats/StatAllocationHUD.gd")
 const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
 const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
 const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
@@ -61,18 +64,22 @@ var stealth_zones: Array[Dictionary] = []
 var pois_22: Array[Dictionary] = []
 var building_roof_entries: Array[Dictionary] = []
 
-# Monster Camps, Quests & Hero RPG Combat state
+# Monster Camps, Quests, 80-Level Stat Allocation System & Hero RPG Combat state
 var camp_manager: Node3D = null
 var quest_manager: Node3D = null
 var hero_animator: Node3D = null
+var stat_system: RefCounted = null
+var stat_hud: Control = null
 var hero_level: int = 1
 var hero_exp: int = 0
 var hero_exp_next: int = 180
 var hero_gold: int = 0
 var hero_kills: int = 0
-var hero_max_hp: float = 280.0
-var hero_hp: float = 280.0
-var hero_base_atk: float = 34.0
+var hero_max_hp: float = 150.0
+var hero_hp: float = 150.0
+var hero_max_mp: float = 80.0
+var hero_mp: float = 80.0
+var hero_base_atk: float = 30.0
 var hero_dead: bool = false
 var hero_respawn_timer: float = 0.0
 var hero_iframe_timer: float = 0.0
@@ -132,6 +139,7 @@ var combat_skills_label: Label = null
 
 
 func _ready() -> void:
+	_init_stat_allocation_system()
 	_ensure_map_loaded()
 	_load_manifest_data()
 	_collect_stealth_bushes()
@@ -140,8 +148,43 @@ func _ready() -> void:
 	_spawn_moba_camera()
 	_spawn_click_marker()
 	_build_hud()
+	_build_stat_allocation_hud()
 	teleport_hero_to(PRESET_POIS[0]["pos"])
 	_spawn_monster_camps()
+
+
+func _init_stat_allocation_system() -> void:
+	stat_system = STAT_SYSTEM_SCRIPT.new(1)
+	stat_system.stats_recalculated.connect(_on_stat_system_recalculated)
+	_sync_from_stat_system()
+
+
+func _on_stat_system_recalculated(_snap: RefCounted) -> void:
+	_sync_from_stat_system()
+
+
+func _sync_from_stat_system() -> void:
+	if stat_system == null:
+		return
+	hero_level = int(stat_system.level)
+	hero_max_hp = float(stat_system.final_stats.max_hp)
+	hero_hp = float(stat_system.current_hp)
+	hero_max_mp = float(stat_system.final_stats.max_mana)
+	hero_mp = float(stat_system.current_mp)
+
+
+func _set_hero_hp_synced(new_hp: float) -> void:
+	hero_hp = clampf(new_hp, 0.0, hero_max_hp)
+	if stat_system != null:
+		stat_system.current_hp = hero_hp
+
+
+func _build_stat_allocation_hud() -> void:
+	if hud_root == null or stat_system == null:
+		return
+	stat_hud = STAT_HUD_SCRIPT.new()
+	stat_hud.name = "StatAllocationHUD"
+	stat_hud.call("setup", stat_system, hud_root)
 
 
 func _spawn_monster_camps() -> void:
@@ -788,7 +831,7 @@ void fragment() {
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[T] Bảng Nhiệm Vụ | [C] Nhận Thưởng | [1-6] Khu | [F9] Bất Tử"
+	sub_hint.text = "[K] Cộng Chỉ Số (Lv.80) | [T] Nhiệm Vụ | [C] Thưởng | [F9] Test"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
@@ -1068,11 +1111,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_T:
 					if quest_manager != null and quest_manager.has_method("toggle_quest_board"):
 						quest_manager.call("toggle_quest_board")
+				KEY_K:
+					if stat_hud != null and stat_hud.has_method("toggle_panel"):
+						stat_hud.call("toggle_panel")
 				KEY_C:
 					if quest_manager != null and quest_manager.has_method("claim_active_quest_reward"):
 						quest_manager.call("claim_active_quest_reward")
 				KEY_ESCAPE:
-					if quest_manager != null and bool(quest_manager.call("is_board_open")):
+					if stat_hud != null and bool(stat_hud.call("is_open")):
+						stat_hud.call("close_panel")
+					elif quest_manager != null and bool(quest_manager.call("is_board_open")):
 						quest_manager.call("close_quest_board")
 				KEY_F9:
 					god_mode = not god_mode
@@ -1096,7 +1144,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					if hud_root != null:
 						hud_root.visible = hud_visible
 	elif event is InputEventMouseButton:
-		if quest_manager != null and bool(quest_manager.call("is_board_open")):
+		if (quest_manager != null and bool(quest_manager.call("is_board_open"))) or (stat_hud != null and bool(stat_hud.call("is_open"))):
 			return
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
@@ -1178,14 +1226,21 @@ func is_hero_alive() -> bool:
 
 
 func _get_hero_attack() -> float:
+	if stat_system != null:
+		var fs = stat_system.final_stats
+		var base_hybrid: float = float(fs.physical_damage) + float(fs.magic_damage) * 0.85
+		return base_hybrid * (10.0 if god_mode else 1.0)
 	var lv: float = float(hero_level - 1)
-	var atk: float = hero_base_atk + lv * 10.5 + pow(lv, 1.32) * 1.4
-	var mult: float = 1.0
-	if active_boss_buffs.has("ash_soul"): mult += 0.15
-	if active_boss_buffs.has("ancient_dragon"): mult += 0.30
-	if active_boss_buffs.has("lich_eclipse"): mult += 0.40
-	if god_mode: mult *= 10.0
-	return atk * mult
+	var atk: float = hero_base_atk + lv * 10.5
+	return atk * (10.0 if god_mode else 1.0)
+
+
+func _get_hero_spell_power() -> float:
+	if stat_system != null:
+		var fs = stat_system.final_stats
+		var sp: float = float(fs.magic_damage) * 1.35 + float(fs.physical_damage) * 0.45
+		return sp * (10.0 if god_mode else 1.0)
+	return _get_hero_attack()
 
 
 func _get_cdr_mult() -> float:
@@ -1259,12 +1314,12 @@ func _finish_hero_cast() -> void:
 
 	if kind == "q":
 		var skill_mult: float = 2.3 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
-		var dmg: float = _get_hero_attack() * skill_mult
+		var dmg: float = _get_hero_spell_power() * skill_mult
 		camp_manager.spawn_hero_projectile(hero.global_position + Vector3(0.0, 1.20, 0.0), dir, 23.0, 19.5, dmg, col, 4.2, "burn", 0.24)
 		_apply_hero_lifesteal(dmg * 0.35)
 	elif kind == "e":
 		var skill_mult_e: float = 2.0 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
-		var dmg_e: float = _get_hero_attack() * skill_mult_e
+		var dmg_e: float = _get_hero_spell_power() * skill_mult_e
 		camp_manager.call("spawn_frost_nova_vfx", hero.global_position, 5.8)
 		var hits_e: int = camp_manager.apply_hero_damage_in_radius(hero.global_position, 5.8, dmg_e, 0.22, "slow", col)
 		trigger_camera_shake(0.18, 0.18)
@@ -1272,7 +1327,7 @@ func _finish_hero_cast() -> void:
 			_apply_hero_lifesteal(dmg_e * 0.40)
 	elif kind == "r":
 		var skill_mult_r: float = 4.6 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
-		var dmg_r: float = _get_hero_attack() * skill_mult_r
+		var dmg_r: float = _get_hero_spell_power() * skill_mult_r
 		camp_manager.call("spawn_falling_meteor", target_pt, 6.6, dmg_r, 0.32, func(hits_r: int) -> void:
 			trigger_camera_shake(0.36, 0.28)
 			if hits_r > 0:
@@ -1280,8 +1335,22 @@ func _finish_hero_cast() -> void:
 		)
 
 
+func _consume_mana(cost: float) -> bool:
+	if god_mode:
+		return true
+	if hero_mp < cost:
+		_show_announcement("💧 Không đủ Mana! (Cần %d MP — hãy nâng INT hoặc chờ hồi MP)" % int(cost))
+		return false
+	hero_mp = maxf(0.0, hero_mp - cost)
+	if stat_system != null:
+		stat_system.current_mp = hero_mp
+	return true
+
+
 func cast_skill_q() -> void:
 	if hero_dead or camp_manager == null or cd_q > 0.0 or not _casting_skill.is_empty():
+		return
+	if not _consume_mana(10.0):
 		return
 	cd_q = 3.2 * _get_cdr_mult()
 	var aim: Dictionary = _get_aim_dir_and_point()
@@ -1291,6 +1360,8 @@ func cast_skill_q() -> void:
 func cast_skill_e() -> void:
 	if hero_dead or camp_manager == null or cd_e > 0.0 or not _casting_skill.is_empty():
 		return
+	if not _consume_mana(14.0):
+		return
 	cd_e = 5.0 * _get_cdr_mult()
 	var aim: Dictionary = _get_aim_dir_and_point()
 	_start_hero_cast("e", 0.18, "❄️ Đang phóng Bão Băng [E]...", Color(0.24, 0.88, 1.0), aim["dir"] as Vector3, hero.global_position)
@@ -1298,6 +1369,8 @@ func cast_skill_e() -> void:
 
 func cast_skill_r() -> void:
 	if hero_dead or camp_manager == null or cd_r > 0.0 or not _casting_skill.is_empty():
+		return
+	if not _consume_mana(24.0):
 		return
 	cd_r = 9.0 * _get_cdr_mult()
 	var aim: Dictionary = _get_aim_dir_and_point()
@@ -1313,7 +1386,10 @@ func use_health_potion() -> void:
 		return
 	cd_f = 6.0
 	var heal: float = hero_max_hp * 0.45
-	hero_hp = minf(hero_max_hp, hero_hp + heal)
+	_set_hero_hp_synced(hero_hp + heal)
+	hero_mp = minf(hero_max_mp, hero_mp + hero_max_mp * 0.35)
+	if stat_system != null:
+		stat_system.current_mp = hero_mp
 	if camp_manager != null:
 		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "+%d HP" % int(round(heal)), Color(0.25, 1.0, 0.48))
 		camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 2.4, Color(0.25, 1.0, 0.48))
@@ -1321,7 +1397,7 @@ func use_health_potion() -> void:
 
 func _apply_hero_lifesteal(base_dmg: float) -> void:
 	if active_boss_buffs.has("crimson_pact") and not hero_dead:
-		hero_hp = minf(hero_max_hp, hero_hp + base_dmg * 0.20)
+		_set_hero_hp_synced(hero_hp + base_dmg * 0.20)
 
 
 func _on_hero_damaged(amount: float, status: String, source_name: String) -> void:
@@ -1329,9 +1405,15 @@ func _on_hero_damaged(amount: float, status: String, source_name: String) -> voi
 		if hero_iframe_timer > 0.0 and camp_manager != null:
 			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "💨 NÉ ĐÒN!", Color(0.42, 0.96, 1.0))
 		return
+	var mitigated: float = amount
+	if stat_system != null:
+		if status in ["burn", "poison"]:
+			mitigated = float(stat_system.call("calculate_incoming_magic_damage", amount))
+		else:
+			mitigated = float(stat_system.call("calculate_incoming_physical_damage", amount))
 	var dmg_mult: float = 0.85 if active_boss_buffs.has("warden_plate") else 1.0
-	var final_dmg: float = maxf(1.0, amount * dmg_mult)
-	hero_hp = maxf(0.0, hero_hp - final_dmg)
+	var final_dmg: float = maxf(1.0, mitigated * dmg_mult)
+	_set_hero_hp_synced(hero_hp - final_dmg)
 	if camp_manager != null:
 		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "-%d" % int(round(final_dmg)), Color(1.0, 0.24, 0.24))
 	if status == "slow":
@@ -1351,30 +1433,37 @@ func _grant_hero_exp_and_gold(exp_gain: int, gold_gain: int) -> void:
 	var gold_mult: float = 1.5 if active_boss_buffs.has("gilded_greed") else 1.0
 	hero_gold += int(round(float(gold_gain) * gold_mult))
 	hero_exp += exp_gain
-	var leveled_up: bool = false
-	while hero_exp >= hero_exp_next and hero_level < 60:
+	var levels_gained: int = 0
+	while hero_exp >= hero_exp_next and hero_level + levels_gained < STAT_CONFIG_SCRIPT.MAX_LEVEL:
 		hero_exp -= hero_exp_next
-		hero_level += 1
-		hero_exp_next = int(round(180.0 * pow(1.155, float(hero_level - 1))))
-		hero_max_hp += 52.0 + float(hero_level) * 1.4
-		hero_hp = hero_max_hp
-		leveled_up = true
-	if leveled_up:
-		_show_announcement("⭐ LÊN CẤP %d! (Máu tối đa: %d | Sát thương: %d)" % [hero_level, int(hero_max_hp), int(_get_hero_attack())])
+		levels_gained += 1
+		var next_lv: int = hero_level + levels_gained
+		hero_exp_next = int(round(180.0 * pow(1.135, float(next_lv - 1))))
+	if levels_gained > 0 and stat_system != null:
+		stat_system.call("level_up", levels_gained)
+		_set_hero_hp_synced(hero_max_hp)
+		hero_mp = hero_max_mp
+		stat_system.current_mp = hero_mp
+		_show_announcement("⭐ LÊN CẤP %d/%d! (+%d Điểm Chỉ Số — Bấm [K] để cộng điểm!)" % [
+			hero_level, STAT_CONFIG_SCRIPT.MAX_LEVEL, levels_gained * STAT_CONFIG_SCRIPT.POINTS_PER_LEVEL
+		])
 		if camp_manager != null and hero != null:
 			camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 3.2, Color(1.0, 0.86, 0.24))
 
 
 func _boost_hero_levels(count: int) -> void:
-	for _i in range(count):
-		if hero_level >= 60:
-			break
-		hero_level += 1
+	if stat_system == null:
+		return
+	var gained: int = int(stat_system.call("level_up", count))
+	if gained > 0:
 		hero_exp = 0
-		hero_exp_next = int(round(180.0 * pow(1.155, float(hero_level - 1))))
-		hero_max_hp += 52.0 + float(hero_level) * 1.4
-		hero_hp = hero_max_hp
-	_show_announcement("⚡ Đã tăng nhanh lên Cấp %d để test nhiệm vụ!" % hero_level)
+		hero_exp_next = int(round(180.0 * pow(1.135, float(hero_level - 1))))
+		_set_hero_hp_synced(hero_max_hp)
+		hero_mp = hero_max_mp
+		stat_system.current_mp = hero_mp
+	_show_announcement("⚡ Đã lên Cấp %d/%d! (Điểm chưa cộng: %d — Bấm [K] mở Bảng Chỉ Số)" % [
+		hero_level, STAT_CONFIG_SCRIPT.MAX_LEVEL, int(stat_system.available_points)
+	])
 
 
 func _on_quest_reward_claimed(exp_amount: int, gold_amount: int, quest_title: String) -> void:
@@ -1392,15 +1481,24 @@ func _on_monster_slain_reward(gold: int, exp_gain: int, is_boss: bool, buff_id: 
 		quest_manager.call("on_monster_killed", monster_id)
 	if is_boss and not buff_id.is_empty() and not active_boss_buffs.has(buff_id):
 		active_boss_buffs.append(buff_id)
-		if buff_id == "warden_plate":
-			hero_max_hp += 350.0
-			hero_hp = minf(hero_max_hp, hero_hp + 350.0)
-		elif buff_id == "ancient_dragon":
-			hero_max_hp += 500.0
-			hero_hp = minf(hero_max_hp, hero_hp + 500.0)
-		elif buff_id == "lich_eclipse":
-			hero_max_hp += 600.0
-			hero_hp = minf(hero_max_hp, hero_hp + 600.0)
+		if stat_system != null:
+			var bl = stat_system.bonus_layer
+			if buff_id == "ash_soul":
+				bl.add_percent("phys_dmg", 0.15)
+				bl.add_percent("magic_dmg", 0.15)
+				bl.add_percent("move_speed", 0.10)
+			elif buff_id == "warden_plate":
+				bl.add_flat("max_hp", 350.0)
+				bl.add_flat("armor", 60.0)
+			elif buff_id == "ancient_dragon":
+				bl.add_flat("max_hp", 500.0)
+				bl.add_percent("phys_dmg", 0.30)
+				bl.add_percent("magic_dmg", 0.30)
+			elif buff_id == "lich_eclipse":
+				bl.add_flat("max_hp", 600.0)
+				bl.add_percent("phys_dmg", 0.40)
+				bl.add_percent("magic_dmg", 0.40)
+			stat_system.call("recalculate_stats", true)
 		_show_announcement("🏆 NHẬN BÙA BOSS: %s" % buff_name)
 
 
@@ -1408,7 +1506,7 @@ func _on_orb_picked_up(heal_amount: float, bonus_gold: int) -> void:
 	if hero_dead:
 		return
 	if heal_amount > 0.0:
-		hero_hp = minf(hero_max_hp, hero_hp + heal_amount)
+		_set_hero_hp_synced(hero_hp + heal_amount)
 		if camp_manager != null:
 			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "+%d HP" % int(round(heal_amount)), Color(0.28, 1.0, 0.50))
 	if bonus_gold > 0:
@@ -1547,7 +1645,10 @@ func _physics_process(delta: float) -> void:
 		hero_respawn_timer -= delta
 		if hero_respawn_timer <= 0.0:
 			hero_dead = false
-			hero_hp = hero_max_hp
+			_set_hero_hp_synced(hero_max_hp)
+			hero_mp = hero_max_mp
+			if stat_system != null:
+				stat_system.current_mp = hero_mp
 			hero_dot_timer = 0.0
 			teleport_hero_to(PRESET_POIS[0]["pos"])
 			_show_announcement("✨ Đã hồi sinh tại Trạm Gác Thành Cổ Tro Tàn!")
@@ -1556,6 +1657,13 @@ func _physics_process(delta: float) -> void:
 			_hud_tick_acc = 0.0
 			_update_hud()
 		return
+
+	# Passive Mana Regeneration (+10% MaxMana/sec) + Sync HP from Sanctuary Regen
+	if stat_system != null:
+		stat_system.current_hp = hero_hp
+		if hero_mp < hero_max_mp:
+			hero_mp = minf(hero_max_mp, hero_mp + (6.0 + hero_max_mp * 0.08) * delta)
+			stat_system.current_mp = hero_mp
 
 	if hero_dot_timer > 0.0 and not god_mode:
 		hero_dot_timer -= delta
@@ -1573,7 +1681,8 @@ func _physics_process(delta: float) -> void:
 	if wasd.length_squared() > 0.01:
 		has_move_target = false
 
-	var spd_mult: float = (0.65 if hero_slow_timer > 0.0 else 1.0) * (1.10 if active_boss_buffs.has("ash_soul") else 1.0) * (0.45 if not _casting_skill.is_empty() else 1.0)
+	var stat_spd_ratio: float = (float(stat_system.final_stats.move_speed) / STAT_CONFIG_SCRIPT.BASE_MOVE_SPEED) if stat_system != null else 1.0
+	var spd_mult: float = stat_spd_ratio * (0.65 if hero_slow_timer > 0.0 else 1.0) * (0.45 if not _casting_skill.is_empty() else 1.0)
 	var horiz_vel := Vector3.ZERO
 	if dash_timer > 0.0:
 		dash_timer = maxf(0.0, dash_timer - delta)
@@ -1813,10 +1922,16 @@ func _update_hud() -> void:
 		combat_hp_bar.value = hero_hp
 	if combat_hp_label != null:
 		var god_txt: String = " [🛡️ BẤT TỬ]" if god_mode else ""
-		combat_hp_label.text = "%d / %d HP%s" % [int(ceil(hero_hp)), int(hero_max_hp), god_txt]
+		combat_hp_label.text = "♥ %d / %d HP   |   💧 %d / %d MP%s" % [int(ceil(hero_hp)), int(hero_max_hp), int(floor(hero_mp)), int(hero_max_mp), god_txt]
 	if combat_stats_label != null:
-		combat_stats_label.text = "Lv.%d | Công: %d | Vàng: %d | EXP: %d/%d | Hạ: %d | Bùa Boss: %d/6" % [
-			hero_level, int(round(_get_hero_attack())), hero_gold, hero_exp, hero_exp_next, hero_kills, active_boss_buffs.size()
+		var fs_arm: int = int(round(float(stat_system.final_stats.armor))) if stat_system != null else 10
+		var pts_avail: int = int(stat_system.available_points) if stat_system != null else 0
+		var pts_tag: String = (" | ✨ +%d Điểm [K]" % pts_avail) if pts_avail > 0 else ""
+		combat_stats_label.text = "Lv.%d/80 | Vật lý: %d | Phép: %d | Giáp: %d | Vàng: %d | EXP: %d/%d%s" % [
+			hero_level,
+			int(round(float(stat_system.final_stats.physical_damage))) if stat_system != null else 15,
+			int(round(float(stat_system.final_stats.magic_damage))) if stat_system != null else 15,
+			fs_arm, hero_gold, hero_exp, hero_exp_next, pts_tag
 		]
 	if combat_skills_label != null:
 		var q_s: String = "OK" if cd_q <= 0.05 else ("%.1fs" % cd_q)
