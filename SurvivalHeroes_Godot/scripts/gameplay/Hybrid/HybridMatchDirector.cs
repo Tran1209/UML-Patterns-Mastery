@@ -88,7 +88,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 	private readonly List<IHybridCombatTarget> _targetBuffer = new();
 	private readonly List<HybridDestructibleProp> _destructibleProps = new();
 	private readonly Dictionary<ulong, HybridDestructibleProp> _destructibleByBodyId = new();
-	private readonly List<(Vector3 Pos, float Timer)> _monsterRespawns = new();
+	private readonly List<(MonsterSpawnDefinition Def, Vector3 Pos, float Timer)> _monsterRespawns = new();
 	private readonly BushStealthSystem _bushStealth = new();
 	private readonly Random _rng = new();
 
@@ -105,18 +105,6 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		("Bão Vũ",       HeroClassType.Archer,   new Vector2(48f, -295f)),
 		("Hoàng Kim",    HeroClassType.Warrior,  new Vector2(-175f, -120f)),
 		("Tinh Vân",     HeroClassType.Mage,     new Vector2(165f, -35f))
-	};
-
-	private static readonly Vector2[] MonsterSpots =
-	{
-		new(-18f, -92f),
-		new(26f, -92f),
-		new(-68f, 12f),
-		new(62f, -15f),
-		new(-120f, -165f),
-		new(-185f, 88f),
-		new(145f, 145f),
-		new(30f, -255f)
 	};
 
 	public void Initialize(Node3D playerHero, Node playtestController, MatchTelemetryState telemetry, float worldHalfExtent = 360f)
@@ -322,7 +310,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			}
 		}
 
-		// Hoi sinh Quai Rung sau 22s
+		// Hoi sinh Quai Rung & Boss Khu Vuc
 		for (int i = _monsterRespawns.Count - 1; i >= 0; i--)
 		{
 			var item = _monsterRespawns[i];
@@ -330,7 +318,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			if (item.Timer <= 0f)
 			{
 				_monsterRespawns.RemoveAt(i);
-				SpawnSingleMonster(item.Pos);
+				SpawnSingleMonster(item.Def, item.Pos);
 			}
 			else
 			{
@@ -1376,17 +1364,31 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void SpawnMonsters()
 	{
-		foreach (Vector2 spot in MonsterSpots)
-			SpawnSingleMonster(new Vector3(spot.X, 0f, spot.Y));
+		for (int i = 0; i < MonsterCatalog.AllSpawns.Length; i++)
+			SpawnSingleMonster(MonsterCatalog.AllSpawns[i]);
 	}
 
-	private void SpawnSingleMonster(Vector3 pos)
+	private void SpawnSingleMonster(MonsterSpawnDefinition def, Vector3? exactPos = null)
 	{
+		if (def == null) return;
+		Vector3 spawnPos = exactPos ?? ResolveSafeMonsterSpawn(def.SpawnXz);
 		var mob = new HybridCombatant3D();
-		mob.Initialize(this, 900 + _rng.Next(10000), 99, "Hộ Vệ Rừng", HeroClassType.Warrior, true, ClampWorldPos(pos));
+		mob.InitializeMonster(this, 900 + _rng.Next(10000), def, ClampWorldPos(spawnPos));
 		mob.Died += OnCombatantDied;
 		_combatantsRoot.AddChild(mob);
 		_combatants.Add(mob);
+	}
+
+	private Vector3 ResolveSafeMonsterSpawn(Vector2 targetXz)
+	{
+		if (_playtestController != null && IsInstanceValid(_playtestController) &&
+			_playtestController.HasMethod("_find_safe_teleport_pos"))
+		{
+			Variant safeVar = _playtestController.Call("_find_safe_teleport_pos", targetXz.X, targetXz.Y);
+			if (safeVar.VariantType == Variant.Type.Vector3)
+				return ClampWorldPos(safeVar.AsVector3());
+		}
+		return ClampWorldPos(new Vector3(targetXz.X, 0.05f, targetXz.Y));
 	}
 
 	private void SpawnBots()
@@ -1731,23 +1733,49 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 		if (victim.IsMonster)
 		{
+			bool isBoss = victim.IsBoss;
+			int rewardGold = isBoss ? 450 : 180;
+			int rewardExp = isBoss ? 120 : 45;
 			if (killer != null && !killer.IsMonster && killer.Inventory != null)
-				killer.Inventory.AddGold(180);
+				killer.Inventory.AddGold(rewardGold);
 			if (killer == this)
 			{
-				_telemetry?.AddHeroExp(45);
-				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.7f, 0f), "+180G | +45 EXP", new Color(1f, 0.86f, 0.28f));
+				_telemetry?.AddHeroExp(rewardExp);
+				SpawnFloatingText(WorldPosition + new Vector3(0f, 2.7f, 0f), $"+{rewardGold}G | +{rewardExp} EXP", new Color(1f, 0.86f, 0.28f));
 			}
-			string[] cores = { "wpn_core_t1", "arm_core_t1", "bot_core_t1", "acc_core_t1" };
+
 			var bag = new HybridLootContainer3D();
-			bag.SetupAsGround(new List<HybridItemInstance>
+			if (isBoss)
 			{
-				new(cores[_rng.Next(cores.Length)], 1),
-				new("con_heal_scroll", 1),
-				new("con_mana_potion", 1)
-			}, 120, "Đồ Rơi Quái Rừng", new Color(0.45f, 0.94f, 0.62f), popOut: true);
+				string[] t3Pool = { "wpn_crit_t3", "wpn_lethality_t3", "wpn_staff_t3", "arm_phys_t3", "arm_mres_t3", "bot_atk_t3", "bot_magic_t3", "acc_vamp_t3", "acc_burst_t3" };
+				string[] t4Pool = { "wpn_crit_pierce_t4", "wpn_leth_execute_t4", "wpn_staff_burst_t4", "arm_thorn_t4", "arm_sunfire_t4", "arm_mbarrier_t4", "acc_revive_t4", "acc_stasis_t4" };
+				bag.SetupAsGround(new List<HybridItemInstance>
+				{
+					new(t4Pool[_rng.Next(t4Pool.Length)], 1),
+					new(t3Pool[_rng.Next(t3Pool.Length)], 1),
+					new("con_heal_scroll", 2),
+					new("con_mana_potion", 2),
+					new("con_tactical_scroll", 1)
+				}, 260, $"Kho Báu Boss: {victim.DisplayName}", new Color(1.0f, 0.82f, 0.20f), popOut: true);
+				string bossKiller = killer?.DisplayName ?? "Đấu Sĩ";
+				KillFeedPushed?.Invoke($"👑 {bossKiller}", $"BOSS {victim.DisplayName}", weaponLabel);
+				if (killer == this)
+					ToastRequested?.Invoke($"👑 Đã hạ gục BOSS {victim.DisplayName}! Rơi trang bị bậc T3-T4 & 260 Vàng!");
+			}
+			else
+			{
+				string[] cores = { "wpn_core_t1", "arm_core_t1", "bot_core_t1", "acc_core_t1" };
+				bag.SetupAsGround(new List<HybridItemInstance>
+				{
+					new(cores[_rng.Next(cores.Length)], 1),
+					new("con_heal_scroll", 1),
+					new("con_mana_potion", 1)
+				}, 120, $"Đồ Rơi: {victim.DisplayName}", new Color(0.45f, 0.94f, 0.62f), popOut: true);
+			}
+
 			RegisterContainer(bag, dropPos);
-			_monsterRespawns.Add((victim.HomePosition, 22f));
+			if (victim.MonsterDef != null)
+				_monsterRespawns.Add((victim.MonsterDef, victim.HomePosition, isBoss ? 50f : 24f));
 			_combatants.Remove(victim);
 			victim.QueueFree();
 			return;

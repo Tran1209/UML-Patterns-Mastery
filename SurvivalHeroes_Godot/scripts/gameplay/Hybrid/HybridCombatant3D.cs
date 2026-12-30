@@ -24,6 +24,9 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	public int TeamId { get; set; }
 	public string DisplayName { get; set; } = "Chiến Binh";
 	public bool IsMonster { get; set; }
+	public bool IsBoss { get; private set; }
+	public MonsterSpawnDefinition MonsterDef { get; private set; }
+	public bool HasCustom3DModel { get; private set; }
 	public HeroClassType HeroClass { get; set; } = HeroClassType.Warrior;
 	public bool IsAlive => !IsDead;
 	public bool IsDead { get; private set; }
@@ -64,6 +67,11 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	private int _healCharges = 2;
 
 	private Node3D _visualPivot;
+	private Node3D _monsterModelHolder;
+	private float _monsterBaseY;
+	private float _monsterAnimPhase;
+	private float _monsterAttackLunge;
+	private bool _monsterIsFloating;
 	private StandardMaterial3D _bodyMat;
 	private StandardMaterial3D _visorMat;
 	private StandardMaterial3D _weaponMat;
@@ -86,6 +94,8 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		DisplayName = name;
 		HeroClass = heroClass;
 		IsMonster = isMonster;
+		IsBoss = false;
+		MonsterDef = null;
 		HomePosition = spawnPos;
 		_aiWanderTarget = spawnPos;
 		Position = spawnPos;
@@ -97,6 +107,14 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 			Inventory.AddGold(500);
 	}
 
+	public void InitializeMonster(HybridMatchDirector director, int fighterId, MonsterSpawnDefinition def, Vector3 spawnPos)
+	{
+		Initialize(director, fighterId, 99, def?.DisplayName ?? "Quái Rừng", HeroClassType.Warrior, true, spawnPos);
+		MonsterDef = def;
+		IsBoss = def?.IsBoss ?? false;
+		_monsterAnimPhase = (float)(_rng.NextDouble() * Math.PI * 2.0);
+	}
+
 	public override void _Ready()
 	{
 		FloorMaxAngle = Mathf.DegToRad(50f);
@@ -105,10 +123,12 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		CollisionMask = 1; // Chi va cham mat dat & tuong Map720 (Layer 1)
 
 		var col = new CollisionShape3D();
+		float colRadius = IsMonster ? (MonsterDef?.ColliderRadius ?? 0.68f) : 0.48f;
+		float colHeight = IsMonster ? MathF.Max(1.65f, MathF.Min(3.4f, MonsterDef?.TargetHeight ?? 2.0f)) : 1.75f;
 		var cap = new CapsuleShape3D
 		{
-			Radius = IsMonster ? 0.68f : 0.48f,
-			Height = IsMonster ? 2.0f : 1.75f
+			Radius = colRadius,
+			Height = colHeight
 		};
 		col.Shape = cap;
 		col.Position = new Vector3(0f, cap.Height * 0.5f, 0f);
@@ -118,7 +138,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 		if (IsMonster)
 		{
-			MaxHp = 820f;
+			MaxHp = MonsterDef?.MaxHp ?? 820f;
 			CurrentHp = MaxHp;
 		}
 		else
@@ -182,6 +202,20 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		{
 			float yaw = Mathf.Atan2(_facingDir.X, _facingDir.Z);
 			_visualPivot.Rotation = new Vector3(0f, Mathf.LerpAngle(_visualPivot.Rotation.Y, yaw, Mathf.Clamp(dt * 14f, 0f, 1f)), 0f);
+		}
+
+		if (IsMonster && _monsterModelHolder != null && IsInstanceValid(_monsterModelHolder))
+		{
+			bool moving = moveDir.LengthSquared() > 0.02f;
+			_monsterAnimPhase += dt * (moving ? 9.0f : (_monsterIsFloating ? 2.6f : 2.1f));
+			if (_monsterAttackLunge > 0f)
+				_monsterAttackLunge = MathF.Max(0f, _monsterAttackLunge - dt * 4.5f);
+
+			float bob = moving
+				? MathF.Abs(MathF.Sin(_monsterAnimPhase)) * (IsBoss ? 0.14f : 0.10f)
+				: MathF.Sin(_monsterAnimPhase) * (_monsterIsFloating ? 0.14f : 0.035f);
+			float lungeZ = MathF.Sin(_monsterAttackLunge * MathF.PI) * (IsBoss ? 0.55f : 0.35f);
+			_monsterModelHolder.Position = new Vector3(0f, _monsterBaseY + bob, lungeZ);
 		}
 
 		UpdateOverheadUi();
@@ -248,10 +282,10 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 		if (_auraRing != null && IsInstanceValid(_auraRing))
 		{
-			bool showAura = _visibleToLocalPlayer && !IsMonster &&
-				(Inventory.HasPassive("passive_sunfire_aura") || Inventory.HasPassive("passive_team_aegis"));
+			bool showAura = _visibleToLocalPlayer &&
+				(IsBoss || (!IsMonster && (Inventory.HasPassive("passive_sunfire_aura") || Inventory.HasPassive("passive_team_aegis"))));
 			_auraRing.Visible = showAura;
-			if (showAura) _auraRing.RotateY(dt * 1.8f);
+			if (showAura) _auraRing.RotateY(dt * (IsBoss ? 1.1f : 1.8f));
 		}
 
 		if (_visibleToLocalPlayer)
@@ -285,17 +319,21 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 		if (IsMonster)
 		{
-			IHybridCombatTarget target = _director.FindNearestEnemy(this, 9.0f);
-			if (target != null && HomePosition.DistanceTo(GlobalPosition) < 16f)
+			float aggroRange = IsBoss ? 13.5f : 9.5f;
+			float leashRange = IsBoss ? 22.0f : 16.0f;
+			IHybridCombatTarget target = _director.FindNearestEnemy(this, aggroRange);
+			if (target != null && HomePosition.DistanceTo(GlobalPosition) < leashRange)
 			{
 				Vector3 diff = target.WorldPosition - GlobalPosition;
 				diff.Y = 0f;
-				if (diff.Length() > 2.3f)
+				float stopDist = MathF.Max(2.1f, GetAttackRange() * 0.88f);
+				if (diff.Length() > stopDist)
 				{
 					_facingDir = diff.Normalized();
 					return _facingDir;
 				}
-				_facingDir = diff.Normalized();
+				if (diff.LengthSquared() > 0.001f)
+					_facingDir = diff.Normalized();
 				PerformBasicAttack();
 				return Vector3.Zero;
 			}
@@ -303,7 +341,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 			{
 				Vector3 back = HomePosition - GlobalPosition;
 				back.Y = 0f;
-				CurrentHp = MathF.Min(MaxHp, CurrentHp + dt * 45f);
+				CurrentHp = MathF.Min(MaxHp, CurrentHp + dt * (IsBoss ? 95f : 45f));
 				_facingDir = back.Normalized();
 				return _facingDir;
 			}
@@ -486,25 +524,36 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		}
 	}
 
-	private float GetAttackRange() => IsMonster ? 2.6f : HeroClass switch
+	private float GetAttackRange()
 	{
-		HeroClassType.Warrior => 4.4f,
-		HeroClassType.Assassin => 4.2f,
-		HeroClassType.Mage => 9.8f,
-		HeroClassType.Archer => 10.8f,
-		_ => 8.0f
-	};
+		if (IsMonster)
+		{
+			if (MonsterDef?.IsRanged == true) return IsBoss ? 10.5f : 8.5f;
+			return IsBoss ? 3.8f : 2.6f;
+		}
+		return HeroClass switch
+		{
+			HeroClassType.Warrior => 4.4f,
+			HeroClassType.Assassin => 4.2f,
+			HeroClassType.Mage => 9.8f,
+			HeroClassType.Archer => 10.8f,
+			_ => 8.0f
+		};
+	}
 
 	private void PerformBasicAttack()
 	{
 		if (IsDead || _attackCdLeft > 0f) return;
-		_attackCdLeft = IsMonster ? 1.15f : (HeroClass == HeroClassType.Assassin ? 0.58f : 0.72f);
+		_attackCdLeft = IsMonster ? (IsBoss ? 1.35f : 1.15f) : (HeroClass == HeroClassType.Assassin ? 0.58f : 0.72f);
 		_stealthTimer = 0f;
+		if (IsMonster) _monsterAttackLunge = 1.0f;
 
-		bool isMagic = !IsMonster && Inventory.IsMagicProfile();
-		float atk = IsMonster ? 46f : Inventory.GetStat("ATTACK", 55f);
+		bool isMagic = IsMonster
+			? (MonsterDef?.IsRanged == true && MonsterDef.RegionId is 1 or 3 or 5)
+			: Inventory.IsMagicProfile();
+		float atk = IsMonster ? (MonsterDef?.AttackDamage ?? 46f) : Inventory.GetStat("ATTACK", 55f);
 		float mp = Inventory.GetStat("MAGIC_POWER", 0f);
-		float dmg = isMagic ? (atk * 0.55f + mp * 0.75f) : atk;
+		float dmg = !IsMonster && isMagic ? (atk * 0.55f + mp * 0.75f) : atk;
 		if (!IsMonster && _rng.NextDouble() < Inventory.GetStat("CRIT_RATE", 0f))
 			dmg *= 1.75f;
 
@@ -515,11 +564,14 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		float range = GetAttackRange();
 		if (range <= 4.6f)
 		{
-			_director.SpawnAoe(this, TeamId, GlobalPosition + _facingDir * 1.8f, 2.3f, 0.02f, dmg, isMagic, accent, 0f, pen, antiHeal, false);
+			float aoeRad = IsBoss ? 3.3f : 2.3f;
+			float fwdOff = IsBoss ? 2.4f : 1.8f;
+			_director.SpawnAoe(this, TeamId, GlobalPosition + _facingDir * fwdOff, aoeRad, 0.02f, dmg, isMagic, accent, 0f, pen, antiHeal, false);
 		}
 		else
 		{
-			_director.SpawnBolt(this, TeamId, GlobalPosition + new Vector3(0f, 1.0f, 0f) + _facingDir * 0.8f, _facingDir, 23f, range, dmg, isMagic, accent, false, pen, antiHeal, 0f, false);
+			float launchY = IsBoss ? 2.0f : 1.15f;
+			_director.SpawnBolt(this, TeamId, GlobalPosition + new Vector3(0f, launchY, 0f) + _facingDir * 0.9f, _facingDir, 23f, range, dmg, isMagic, accent, IsBoss, pen, antiHeal, 0f, false);
 		}
 	}
 
@@ -730,6 +782,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 	private Color GetAccentColor()
 	{
+		if (IsBoss) return new Color(1.0f, 0.30f, 0.16f);
 		if (IsMonster) return new Color(0.86f, 0.42f, 0.18f);
 		if (_director != null && TeamId == _director.TeamId) return new Color(0.24f, 0.72f, 1.0f);
 		return HeroClass switch
@@ -747,80 +800,100 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		_visualPivot = new Node3D();
 		AddChild(_visualPivot);
 
-		Color accent = GetAccentColor();
-		_bodyMat = new StandardMaterial3D
+		float visualTopY = IsMonster ? (MonsterDef?.TargetHeight ?? 2.0f) : 1.85f;
+		HasCustom3DModel = false;
+
+		if (IsMonster && MonsterDef != null && TryAttachMonsterGlb(MonsterDef, out float computedTopY))
 		{
-			AlbedoColor = accent.Darkened(0.15f),
-			EmissionEnabled = true,
-			Emission = accent * 0.32f
-		};
-
-		var body = new MeshInstance3D();
-		var cap = new CapsuleMesh { Radius = IsMonster ? 0.64f : 0.44f, Height = IsMonster ? 1.90f : 1.65f };
-		body.Mesh = cap;
-		body.Position = new Vector3(0f, cap.Height * 0.5f, 0f);
-		body.MaterialOverride = _bodyMat;
-		_visualPivot.AddChild(body);
-
-		var visor = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-		visor.Mesh = new BoxMesh { Size = new Vector3(0.52f, 0.16f, 0.28f) };
-		_visorMat = new StandardMaterial3D
+			HasCustom3DModel = true;
+			visualTopY = computedTopY;
+		}
+		else
 		{
-			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-			AlbedoColor = IsMonster ? new Color(1f, 0.25f, 0.2f) : new Color(0.95f, 0.98f, 1f)
-		};
-		visor.MaterialOverride = _visorMat;
-		visor.Position = new Vector3(0f, 1.30f, 0.38f);
-		_visualPivot.AddChild(visor);
+			Color accent = GetAccentColor();
+			_bodyMat = new StandardMaterial3D
+			{
+				AlbedoColor = accent.Darkened(0.15f),
+				EmissionEnabled = true,
+				Emission = accent * 0.32f
+			};
 
-		var weapon = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-		weapon.Mesh = new BoxMesh { Size = new Vector3(0.15f, 0.15f, 1.02f) };
-		_weaponMat = new StandardMaterial3D
-		{
-			AlbedoColor = HybridItemDatabase.GetTierColor(0),
-			EmissionEnabled = true,
-			Emission = HybridItemDatabase.GetTierColor(0)
-		};
-		weapon.MaterialOverride = _weaponMat;
-		weapon.Position = new Vector3(0.54f, 0.94f, 0.42f);
-		_visualPivot.AddChild(weapon);
+			var body = new MeshInstance3D();
+			var cap = new CapsuleMesh { Radius = IsMonster ? 0.64f : 0.44f, Height = IsMonster ? 1.90f : 1.65f };
+			body.Mesh = cap;
+			body.Position = new Vector3(0f, cap.Height * 0.5f, 0f);
+			body.MaterialOverride = _bodyMat;
+			_visualPivot.AddChild(body);
 
-		_auraRing = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
-		_auraRing.Mesh = new CylinderMesh { TopRadius = 2.4f, BottomRadius = 2.4f, Height = 0.04f };
+			var visor = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+			visor.Mesh = new BoxMesh { Size = new Vector3(0.52f, 0.16f, 0.28f) };
+			_visorMat = new StandardMaterial3D
+			{
+				ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+				AlbedoColor = IsMonster ? new Color(1f, 0.25f, 0.2f) : new Color(0.95f, 0.98f, 1f)
+			};
+			visor.MaterialOverride = _visorMat;
+			visor.Position = new Vector3(0f, 1.30f, 0.38f);
+			_visualPivot.AddChild(visor);
+
+			var weapon = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+			weapon.Mesh = new BoxMesh { Size = new Vector3(0.15f, 0.15f, 1.02f) };
+			_weaponMat = new StandardMaterial3D
+			{
+				AlbedoColor = HybridItemDatabase.GetTierColor(0),
+				EmissionEnabled = true,
+				Emission = HybridItemDatabase.GetTierColor(0)
+			};
+			weapon.MaterialOverride = _weaponMat;
+			weapon.Position = new Vector3(0.54f, 0.94f, 0.42f);
+			_visualPivot.AddChild(weapon);
+		}
+
+		float auraRadius = IsBoss ? MathF.Max(2.6f, (MonsterDef?.ColliderRadius ?? 1.15f) * 2.15f) : 2.4f;
+		_auraRing = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = IsBoss };
+		_auraRing.Mesh = new CylinderMesh { TopRadius = auraRadius, BottomRadius = auraRadius, Height = 0.04f };
 		_auraRing.MaterialOverride = new StandardMaterial3D
 		{
 			Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
 			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
 			BlendMode = BaseMaterial3D.BlendModeEnum.Add,
-			AlbedoColor = new Color(1f, 0.45f, 0.12f, 0.26f)
+			AlbedoColor = IsBoss ? new Color(1.0f, 0.24f, 0.12f, 0.34f) : new Color(1f, 0.45f, 0.12f, 0.26f)
 		};
 		_auraRing.Position = new Vector3(0f, 0.05f, 0f);
 		AddChild(_auraRing);
 
+		float hpBarY = MathF.Max(2.15f, visualTopY + 0.30f);
+		float labelY = hpBarY + (IsBoss ? 0.42f : 0.30f);
+
 		_overheadLabel = new Label3D
 		{
 			Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-			FontSize = 24,
-			OutlineSize = 7,
-			Position = new Vector3(0f, 2.45f, 0f)
+			FontSize = IsBoss ? 30 : 24,
+			OutlineSize = IsBoss ? 9 : 7,
+			Modulate = IsBoss ? new Color(1.0f, 0.86f, 0.34f) : Colors.White,
+			Position = new Vector3(0f, labelY, 0f)
 		};
 		AddChild(_overheadLabel);
 
+		float barW = IsBoss ? 2.25f : 1.4f;
+		float barH = IsBoss ? 0.20f : 0.15f;
 		_hpBar3d = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-		_hpBar3d.Mesh = new QuadMesh { Size = new Vector2(1.4f, 0.15f) };
+		_hpBar3d.Mesh = new QuadMesh { Size = new Vector2(barW, barH) };
 		bool isAlly = _director != null && !IsMonster && TeamId == _director.TeamId;
 		_hpBar3d.MaterialOverride = new StandardMaterial3D
 		{
 			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
 			BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
 			BillboardKeepScale = true,
-			AlbedoColor = IsMonster ? new Color(0.96f, 0.65f, 0.18f) : (isAlly ? new Color(0.24f, 0.78f, 1.0f) : new Color(0.96f, 0.28f, 0.32f))
+			AlbedoColor = IsBoss
+				? new Color(1.0f, 0.24f, 0.16f)
+				: (IsMonster ? new Color(0.96f, 0.65f, 0.18f) : (isAlly ? new Color(0.24f, 0.78f, 1.0f) : new Color(0.96f, 0.28f, 0.32f)))
 		};
-		_hpBar3d.Position = new Vector3(0f, 2.15f, 0f);
+		_hpBar3d.Position = new Vector3(0f, hpBarY, 0f);
 		AddChild(_hpBar3d);
 
 		_shieldBar3d = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
-		_shieldBar3d.Mesh = new QuadMesh { Size = new Vector2(1.4f, 0.08f) };
+		_shieldBar3d.Mesh = new QuadMesh { Size = new Vector2(barW, 0.08f) };
 		_shieldBar3d.MaterialOverride = new StandardMaterial3D
 		{
 			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -828,8 +901,102 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 			BillboardKeepScale = true,
 			AlbedoColor = new Color(0.82f, 0.92f, 1.0f)
 		};
-		_shieldBar3d.Position = new Vector3(0f, 2.26f, 0f);
+		_shieldBar3d.Position = new Vector3(0f, hpBarY + 0.11f, 0f);
 		AddChild(_shieldBar3d);
+	}
+
+	private bool TryAttachMonsterGlb(MonsterSpawnDefinition def, out float computedTopY)
+	{
+		computedTopY = def.TargetHeight;
+		PackedScene packed = MonsterCatalog.LoadModelScene(def.ModelPath);
+		if (packed == null) return false;
+
+		Node rawInst = packed.Instantiate();
+		if (rawInst is not Node3D modelRoot)
+		{
+			rawInst?.QueueFree();
+			return false;
+		}
+
+		_monsterModelHolder = new Node3D { Name = "MonsterModelHolder" };
+		_visualPivot.AddChild(_monsterModelHolder);
+		_monsterModelHolder.AddChild(modelRoot);
+
+		Aabb combined = new();
+		bool hasAabb = false;
+		ConfigureMonsterSubtree(modelRoot, Transform3D.Identity, ref combined, ref hasAabb);
+
+		if (hasAabb && combined.Size.Y > 0.05f)
+		{
+			float scaleFactor = def.TargetHeight / combined.Size.Y;
+			modelRoot.Scale = new Vector3(scaleFactor, scaleFactor, scaleFactor);
+			// Cac file GLB xuat tu Blender co mat truoc la -Z; xoay 180 do quanh Y de quay mat +Z trung huong AI/lunge
+			modelRoot.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+
+			// Giu lai do lo lung tu nhien cho cac model Oan Linh / Boss bay (pos.Y > 0.15)
+			_monsterIsFloating = combined.Position.Y > 0.15f;
+			float hoverLift = _monsterIsFloating ? (def.IsBoss ? 0.28f : 0.20f) : 0.0f;
+			float centerX = (combined.Position.X + combined.Size.X * 0.5f) * scaleFactor;
+			float centerZ = (combined.Position.Z + combined.Size.Z * 0.5f) * scaleFactor;
+			float footOffsetY = -combined.Position.Y * scaleFactor + hoverLift;
+
+			// Vi da xoay 180 do quanh Y, toa do local (cx, cz) tro thanh (-cx, -cz) nen dich (+centerX, +centerZ) de can tam
+			modelRoot.Position = new Vector3(centerX, footOffsetY, centerZ);
+			_monsterBaseY = 0f;
+			computedTopY = def.TargetHeight + hoverLift;
+		}
+		else
+		{
+			modelRoot.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+			_monsterBaseY = 0f;
+			_monsterIsFloating = false;
+		}
+
+		return true;
+	}
+
+	private static void ConfigureMonsterSubtree(Node node, Transform3D parentXform, ref Aabb combined, ref bool hasAabb)
+	{
+		Transform3D current = parentXform;
+		if (node is Node3D n3)
+			current = parentXform * n3.Transform;
+
+		if (node is MeshInstance3D mi && mi.Mesh != null)
+		{
+			mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+			mi.VisibilityRangeEnd = 78f;
+			mi.VisibilityRangeEndMargin = 6f;
+
+			// Can bang vat lieu PBR tu Blender cho GL Compatibility:
+			// tranh emissiveStrength > 2 bi chay trang (clip > 1.0) va giam metallic qua cao de giap bat sang tot hon
+			int surfCount = mi.Mesh.GetSurfaceCount();
+			for (int s = 0; s < surfCount; s++)
+			{
+				if (mi.Mesh.SurfaceGetMaterial(s) is StandardMaterial3D stdMat)
+				{
+					if (stdMat.EmissionEnabled && stdMat.EmissionEnergyMultiplier > 1.05f)
+						stdMat.EmissionEnergyMultiplier = 1.0f;
+					if (stdMat.Metallic > 0.55f)
+						stdMat.Metallic = 0.55f;
+					if (stdMat.Roughness < 0.32f)
+						stdMat.Roughness = 0.32f;
+				}
+			}
+
+			Aabb meshAabb = current * mi.Mesh.GetAabb();
+			if (!hasAabb)
+			{
+				combined = meshAabb;
+				hasAabb = true;
+			}
+			else
+			{
+				combined = combined.Merge(meshAabb);
+			}
+		}
+
+		foreach (Node ch in node.GetChildren())
+			ConfigureMonsterSubtree(ch, current, ref combined, ref hasAabb);
 	}
 
 	private void UpdateOverheadUi()
@@ -872,7 +1039,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 				_overheadLabel.Visible = inUiRange;
 			if (inUiRange)
 			{
-				string role = IsMonster ? "QUÁI" : Inventory.GetRoleCode();
+				string role = IsBoss ? "BOSS" : (IsMonster ? "QUÁI" : Inventory.GetRoleCode());
 				string streak = KillStreak >= 2 ? $" [🔥{KillStreak}]" : "";
 				string ah = _antiHealTimer > 0f ? " [💔]" : "";
 				string nextText = $"[{role}] {DisplayName}{streak}{ah}";
