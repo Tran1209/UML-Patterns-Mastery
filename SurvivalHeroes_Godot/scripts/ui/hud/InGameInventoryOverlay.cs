@@ -132,9 +132,12 @@ public partial class InGameInventoryOverlay : Control
 		if (!Visible || _telemetry == null || @event is not InputEventKey key || !key.Pressed || key.Echo) return;
 
 		Key k = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
-		if (k == Key.F && _telemetry.GroundLoot.Count > 0)
+		if (k == Key.F)
 		{
-			if (_telemetry.TryLootGroundItem(0, out string msg)) StatusToastRequested?.Invoke(msg);
+			if (_telemetry.GroundLoot.Count > 0 && _telemetry.TryLootGroundItem(0, out string msg))
+				StatusToastRequested?.Invoke(msg);
+			else
+				StatusToastRequested?.Invoke("Không có vật phẩm / rương nào gần đây để nhặt.");
 			GetViewport().SetInputAsHandled();
 			return;
 		}
@@ -160,6 +163,17 @@ public partial class InGameInventoryOverlay : Control
 		UpdateFilterButtonStyles();
 		RefreshBackpackGrid();
 		RefreshTooltip();
+	}
+
+	public void RefreshLiveStats()
+	{
+		if (!IsInstanceValid(this) || !Visible || _telemetry == null) return;
+		if (_goldHeaderLbl != null) _goldHeaderLbl.Text = $"Gold: {_telemetry.MatchGoldEarned:N0}";
+		if (_shardsHeaderLbl != null) _shardsHeaderLbl.Text = $"Shards: {_telemetry.ShardsGathered}";
+		if (_statHpLbl != null) _statHpLbl.Text = $"♥\n{_telemetry.MaxHp}";
+		if (_statArmorLbl != null) _statArmorLbl.Text = $"🛡\n{_telemetry.EffectiveDefense}";
+		if (_statAtkLbl != null) _statAtkLbl.Text = $"⚔\n{_telemetry.EffectiveAttackDamage}";
+		if (_statCritLbl != null) _statCritLbl.Text = $"✦\n{_telemetry.CritRatePct}%";
 	}
 
 	public void RefreshAll()
@@ -553,7 +567,11 @@ public partial class InGameInventoryOverlay : Control
 		}
 
 		if (_groundHeaderLbl != null)
-			_groundHeaderLbl.Text = $"GROUND / NEARBY ({_telemetry.GroundLoot.Count} Items)";
+		{
+			_groundHeaderLbl.Text = !string.IsNullOrWhiteSpace(_telemetry.NearbyContainerTitle) && _telemetry.GroundLoot.Count > 0
+				? $"{_telemetry.NearbyContainerTitle} ({_telemetry.GroundLoot.Count})"
+				: $"GROUND / NEARBY ({_telemetry.GroundLoot.Count} Items)";
+		}
 
 		for (int i = 0; i < _telemetry.GroundLoot.Count; i++)
 		{
@@ -839,11 +857,16 @@ public partial class InGameInventoryOverlay : Control
 			if (ev is InputEventMouseButton mb && mb.Pressed &&
 				(mb.ButtonIndex == MouseButton.Right || mb.ButtonIndex == MouseButton.Left))
 			{
-				if (_telemetry != null && _telemetry.TryUnequipGearSlot(gearKey, out string msg))
+				if (_telemetry != null)
 				{
-					_hoveredStack = null;
-					RefreshTooltip();
-					StatusToastRequested?.Invoke(msg);
+					bool unequipped = _telemetry.TryUnequipGearSlot(gearKey, out string msg);
+					if (unequipped)
+					{
+						_hoveredStack = null;
+						RefreshTooltip();
+					}
+					if (!string.IsNullOrEmpty(msg))
+						StatusToastRequested?.Invoke(msg);
 				}
 			}
 		};

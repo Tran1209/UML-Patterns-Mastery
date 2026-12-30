@@ -73,6 +73,7 @@ public sealed class MatchItemStack
 	public bool IsConsumable { get; }
 	public string GearSlotKey { get; }
 	public HiddenItemTag HiddenTags { get; }
+	public string ExternalUid { get; }
 
 	public MatchItemStack(
 		string itemId,
@@ -85,7 +86,8 @@ public sealed class MatchItemStack
 		string iconPath,
 		bool isConsumable,
 		HiddenItemTag hiddenTags,
-		string gearSlotKey = null)
+		string gearSlotKey = null,
+		string externalUid = null)
 	{
 		ItemId = itemId;
 		Name = name;
@@ -98,6 +100,7 @@ public sealed class MatchItemStack
 		IsConsumable = isConsumable;
 		HiddenTags = hiddenTags;
 		GearSlotKey = gearSlotKey;
+		ExternalUid = externalUid;
 	}
 
 	public bool MatchesFilterTag(HiddenItemTag filterTag)
@@ -122,6 +125,14 @@ public sealed class MatchTelemetryState
 	public event Action InventoryUpdated;
 	public event Action LogUpdated;
 	public event Action<string> ConsumableActivated;
+
+	/// <summary>
+	/// Delegate dong bo 2 chieu voi HybridMatchDirector khi dang choi that tren Map720
+	/// (khong con do ao tu hu vo, nhat/tha/trang bi dong bo 100% voi Ruong 3D & HybridInventory).
+	/// </summary>
+	public Func<string, (bool Success, string Feedback)> ExternalGroundLootHandler { get; set; }
+	public Action<MatchItemStack> ExternalDropHandler { get; set; }
+	public string NearbyContainerTitle { get; private set; } = string.Empty;
 
 	public bool IsGameplayDriven { get; private set; }
 	public float WorldHalfExtent { get; private set; } = 360f;
@@ -188,13 +199,43 @@ public sealed class MatchTelemetryState
 	private Node3D _trackedHero;
 
 	public int EffectiveAttackDamage => IsGameplayDriven ? BaseAttackDamage : BaseAttackDamage + (EquippedGear.ContainsKey("weapon") ? 15 : 0);
-	public int EffectiveDefense => BaseDefense + (EquippedGear.ContainsKey("chest") ? 8 : 0);
+	public int EffectiveDefense => IsGameplayDriven ? BaseDefense : BaseDefense + (EquippedGear.ContainsKey("chest") ? 8 : 0);
 	public int TotalDisplayedEquippedCount => IsGameplayDriven ? LiveHybridEquippedCount : EquippedGear.Count;
 	public int TotalDisplayedGearSlots => IsGameplayDriven ? 4 : TotalGearSlotCount;
 
 	public void SetGameplayDriven(bool enabled)
 	{
 		IsGameplayDriven = enabled;
+	}
+
+	/// <summary>
+	/// Dong bo danh sach vat pham trong GROUND / NEARBY tu dung Ruong / Hom Xac / Hom Thinh 3D dang dung canh.
+	/// Khi khong dung canh ruong nao -> danh sach rong (0 Items), tuyet doi khong sinh do tu hu vo!
+	/// </summary>
+	public void SyncNearbyGroundLoot(string containerTitle, IReadOnlyList<MatchItemStack> realItems)
+	{
+		NearbyContainerTitle = containerTitle ?? string.Empty;
+		GroundLoot.Clear();
+		if (realItems != null && realItems.Count > 0)
+			GroundLoot.AddRange(realItems);
+		InventoryUpdated?.Invoke();
+	}
+
+	/// <summary>
+	/// Dong bo 4 o trang bi that (WEAPON/ARMOR/BOOTS/ACCESSORY) tu HybridInventory sang Inventory [Tab] & MatchStats [I].
+	/// </summary>
+	public void SyncEquippedGearFromHybrid(IReadOnlyDictionary<string, MatchItemStack> realGear)
+	{
+		EquippedGear.Clear();
+		if (realGear != null)
+		{
+			foreach (var kv in realGear)
+			{
+				if (kv.Value != null)
+					EquippedGear[kv.Key] = kv.Value;
+			}
+		}
+		InventoryUpdated?.Invoke();
 	}
 
 	public void ConsumeMp(float amount)
@@ -265,7 +306,19 @@ public sealed class MatchTelemetryState
 			"con_heal_scroll" => "res://assets/ui/icons/items/big_hp_potion.png",
 			"con_speed_scroll" => "res://assets/ui/icons/items/speed_charm.png",
 			"con_shield_ward" => "res://assets/ui/icons/items/tactical_scroll.png",
+			"con_stealth_pot" => "res://assets/ui/icons/items/mana_potion.png",
+			"big_hp_potion" => "res://assets/ui/icons/items/big_hp_potion.png",
+			"speed_charm" => "res://assets/ui/icons/items/speed_charm.png",
+			"tactical_scroll" => "res://assets/ui/icons/items/tactical_scroll.png",
 			_ => "res://assets/ui/icons/items/mana_potion.png"
+		};
+		string desc = itemId switch
+		{
+			"con_heal_scroll" => "Hồi ngay 280 HP và tăng 15% tốc chạy trong 1.5s.",
+			"con_speed_scroll" => "Tăng 40% tốc độ di chuyển trong 4 giây.",
+			"con_shield_ward" => "Tạo lớp khiên chắn hấp thụ 320 sát thương.",
+			"con_stealth_pot" => "Ngụy trang tàng hình và tăng 25% tốc chạy trong 3.5s.",
+			_ => "Vật phẩm tiêu hao nhặt trong trận."
 		};
 		MatchItemStack existing = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
 		if (existing != null)
@@ -274,7 +327,7 @@ public sealed class MatchTelemetryState
 		}
 		else if (Backpack.Count < UnlockedBackpackSlots)
 		{
-			var added = new MatchItemStack(itemId, displayName, "Consumable", ItemRarity.Uncommon, "Vật phẩm nhặt trong trận.", 10f, qty, iconPath, true, HiddenItemTag.Consumable);
+			var added = new MatchItemStack(itemId, displayName, "Consumable", ItemRarity.Uncommon, desc, 10f, qty, iconPath, true, HiddenItemTag.Consumable);
 			Backpack.Add(added);
 			for (int i = 0; i < HotbarSlotCount; i++)
 			{
@@ -432,75 +485,46 @@ public sealed class MatchTelemetryState
 		LogUpdated?.Invoke();
 	}
 
-	private static HiddenItemTag ResolveHiddenTags(string itemId, bool isPotionOrTactical)
-	{
-		if (isPotionOrTactical)
-			return HiddenItemTag.Consumable;
-
-		return itemId switch
-		{
-			"gold_hammer" => HiddenItemTag.Material | HiddenItemTag.Equipment,
-			"rune_cloak" => HiddenItemTag.Equipment,
-			_ => HiddenItemTag.Material
-		};
-	}
-
-	private static string ResolveGearSlotKey(string itemId) => itemId switch
-	{
-		"gold_hammer" => "weapon",
-		"rune_cloak" => "chest",
-		_ => null
-	};
-
 	private void SeedBackpackAndGroundLoot()
 	{
 		Backpack.Clear();
 		GroundLoot.Clear();
+		NearbyContainerTitle = string.Empty;
 		Array.Clear(HotbarSlots, 0, HotbarSlots.Length);
 		Array.Clear(HotbarCooldowns, 0, HotbarCooldowns.Length);
 
-		foreach (InventoryItemDefinition item in InventoryState.Instance.ItemCatalog)
-		{
-			int owned = InventoryState.Instance.GetItemCount(item.Id);
-			if (owned <= 0) continue;
-
-			bool isPotionOrTactical = item.Category == InventoryCategory.Potion || item.PreferredBeltSlot >= 0;
-			int stackQty = isPotionOrTactical ? Math.Min(owned, 5) : Math.Min(owned, 3);
-			string gearKey = ResolveGearSlotKey(item.Id);
-			HiddenItemTag hiddenTags = ResolveHiddenTags(item.Id, isPotionOrTactical);
-
-			var stack = new MatchItemStack(
-				item.Id,
-				item.Name,
-				item.Category == InventoryCategory.Potion ? "Consumable" : (gearKey != null ? "Equipment" : "Material"),
-				item.Rarity,
-				item.Description,
-				item.PreferredBeltSlot == 0 ? 12f : 18f,
-				stackQty,
-				item.IconPath,
-				isPotionOrTactical,
-				hiddenTags,
-				gearKey);
-			Backpack.Add(stack);
-		}
-
+		// Dau Truong Cong Bang: chi mang dung 3 o vat pham tieu hao tu Dai Tiep Te (Supply Belt) o Lobby vao tran,
+		// KHONG mang Ruong / Tui Vang / Vu khi ao va TUYET DOI KHONG sinh GroundLoot ao tu hu vo!
 		for (int i = 0; i < InventoryState.BeltSlotCount && i < HotbarSlotCount; i++)
 		{
 			string beltId = InventoryState.Instance.GetBeltSlotItemId(i);
-			MatchItemStack match = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, beltId, StringComparison.OrdinalIgnoreCase));
-			if (match != null) HotbarSlots[i] = match;
-		}
-		if (HotbarSlots[3] == null)
-		{
-			HotbarSlots[3] = Backpack.FirstOrDefault(b => b.ItemId == "mana_potion");
-		}
+			if (string.IsNullOrWhiteSpace(beltId)) continue;
 
-		GroundLoot.Add(new MatchItemStack("big_hp_potion", "Bình Máu Lớn", "Consumable", ItemRarity.Uncommon, "Hồi 60 HP tức thì trong giao tranh.", 12f, 2, "res://assets/ui/icons/items/big_hp_potion.png", true, HiddenItemTag.Consumable));
-		GroundLoot.Add(new MatchItemStack("mana_potion", "Bình Mana", "Consumable", ItemRarity.Rare, "Hồi 50 MP để tung combo kỹ năng.", 14f, 2, "res://assets/ui/icons/items/mana_potion.png", true, HiddenItemTag.Consumable));
-		GroundLoot.Add(new MatchItemStack("speed_charm", "Bùa Tăng Tốc", "Consumable", ItemRarity.Rare, "+20% tốc độ di chuyển trong 10 giây.", 18f, 1, "res://assets/ui/icons/items/speed_charm.png", true, HiddenItemTag.Consumable));
-		GroundLoot.Add(new MatchItemStack("tactical_scroll", "Cuộn Chiến Thuật", "Consumable", ItemRarity.Epic, "Hồi 35 HP & giảm hồi chiêu tức thì.", 22f, 1, "res://assets/ui/icons/items/tactical_scroll.png", true, HiddenItemTag.Consumable));
-		GroundLoot.Add(new MatchItemStack("rune_cloak", "Áo Choàng Cổ Ngữ", "Equipment", ItemRarity.Epic, "+8 Phòng thủ & tăng kháng phép cổ ngữ.", 0f, 1, "res://assets/ui/icons/items/rune_cloak.png", false, HiddenItemTag.Equipment, "chest"));
-		GroundLoot.Add(new MatchItemStack("gold_hammer", "Búa Rèn Vàng", "Weapon", ItemRarity.Legendary, "Thần khí rèn vàng +15 ATK, có thể trang bị vào ô Weapon.", 0f, 1, "res://assets/ui/icons/items/gold_hammer.png", false, HiddenItemTag.Material | HiddenItemTag.Equipment, "weapon"));
+			InventoryItemDefinition def = InventoryState.Instance.ItemCatalog
+				.FirstOrDefault(it => string.Equals(it.Id, beltId, StringComparison.OrdinalIgnoreCase));
+			if (def == null) continue;
+			int owned = InventoryState.Instance.GetItemCount(beltId);
+			if (owned <= 0) continue;
+
+			int cap = Math.Min(owned, Math.Max(1, def.MaxPerMatch > 0 ? def.MaxPerMatch : 3));
+			MatchItemStack existing = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, beltId, StringComparison.OrdinalIgnoreCase));
+			if (existing == null)
+			{
+				existing = new MatchItemStack(
+					def.Id,
+					def.Name,
+					"Consumable",
+					def.Rarity,
+					def.Description,
+					def.PreferredBeltSlot == 0 ? 10f : 14f,
+					cap,
+					def.IconPath,
+					true,
+					HiddenItemTag.Consumable);
+				Backpack.Add(existing);
+			}
+			HotbarSlots[i] = existing;
+		}
 	}
 
 	public void Tick(float dt)
@@ -570,9 +594,22 @@ public sealed class MatchTelemetryState
 	public bool TryLootGroundItem(int index, out string feedback)
 	{
 		feedback = string.Empty;
-		if (index < 0 || index >= GroundLoot.Count) return false;
+		if (index < 0 || index >= GroundLoot.Count)
+		{
+			feedback = "Không có vật phẩm hoặc rương nào gần đây để nhặt.";
+			return false;
+		}
 
 		MatchItemStack picked = GroundLoot[index];
+
+		// Khi dang choi Gameplay Hybrid that -> chuyen thao tac nhat/doi do truc tiep sang Ruong 3D (HybridLootContainer3D)!
+		if (IsGameplayDriven && ExternalGroundLootHandler != null)
+		{
+			(bool ok, string msg) = ExternalGroundLootHandler(picked.ExternalUid ?? picked.ItemId);
+			feedback = msg;
+			return ok;
+		}
+
 		GroundLoot.RemoveAt(index);
 
 		MatchItemStack existing = Backpack.FirstOrDefault(b => string.Equals(b.ItemId, picked.ItemId, StringComparison.OrdinalIgnoreCase));
@@ -659,11 +696,31 @@ public sealed class MatchTelemetryState
 			ChestsOpened++;
 			feedback = $"Mở {stack.Name}: +75 Gold, +3 Shards!";
 		}
-		else if (stack.ItemId == "big_hp_potion" || stack.ItemId == "tactical_scroll" || stack.ItemId == "con_heal_scroll")
+		else if (stack.ItemId == "big_hp_potion" || stack.ItemId == "con_heal_scroll")
 		{
-			int healAmt = stack.ItemId == "con_heal_scroll" ? 280 : (stack.ItemId == "big_hp_potion" ? 60 : 35);
+			int healAmt = IsGameplayDriven ? 280 : 60;
 			if (!IsGameplayDriven) HealHero(healAmt);
 			feedback = $"Dùng {stack.Name}: +{healAmt} HP!";
+		}
+		else if (stack.ItemId == "tactical_scroll")
+		{
+			int healAmt = IsGameplayDriven ? 140 : 35;
+			if (!IsGameplayDriven) HealHero(healAmt);
+			feedback = IsGameplayDriven
+				? $"Dùng {stack.Name}: +{healAmt} HP & -3s hồi chiêu!"
+				: $"Dùng {stack.Name}: +{healAmt} HP!";
+		}
+		else if (stack.ItemId == "con_shield_ward")
+		{
+			feedback = $"Kích hoạt {stack.Name}: +320 Khiên!";
+		}
+		else if (stack.ItemId == "con_speed_scroll" || stack.ItemId == "speed_charm")
+		{
+			feedback = $"Kích hoạt {stack.Name}: +40% Tốc chạy!";
+		}
+		else if (stack.ItemId == "con_stealth_pot")
+		{
+			feedback = $"Kích hoạt {stack.Name}: Ngụy trang & +25% Tốc chạy!";
 		}
 		else if (stack.ItemId == "mana_potion")
 		{
@@ -702,6 +759,12 @@ public sealed class MatchTelemetryState
 		feedback = string.Empty;
 		if (string.IsNullOrEmpty(slotKey) || !EquippedGear.TryGetValue(slotKey, out MatchItemStack eq) || eq == null)
 			return false;
+
+		if (IsGameplayDriven)
+		{
+			feedback = $"{eq.Name} đang gắn ở ô [F1–F4] — chuột phải [F1–F4] để đổi nhánh hoặc lại gần Rương để Đổi!";
+			return false;
+		}
 
 		if (!ReturnSingleItemToBackpack(eq))
 		{
@@ -750,7 +813,16 @@ public sealed class MatchTelemetryState
 		{
 			if (HotbarSlots[i] == stack) HotbarSlots[i] = null;
 		}
-		GroundLoot.Insert(0, stack);
+
+		if (IsGameplayDriven && ExternalDropHandler != null)
+		{
+			// Tha thanh vat pham 3D that duoi chan nhan vat tren Map720 (khong nhet vao GroundLoot ao!)
+			ExternalDropHandler(stack);
+		}
+		else
+		{
+			GroundLoot.Insert(0, stack);
+		}
 		InventoryUpdated?.Invoke();
 	}
 

@@ -38,7 +38,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	public float[] SkillCooldowns { get; } = new float[3];
 	public float[] SkillMaxCooldowns { get; } = { 4.5f, 7.5f, 14.0f };
-	public string[] SkillShortNames { get; } = { "Q", "W", "R" };
+	public string[] SkillShortNames { get; } = { "Q", "E", "R" };
 
 	private Node3D _playerNode;
 	private Node _playtestController;
@@ -182,6 +182,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			Inventory = new HybridInventory(1, 1, _playerClass, true);
 			Inventory.StatsRecalculated += OnPlayerStatsRecalculated;
 			Inventory.SlotUpgraded += OnPlayerSlotUpgraded;
+			Inventory.EquipmentChanged += SyncEquippedGearToTelemetry;
 		}
 		Inventory.Reset(_playerClass, 550);
 
@@ -198,7 +199,14 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		SpawnMonsters();
 		SpawnBots();
 
-		_telemetry?.SetGameplayDriven(true);
+		if (_telemetry != null)
+		{
+			_telemetry.SetGameplayDriven(true);
+			_telemetry.ExternalGroundLootHandler = TryLootActiveContainerItem;
+			_telemetry.ExternalDropHandler = DropPlayerConsumableToGround;
+		}
+		SyncEquippedGearToTelemetry();
+		SyncActiveContainerToTelemetry();
 		SyncTelemetryToHud();
 	}
 
@@ -1295,8 +1303,179 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void SetActiveContainer(HybridLootContainer3D container)
 	{
+		if (ActiveContainer != null && IsInstanceValid(ActiveContainer))
+			ActiveContainer.LootChanged -= OnActiveContainerLootChanged;
+
 		ActiveContainer = container;
+
+		if (ActiveContainer != null && IsInstanceValid(ActiveContainer))
+			ActiveContainer.LootChanged += OnActiveContainerLootChanged;
+
+		SyncActiveContainerToTelemetry();
 		ActiveContainerChanged?.Invoke(ActiveContainer);
+	}
+
+	private void OnActiveContainerLootChanged(HybridLootContainer3D _)
+	{
+		SyncActiveContainerToTelemetry();
+	}
+
+	private void SyncActiveContainerToTelemetry()
+	{
+		if (_telemetry == null) return;
+		if (ActiveContainer == null || !IsInstanceValid(ActiveContainer) || ActiveContainer.LootItems.Count == 0)
+		{
+			_telemetry.SyncNearbyGroundLoot(string.Empty, Array.Empty<MatchItemStack>());
+			return;
+		}
+
+		var synced = new List<MatchItemStack>(ActiveContainer.LootItems.Count);
+		foreach (HybridItemInstance inst in ActiveContainer.LootItems)
+		{
+			MatchItemStack stack = ConvertHybridInstanceToMatchStack(inst);
+			if (stack != null) synced.Add(stack);
+		}
+		_telemetry.SyncNearbyGroundLoot(ActiveContainer.ContainerTitle, synced);
+	}
+
+	private void SyncEquippedGearToTelemetry()
+	{
+		if (_telemetry == null || Inventory == null) return;
+
+		var gearMap = new Dictionary<string, MatchItemStack>(StringComparer.OrdinalIgnoreCase);
+		foreach (var kv in Inventory.Equipped)
+		{
+			if (kv.Value == null) continue;
+			string slotKey = MapHybridCategoryToGearSlot(kv.Key);
+			if (string.IsNullOrEmpty(slotKey)) continue;
+			MatchItemStack stack = ConvertHybridInstanceToMatchStack(kv.Value);
+			if (stack != null) gearMap[slotKey] = stack;
+		}
+		_telemetry.SyncEquippedGearFromHybrid(gearMap);
+	}
+
+	private (bool Success, string Feedback) TryLootActiveContainerItem(string uidOrId)
+	{
+		if (ActiveContainer == null || !IsInstanceValid(ActiveContainer) || ActiveContainer.LootItems.Count == 0)
+			return (false, "Không có vật phẩm / rương nào gần đây để nhặt.");
+
+		HybridItemInstance target = ActiveContainer.LootItems.FirstOrDefault(x =>
+			string.Equals(x.Uid, uidOrId, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(x.ItemId, uidOrId, StringComparison.OrdinalIgnoreCase)) ?? ActiveContainer.LootItems[0];
+
+		HybridItemDefinition def = target.GetData();
+		string itemName = def?.Name ?? target.ItemId;
+
+		if (def?.Category == "CONSUMABLE")
+		{
+			var res = ActiveContainer.AutoLootFor(Inventory, true);
+			foreach (HybridItemInstance con in res.ConsumablesGained)
+				_telemetry?.AddHybridConsumableToBackpack(con.ItemId, con.GetData()?.Name ?? "Vật Phẩm", con.StackCount);
+			SyncActiveContainerToTelemetry();
+			return (true, $"Đã nhặt {itemName}!");
+		}
+
+		bool swapped = ActiveContainer.SwapItem(target.Uid, Inventory);
+		if (!swapped)
+			return (false, "Không thể đổi trang bị từ rương này.");
+
+		_telemetry?.RecordLootPicked(1);
+		SyncEquippedGearToTelemetry();
+		SyncActiveContainerToTelemetry();
+		return (true, $"Đã trang bị {itemName} từ {ActiveContainer.ContainerTitle}!");
+	}
+
+	private void DropPlayerConsumableToGround(MatchItemStack stack)
+	{
+		if (stack == null || stack.Quantity <= 0) return;
+
+		string hybridId = stack.ItemId switch
+		{
+			"big_hp_potion" => "con_heal_scroll",
+			"speed_charm" => "con_speed_scroll",
+			"tactical_scroll" => "con_shield_ward",
+			"mana_potion" => "con_stealth_pot",
+			_ => HybridItemDatabase.Instance.GetItem(stack.ItemId) != null ? stack.ItemId : "con_heal_scroll"
+		};
+
+		// Tha vat pham 3D that cach chan nhan vat 3.3m (> InteractRadius 2.8m) de khong bi auto-loot hut nguoc lai ngay lap tuc
+		Vector3 fwd = GetPlayerAimDirection3D();
+		if (fwd.LengthSquared() < 0.01f) fwd = Vector3.Forward;
+		Vector3 dropPos = WorldPosition + fwd.Normalized() * 3.3f;
+
+		var drop = new HybridLootContainer3D();
+		drop.SetupAsGround(
+			new List<HybridItemInstance> { new(hybridId, stack.Quantity) },
+			0,
+			$"Vật phẩm thả: {stack.Name}",
+			new Color(0.45f, 0.90f, 1.0f),
+			popOut: true);
+		RegisterContainer(drop, dropPos);
+	}
+
+	private static string MapHybridCategoryToGearSlot(string category) => category?.ToUpperInvariant() switch
+	{
+		"WEAPON" => "weapon",
+		"ARMOR" => "chest",
+		"BOOTS" => "boots",
+		"ACCESSORY" => "necklace",
+		_ => null
+	};
+
+	private static MatchItemStack ConvertHybridInstanceToMatchStack(HybridItemInstance inst)
+	{
+		HybridItemDefinition def = inst?.GetData();
+		if (def == null) return null;
+
+		bool isCons = string.Equals(def.Category, "CONSUMABLE", StringComparison.OrdinalIgnoreCase);
+		string slotKey = MapHybridCategoryToGearSlot(def.Category);
+		ItemRarity rarity = def.Tier switch
+		{
+			<= 1 => ItemRarity.Common,
+			2 => ItemRarity.Uncommon,
+			3 => ItemRarity.Rare,
+			4 => ItemRarity.Epic,
+			_ => ItemRarity.Legendary
+		};
+
+		string iconPath = def.Category.ToUpperInvariant() switch
+		{
+			"WEAPON" => "res://assets/ui/icons/items/gold_hammer.png",
+			"ARMOR" => "res://assets/ui/icons/items/rune_cloak.png",
+			"BOOTS" => "res://assets/ui/icons/items/speed_charm.png",
+			"ACCESSORY" => "res://assets/ui/icons/items/tactical_scroll.png",
+			_ => def.Id switch
+			{
+				"con_heal_scroll" => "res://assets/ui/icons/items/big_hp_potion.png",
+				"con_speed_scroll" => "res://assets/ui/icons/items/speed_charm.png",
+				"con_shield_ward" => "res://assets/ui/icons/items/tactical_scroll.png",
+				_ => "res://assets/ui/icons/items/mana_potion.png"
+			}
+		};
+
+		string statLine = HybridItemDatabase.SummarizeStats(def.Stats);
+		string passiveLine = HybridItemDatabase.GetPassiveDescription(def.PassiveId);
+		string desc = string.IsNullOrEmpty(passiveLine)
+			? (string.IsNullOrEmpty(statLine) ? "Trang bị đấu trường." : statLine)
+			: $"{statLine}\nNội tại: {passiveLine}";
+
+		string typeLabel = isCons
+			? "Consumable"
+			: $"{HybridItemDatabase.GetTierName(def.Tier)} • {(HybridItemDatabase.SlotLabels.TryGetValue(def.Category, out string sl) ? sl : def.Category)}";
+
+		return new MatchItemStack(
+			def.Id,
+			def.Name,
+			typeLabel,
+			rarity,
+			desc,
+			isCons ? def.ActiveCooldown : 0f,
+			inst.StackCount,
+			iconPath,
+			isCons,
+			isCons ? HiddenItemTag.Consumable : HiddenItemTag.Equipment,
+			slotKey,
+			inst.Uid);
 	}
 
 	private void OnCombatantDied(HybridCombatant3D victim, IHybridCombatTarget killer, string weaponLabel)

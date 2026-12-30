@@ -232,7 +232,7 @@ public partial class ArenaHud : CanvasLayer
 			if (_telemetry.GroundLoot.Count > 0 && _telemetry.TryLootGroundItem(0, out string msg))
 				ShowToast($"[F] {msg}");
 			else
-				ShowToast("Không còn vật phẩm gần đây để nhặt.");
+				ShowToast("Không có vật phẩm / rương nào gần đây để nhặt.");
 			GetViewport().SetInputAsHandled();
 		}
 		else if (!IsBlockingOverlayOpen && !(_zeroStopOverlay?.IsBranchPopupOpen ?? false))
@@ -344,6 +344,7 @@ public partial class ArenaHud : CanvasLayer
 
 		_tacticalMap?.RefreshLive();
 		_matchStats?.RefreshLive();
+		_inventoryOverlay?.RefreshLiveStats();
 
 		bool showEnd = !_telemetry.IsHeroAlive || _telemetry.IsMatchEnded;
 		_gameOverPanel.Visible = showEnd;
