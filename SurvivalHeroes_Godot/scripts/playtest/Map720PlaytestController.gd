@@ -1039,7 +1039,7 @@ void fragment() {
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[K] Chỉ Số | [U] Nghề | [J] NV | [F5] Lưu | [F8] Nạp | [F10] Tạo Mới"
+	sub_hint.text = "[K] Chỉ Số | [U] Nghề | [J] NV | [`] Bất Tử | [F5] Lưu"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
@@ -1169,18 +1169,23 @@ void fragment() {
 	hero_cast_bar.add_theme_stylebox_override("fill", hc_fill)
 	hcvb.add_child(hero_cast_bar)
 
-	# Bottom-center Hero RPG Combat & Stats Dock (compact below 4+1 Skill Bar)
+	# Bottom-center Hero RPG Combat & Stats Dock (compact below 4+1 Skill Bar, zero bottom clip)
 	var combat_panel := PanelContainer.new()
 	combat_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	combat_panel.offset_left = -284.0
 	combat_panel.offset_right = 284.0
-	combat_panel.offset_top = -90.0
-	combat_panel.offset_bottom = -10.0
-	combat_panel.add_theme_stylebox_override("panel", style_box)
+	combat_panel.offset_top = -100.0
+	combat_panel.offset_bottom = -8.0
+	var combat_style := style_box.duplicate() as StyleBoxFlat
+	combat_style.content_margin_top = 6
+	combat_style.content_margin_bottom = 6
+	combat_style.content_margin_left = 10
+	combat_style.content_margin_right = 10
+	combat_panel.add_theme_stylebox_override("panel", combat_style)
 	hud_root.add_child(combat_panel)
 
 	var cvb := VBoxContainer.new()
-	cvb.add_theme_constant_override("separation", 4)
+	cvb.add_theme_constant_override("separation", 2)
 	combat_panel.add_child(cvb)
 
 	combat_stats_label = Label.new()
@@ -1245,6 +1250,19 @@ void fragment() {
 		var captured_zi: int = z_i
 		btn.pressed.connect(func() -> void: teleport_to_zone_outpost(captured_zi))
 		poi_box.add_child(btn)
+
+	# Nút bật/tắt nhanh Chế Độ Test Boss (Bất tử + 10x Dame) để không bị vướng phím Fn trên Laptop!
+	var god_btn := Button.new()
+	god_btn.name = "GodModeToggleBtn"
+	god_btn.position = Vector2(14.0, 372.0)
+	god_btn.custom_minimum_size = Vector2(235.0, 32.0)
+	god_btn.focus_mode = Control.FOCUS_NONE
+	god_btn.text = "🛡️ Bật Bất Tử + 10x Dame [` / F9]"
+	god_btn.add_theme_font_size_override("font_size", 11)
+	god_btn.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
+	god_btn.add_theme_stylebox_override("normal", style_box)
+	god_btn.pressed.connect(toggle_god_mode)
+	hud_root.add_child(god_btn)
 
 	# Bottom-right Interactive 720m Minimap (click to teleport anywhere!)
 	var mm_panel := PanelContainer.new()
@@ -1361,15 +1379,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					reset_new_game_progress()
 				KEY_ESCAPE:
 					_close_all_modals("")
-				KEY_F9:
-					god_mode = not god_mode
-					if hero_combat != null:
-						hero_combat.set("god_mode", god_mode)
-					if god_mode:
-						_set_hero_hp_synced(hero_max_hp)
-						_show_announcement("🛡️ BẬT CHẾ ĐỘ TEST BOSS (Bất tử + 10x Sát thương!)")
-					else:
-						_show_announcement("⚔️ TẮT CHẾ ĐỘ TEST BOSS (Về chỉ số sinh tồn chuẩn)")
+				KEY_F9, KEY_QUOTELEFT:
+					toggle_god_mode()
 				KEY_G:
 					grayscale_enabled = not grayscale_enabled
 					if grayscale_rect != null:
@@ -1401,6 +1412,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam_height = clampf(cam_height - 2.0, 12.0, 38.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			cam_height = clampf(cam_height + 2.0, 12.0, 38.0)
+
+
+func toggle_god_mode() -> void:
+	god_mode = not god_mode
+	if hero_combat != null:
+		hero_combat.set("god_mode", god_mode)
+	var gbtn := hud_root.get_node_or_null("GodModeToggleBtn") as Button if hud_root != null else null
+	if god_mode:
+		_set_hero_hp_synced(hero_max_hp)
+		hero_mp = hero_max_mp
+		if stat_system != null:
+			stat_system.current_mp = hero_mp
+		if gbtn != null:
+			gbtn.text = "🛡️ ĐANG BẤT TỬ + 10x DAME [` / F9]"
+			gbtn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
+		_show_announcement("🛡️ BẬT CHẾ ĐỘ TEST BOSS (Bất tử + 10x Sát thương + Không tốn Mana!)")
+	else:
+		if gbtn != null:
+			gbtn.text = "🛡️ Bật Bất Tử + 10x Dame [` / F9]"
+			gbtn.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
+		_show_announcement("⚔️ TẮT CHẾ ĐỘ TEST BOSS (Về chỉ số sinh tồn chuẩn)")
 
 
 func _set_click_move_from_mouse() -> void:

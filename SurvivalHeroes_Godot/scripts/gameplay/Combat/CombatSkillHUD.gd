@@ -73,7 +73,7 @@ class SkillSlotControl extends Control:
 			var tint := Color(0.38, 0.44, 0.58, 0.85) if (is_locked or is_low_mana) else Color.WHITE
 			draw_texture_rect(icon_tex, Rect2(Vector2(6, 6), size - Vector2(12, 18)), false, tint)
 		else:
-			var g_col := Color(0.45, 0.48, 0.55, 0.7) if is_locked else (Color(0.46, 0.58, 0.82, 0.75) if is_low_mana else Color.WHITE)
+			var g_col := Color(0.45, 0.48, 0.55, 0.7) if is_locked else (Color(0.46, 0.58, 0.82, 0.75) if is_low_mana else Color(1.0, 1.0, 1.0, 0.25 if cd_remaining > 0.01 else 1.0))
 			draw_string(font, Vector2(0.0, size.y * 0.54), glyph_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, g_col)
 
 		# Tên kỹ năng rút gọn ở mép dưới
@@ -188,8 +188,8 @@ func _build_skill_dock_ui() -> void:
 	_status_strip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_status_strip.offset_left = -280.0
 	_status_strip.offset_right = 280.0
-	_status_strip.offset_top = -216.0
-	_status_strip.offset_bottom = -188.0
+	_status_strip.offset_top = -226.0
+	_status_strip.offset_bottom = -198.0
 	_status_strip.alignment = BoxContainer.ALIGNMENT_CENTER
 	_status_strip.add_theme_constant_override("separation", 6)
 	_status_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -200,8 +200,8 @@ func _build_skill_dock_ui() -> void:
 	dock.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	dock.offset_left = -284.0
 	dock.offset_right = 284.0
-	dock.offset_top = -186.0
-	dock.offset_bottom = -96.0
+	dock.offset_top = -196.0
+	dock.offset_bottom = -106.0
 	dock.add_theme_stylebox_override("panel", _make_style(Color(0.05, 0.07, 0.11, 0.86), Color(0.28, 0.72, 0.96, 0.72), 1, 10, 6))
 	add_child(dock)
 
