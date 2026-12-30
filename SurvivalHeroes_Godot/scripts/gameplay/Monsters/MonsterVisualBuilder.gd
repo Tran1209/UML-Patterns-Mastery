@@ -143,12 +143,15 @@ static func _torus(parent: Node3D, inner_r: float, outer_r: float, pos: Vector3,
 
 
 ## Fierce dark-fantasy recessed glowing slit-eyes (angled brow + dark socket + bright glowing slits)
-static func _slit_eyes(parent: Node3D, y: float, z: float, sep: float, w: float, h: float, eye_col: Color, mats: Array[StandardMaterial3D], angry_deg: float = 14.0) -> void:
+static func _slit_eyes(parent: Node3D, y: float, z: float, sep: float, w: float, h: float, eye_col: Color, mats: Array[StandardMaterial3D], angry_deg: float = 14.0, eye_mats_out: Array[StandardMaterial3D] = []) -> void:
 	var socket_m := _mat(Color(0.03, 0.02, 0.04), 0.95, 0.0)
-	var em := _mat(eye_col, 0.12, 0.0, eye_col, 3.6)
+	var em := _mat(eye_col, 0.12, 0.0, eye_col, 3.2)
+	em.set_meta("is_eye_mat", true)
 	_box(parent, Vector3(sep * 2.4 + w, h * 1.9, 0.05), Vector3(0.0, y, z - 0.015), socket_m, Vector3.ZERO, mats)
 	_box(parent, Vector3(w, h, 0.045), Vector3(-sep, y, z), em, Vector3(0.0, 0.0, -angry_deg), mats)
 	_box(parent, Vector3(w, h, 0.045), Vector3(sep, y, z), em, Vector3(0.0, 0.0, angry_deg), mats)
+	if not eye_mats_out.has(em):
+		eye_mats_out.append(em)
 
 
 ## Ground contact shadow disc so every creature looks firmly grounded under -55deg camera

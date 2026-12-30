@@ -9,7 +9,7 @@ const MonsterEntityScript = preload("res://scripts/gameplay/Monsters/MonsterEnti
 ## and drives projectiles, AoE burst VFX, floating 3D numbers, dropped health/gold orbs, and pack AI.
 
 signal hero_damaged(amount: float, status: String, source_name: String)
-signal monster_slain_reward(gold: int, exp: int, is_boss: bool, buff_id: String, buff_name: String, monster_name: String)
+signal monster_slain_reward(gold: int, exp: int, is_boss: bool, buff_id: String, buff_name: String, monster_name: String, monster_id: String)
 signal announcement_requested(text: String)
 signal orb_picked_up(heal_amount: float, bonus_gold: int)
 
@@ -21,6 +21,7 @@ var zones_data: Array[Dictionary] = []
 var _projectiles: Array[Dictionary] = []
 var _aoe_bursts: Array[Dictionary] = []
 var _slash_arcs: Array[Dictionary] = []
+var _falling_meteors: Array[Dictionary] = []
 var _arena_crystals: Array[Node3D] = []
 var _floating_texts: Array[Dictionary] = []
 var _dropped_orbs: Array[Dictionary] = []
@@ -29,6 +30,16 @@ var _camp_markers: Array[Dictionary] = []
 var _hero_ref: Node3D = null
 var _terrain_body: StaticBody3D = null
 var _bush_clear_list: Array[Dictionary] = []
+var npc_safe_positions: Array[Vector2] = []
+var _region_mask_img: Image = null
+const REGION_COLORS: Array[Color] = [
+	Color(72.0 / 255.0, 110.0 / 255.0, 88.0 / 255.0),
+	Color(64.0 / 255.0, 152.0 / 255.0, 168.0 / 255.0),
+	Color(148.0 / 255.0, 138.0 / 255.0, 120.0 / 255.0),
+	Color(138.0 / 255.0, 66.0 / 255.0, 74.0 / 255.0),
+	Color(178.0 / 255.0, 134.0 / 255.0, 72.0 / 255.0),
+	Color(96.0 / 255.0, 82.0 / 255.0, 128.0 / 255.0),
+]
 
 
 func initialize(controller: Node, hero_node: Node3D, map_root: Node3D) -> void:
@@ -52,21 +63,79 @@ func _spawn_all_zones_deferred() -> void:
 			var bn := bnode as Node3D
 			var br: float = maxf(1.5, float(bn.get_meta("bush_radius", 2.2)))
 			_bush_clear_list.append({"pos": Vector2(bn.global_position.x, bn.global_position.z), "r": br})
+	var mask_tex: Texture2D = ResourceLoader.load("res://assets/maps/map720/region_mask.png") as Texture2D
+	if mask_tex != null:
+		_region_mask_img = mask_tex.get_image()
+	npc_safe_positions.clear()
+	for z in zones_data:
+		if z.has("npc") and (z["npc"] as Dictionary).has("pos"):
+			npc_safe_positions.append((z["npc"] as Dictionary)["pos"] as Vector2)
 	_spawn_all_zones()
+
+
+func _detect_region_at(wx: float, wz: float) -> int:
+	if _region_mask_img == null:
+		return -1
+	var px: int = clampi(int(round(((wx + 360.0) / 720.0) * float(_region_mask_img.get_width() - 1))), 0, _region_mask_img.get_width() - 1)
+	var py: int = clampi(int(round(((wz + 360.0) / 720.0) * float(_region_mask_img.get_height() - 1))), 0, _region_mask_img.get_height() - 1)
+	var c: Color = _region_mask_img.get_pixel(px, py)
+	var best_id: int = 0
+	var best_d: float = 999.0
+	for rid in range(REGION_COLORS.size()):
+		var rc: Color = REGION_COLORS[rid]
+		var d: float = (c.r - rc.r) * (c.r - rc.r) + (c.g - rc.g) * (c.g - rc.g) + (c.b - rc.b) * (c.b - rc.b)
+		if d < best_d:
+			best_d = d
+			best_id = rid
+	return best_id
+
+
+func is_inside_npc_safe_zone(world_pos: Vector3, radius: float) -> bool:
+	var p2 := Vector2(world_pos.x, world_pos.z)
+	var r2: float = radius * radius
+	for np in npc_safe_positions:
+		if p2.distance_squared_to(np) <= r2:
+			return true
+	return false
+
+
+func find_nearest_quest_target(from_pos: Vector3, target_monster_id: String) -> Node3D:
+	var best: Node3D = null
+	var best_d2: float = 1e14
+	var fx: float = from_pos.x
+	var fz: float = from_pos.z
+	for m in all_monsters:
+		if not is_instance_valid(m) or not m.is_alive():
+			continue
+		if str(m.monster_id) != target_monster_id:
+			continue
+		var dx: float = m.global_position.x - fx
+		var dz: float = m.global_position.z - fz
+		var d2: float = dx * dx + dz * dz
+		if d2 < best_d2:
+			best_d2 = d2
+			best = m
+	return best
 
 
 func _spawn_all_zones() -> void:
 	var camp_counter: int = 1
+	var placed_positions: Array[Vector2] = []
 	for z in zones_data:
 		var tier: int = int(z["tier"])
+		var reg_id: int = int(z["region_id"])
 		var theme_col: Color = z["theme_color"] as Color
 		var mobs_cfg: Array = z["mobs"]
-		var camp_anchors: Array = z["camp_anchors"]
+		var mob_by_id: Dictionary = {}
+		for mc in mobs_cfg:
+			var md: Dictionary = mc as Dictionary
+			mob_by_id[str(md["id"])] = md
 
-		# Spawn 2 farm packs per zone (each pack contains all 3 distinct zone monsters: Weak / Medium / Strong)
-		for anchor_v in camp_anchors:
-			var anchor_xz: Vector2 = anchor_v as Vector2
-			var camp_center: Vector3 = _find_open_ground(anchor_xz.x, anchor_xz.y, 1.4, 24.0)
+		var camps_list: Array = z.get("camps", [])
+		for camp_entry in camps_list:
+			var cd: Dictionary = camp_entry as Dictionary
+			var anchor_xz: Vector2 = cd["anchor"] as Vector2
+			var camp_center: Vector3 = _find_open_ground(anchor_xz.x, anchor_xz.y, 1.4, 28.0, reg_id, placed_positions, 0.0)
 			_spawn_camp_props(camp_center, tier, theme_col)
 			_camp_markers.append({
 				"pos": Vector2(camp_center.x, camp_center.z),
@@ -77,13 +146,18 @@ func _spawn_all_zones() -> void:
 			})
 			var cid: int = camp_counter
 			camp_counter += 1
-			for m_idx in range(mobs_cfg.size()):
-				var mcfg: Dictionary = mobs_cfg[m_idx]
-				var ang: float = (float(m_idx) / maxf(1.0, float(mobs_cfg.size()))) * TAU + 0.4
-				var off_r: float = 3.2
+			var spawn_ids: Array = cd["spawns"]
+			for s_idx in range(spawn_ids.size()):
+				var sid: String = str(spawn_ids[s_idx])
+				if not mob_by_id.has(sid):
+					continue
+				var mcfg: Dictionary = mob_by_id[sid]
+				var ang: float = (float(s_idx) / maxf(1.0, float(spawn_ids.size()))) * TAU + 0.35
+				var off_r: float = 3.8
 				var raw_x: float = camp_center.x + cos(ang) * off_r
 				var raw_z: float = camp_center.z + sin(ang) * off_r
-				var mpos: Vector3 = _find_open_ground(raw_x, raw_z, 0.85, 14.0)
+				var mpos: Vector3 = _find_open_ground(raw_x, raw_z, 0.85, 18.0, reg_id, placed_positions, 1.65)
+				placed_positions.append(Vector2(mpos.x, mpos.z))
 				var mob = MonsterEntityScript.new()
 				mob.setup(z, mcfg, mpos, false, cid, self)
 				add_child(mob)
@@ -91,7 +165,8 @@ func _spawn_all_zones() -> void:
 
 		# Spawn the Region Boss at its landmark arena (prefer wide 3.2m clearance for Boss wings/auras)
 		var boss_anchor: Vector2 = z["boss_anchor"] as Vector2
-		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 3.2, 34.0)
+		var boss_pos: Vector3 = _find_open_ground(boss_anchor.x, boss_anchor.y, 3.2, 36.0, reg_id, placed_positions, 3.5)
+		placed_positions.append(Vector2(boss_pos.x, boss_pos.z))
 		_spawn_boss_arena_props(boss_pos, tier, theme_col)
 		var boss_cfg: Dictionary = z["boss"]
 		var boss = MonsterEntityScript.new()
@@ -114,21 +189,43 @@ func _spawn_all_zones() -> void:
 	])
 
 
-func _find_open_ground(wx: float, wz: float, check_radius: float, max_search: float) -> Vector3:
+func _find_open_ground(wx: float, wz: float, check_radius: float, max_search: float, expected_region: int = -1, existing_pts: Array[Vector2] = [], min_sep: float = 0.0) -> Vector3:
 	var w3d := get_world_3d()
 	if w3d == null:
 		return Vector3(wx, 0.0, wz)
 	var space := w3d.direct_space_state
 	var sp := SphereShape3D.new()
 	sp.radius = check_radius
+	var min_sep2: float = min_sep * min_sep
 
-	for ring_i in range(0, int(max_search / 2.0) + 1):
-		var r: float = float(ring_i) * 2.0
-		var steps: int = 1 if ring_i == 0 else 16
+	for ring_i in range(0, int(max_search / 1.8) + 1):
+		var r: float = float(ring_i) * 1.8
+		var steps: int = 1 if ring_i == 0 else 18
 		for s in range(steps):
 			var ang: float = (float(s) / float(steps)) * TAU
 			var cx: float = clampf(wx + cos(ang) * r, -342.0, 342.0)
 			var cz: float = clampf(wz + sin(ang) * r, -342.0, 342.0)
+
+			# Strictly stay inside the matching region_mask biome & outside NPC Safe Outposts (>= 20m)
+			if expected_region >= 0 and _region_mask_img != null:
+				if _detect_region_at(cx, cz) != expected_region:
+					continue
+			var c_xz := Vector2(cx, cz)
+			var near_npc: bool = false
+			for np in npc_safe_positions:
+				if c_xz.distance_squared_to(np) < 400.0: # 20.0m minimum sanctuary clearance
+					near_npc = true
+					break
+			if near_npc:
+				continue
+			if min_sep > 0.01:
+				var crowd: bool = false
+				for ep in existing_pts:
+					if c_xz.distance_squared_to(ep) < min_sep2:
+						crowd = true
+						break
+				if crowd:
+					continue
 
 			# Find terrain surface Y
 			var hy: float = 0.0
@@ -157,11 +254,12 @@ func _find_open_ground(wx: float, wz: float, check_radius: float, max_search: fl
 				var col = h["collider"]
 				if col == _terrain_body or col == _hero_ref:
 					continue
+				if col is Node and (col as Node).is_in_group("farm_monster"):
+					continue
 				blocked = true
 				break
 			if not blocked:
 				var in_bush: bool = false
-				var c_xz := Vector2(cx, cz)
 				for b_entry in _bush_clear_list:
 					var bp: Vector2 = b_entry["pos"] as Vector2
 					var min_clear: float = float(b_entry["r"]) + check_radius + 0.55
@@ -257,7 +355,8 @@ func on_monster_killed(monster: Node3D) -> void:
 		monster.is_boss,
 		monster.boss_buff_id,
 		monster.boss_buff_name,
-		monster.display_name
+		monster.display_name,
+		str(monster.monster_id)
 	)
 	spawn_floating_text(
 		monster.global_position + Vector3(0.0, 2.6, 0.0),
@@ -508,6 +607,84 @@ func _spawn_boss_arena_props(center: Vector3, tier: int, theme_col: Color) -> vo
 
 
 # ==================== VFX, ORBS & FLOATING TEXT ====================
+func spawn_dash_afterimage(world_pos: Vector3, yaw: float) -> void:
+	var ghost := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = 0.34
+	cm.height = 1.55
+	ghost.mesh = cm
+	var mat := _make_unshaded_mat(Color(0.22, 0.94, 1.0), 0.42, 2.6)
+	ghost.material_override = mat
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ghost)
+	ghost.global_position = world_pos + Vector3(0.0, 0.85, 0.0)
+	ghost.rotation = Vector3(deg_to_rad(18.0), yaw, 0.0)
+	_aoe_bursts.append({"node": ghost, "mat": mat, "wmat": null, "life": 0.28, "max_life": 0.28})
+
+
+func spawn_frost_nova_vfx(center: Vector3, radius: float) -> void:
+	var fx := Node3D.new()
+	add_child(fx)
+	fx.global_position = Vector3(center.x, 0.08, center.z)
+	var ice_mat := _make_unshaded_mat(Color(0.26, 0.90, 1.0), 0.82, 3.2)
+	var spike_pm := PrismMesh.new()
+	spike_pm.size = Vector3(0.46, 1.55, 0.46)
+	for k in range(8):
+		var a: float = (float(k) / 8.0) * TAU
+		var sp := MeshInstance3D.new()
+		sp.mesh = spike_pm
+		sp.material_override = ice_mat
+		sp.position = Vector3(cos(a) * radius * 0.72, 0.65, sin(a) * radius * 0.72)
+		sp.rotation_degrees = Vector3(sin(a) * 24.0, rad_to_deg(-a), -cos(a) * 24.0)
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fx.add_child(sp)
+	_aoe_bursts.append({"node": fx, "mat": ice_mat, "wmat": null, "life": 0.52, "max_life": 0.52})
+
+
+func spawn_falling_meteor(target_pt: Vector3, radius: float, damage: float, crit_chance: float, on_impact_cb: Callable = Callable()) -> void:
+	var start_pt := target_pt + Vector3(-5.5, 17.5, -4.5)
+	var m_root := Node3D.new()
+	add_child(m_root)
+	m_root.global_position = start_pt
+
+	var core_mat := _make_unshaded_mat(Color(1.0, 0.44, 0.14), 0.96, 4.0)
+	var aura_mat := _make_unshaded_mat(Color(0.96, 0.22, 0.78), 0.58, 3.2)
+
+	var core := MeshInstance3D.new()
+	var sm := SphereMesh.new(); sm.radius = 0.95; sm.height = 1.90
+	core.mesh = sm; core.material_override = core_mat
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m_root.add_child(core)
+
+	var tail := MeshInstance3D.new()
+	var cm := CylinderMesh.new(); cm.top_radius = 0.15; cm.bottom_radius = 1.15; cm.height = 4.2
+	tail.mesh = cm; tail.material_override = aura_mat
+	tail.position = Vector3(-0.75, 1.85, -0.60)
+	tail.rotation_degrees = Vector3(18.0, 0.0, 22.0)
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m_root.add_child(tail)
+
+	var reticle := MeshInstance3D.new()
+	var rtm := TorusMesh.new(); rtm.inner_radius = radius - 0.16; rtm.outer_radius = radius
+	reticle.mesh = rtm; reticle.material_override = aura_mat
+	reticle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(reticle)
+	reticle.global_position = Vector3(target_pt.x, 0.10, target_pt.z)
+
+	_falling_meteors.append({
+		"node": m_root,
+		"reticle": reticle,
+		"start": start_pt,
+		"target": target_pt,
+		"t": 0.0,
+		"dur": 0.28,
+		"radius": radius,
+		"damage": damage,
+		"crit": crit_chance,
+		"cb": on_impact_cb,
+	})
+
+
 func spawn_slash_arc(world_pos: Vector3, yaw: float, radius: float, color: Color) -> void:
 	var arc := MeshInstance3D.new()
 	var tm := TorusMesh.new()
@@ -699,6 +876,30 @@ func _physics_process(delta: float) -> void:
 			node.queue_free()
 			_projectiles.remove_at(i)
 		i -= 1
+
+	# 1b. Tick Falling 3D Meteors
+	var m_idx: int = _falling_meteors.size() - 1
+	while m_idx >= 0:
+		var fm: Dictionary = _falling_meteors[m_idx]
+		fm["t"] = float(fm["t"]) + delta
+		var p_ratio: float = clampf(float(fm["t"]) / maxf(0.05, float(fm["dur"])), 0.0, 1.0)
+		var mnode: Node3D = fm["node"] as Node3D
+		var ret: Node3D = fm["reticle"] as Node3D
+		if is_instance_valid(mnode):
+			mnode.global_position = (fm["start"] as Vector3).lerp(fm["target"] as Vector3, p_ratio)
+			mnode.rotation.y += delta * 9.0
+		if p_ratio >= 1.0:
+			var tpt: Vector3 = fm["target"] as Vector3
+			var hits: int = apply_hero_damage_in_radius(tpt, float(fm["radius"]), float(fm["damage"]), float(fm["crit"]), "burn", Color(0.98, 0.26, 0.78))
+			var cb: Callable = fm["cb"] as Callable
+			if cb.is_valid():
+				cb.call(hits)
+			if is_instance_valid(mnode):
+				mnode.queue_free()
+			if is_instance_valid(ret):
+				ret.queue_free()
+			_falling_meteors.remove_at(m_idx)
+		m_idx -= 1
 
 	# 2. Tick AoE Bursts
 	var b_idx: int = _aoe_bursts.size() - 1
