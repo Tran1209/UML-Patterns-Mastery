@@ -290,6 +290,11 @@ func tick_effects(delta: float) -> void:
 	if _active_effects.is_empty():
 		if changed:
 			_emit_ui_snapshot()
+		elif _temp_armor_buff_timer > 0.0:
+			_ui_emit_acc += delta
+			if _ui_emit_acc >= 0.12:
+				_ui_emit_acc = 0.0
+				_emit_ui_snapshot()
 		return
 
 	var to_remove: Array[int] = []

@@ -374,14 +374,18 @@ func _execute_skill_effect(slot_idx: int, skill: SkillDataScript, aim_dir: Vecto
 		if skill.self_heal_max_hp_ratio > 0.0:
 			combat_comp.receive_heal(combat_comp.get_max_hp() * skill.self_heal_max_hp_ratio, true)
 
-	# 2. Nếu là kỹ năng lướt/xung kích (Xung Kích của Đấu Sĩ) -> dịch chuyển an toàn bằng move_and_slide()
+	# 2. Nếu là kỹ năng lướt/xung kích (Xung Kích của Đấu Sĩ) -> lưu đúng vị trí xuất phát trước khi lướt!
+	var line_start_pos: Vector3 = hero_pos
 	if skill.dash_distance_m > 0.1 and hero_body != null and skill.hitbox_shape == SkillDataScript.HitboxShape.LINE:
-		var steps: int = 4
+		var steps: int = 8
 		var step_dist: float = skill.dash_distance_m / float(steps)
+		var phy_dt: float = maxf(0.008, hero_body.get_physics_process_delta_time())
 		for _s in range(steps):
-			hero_body.velocity = flat_dir * (step_dist / 0.016)
+			hero_body.velocity = flat_dir * (step_dist / phy_dt)
 			hero_body.move_and_slide()
 		hero_body.velocity = Vector3.ZERO
+		hero_body.global_position.x = clampf(hero_body.global_position.x, -345.0, 345.0)
+		hero_body.global_position.z = clampf(hero_body.global_position.z, -345.0, 345.0)
 		hero_pos = hero_body.global_position
 
 	var enemies: Array = _collect_alive_enemies()
@@ -392,6 +396,7 @@ func _execute_skill_effect(slot_idx: int, skill: SkillDataScript, aim_dir: Vecto
 	match skill.hitbox_shape:
 		SkillDataScript.HitboxShape.SHADOW_STEP:
 			# Ám Ảnh Kích (Sát Thủ): Dịch chuyển an toàn qua vật cản ra đúng sau lưng mục tiêu (kiểm tra Jolt không kẹt tường!)
+			var depart_pos: Vector3 = hero_pos
 			var target_mob: Node3D = _find_best_target_near(aim_point, hero_pos, skill.range_m, enemies)
 			if target_mob != null:
 				var mob_fwd := Vector3(sin(target_mob.rotation.y), 0.0, cos(target_mob.rotation.y))
@@ -410,12 +415,20 @@ func _execute_skill_effect(slot_idx: int, skill: SkillDataScript, aim_dir: Vecto
 				var dir_to_mob := Vector3(target_mob.global_position.x - hero_pos.x, 0.0, target_mob.global_position.z - hero_pos.z)
 				if dir_to_mob.length_squared() > 0.01:
 					flat_dir = dir_to_mob.normalized()
+				if hero_body != null and hero_body.get_node_or_null("HeroVisuals") is Node3D:
+					(hero_body.get_node_or_null("HeroVisuals") as Node3D).rotation.y = atan2(flat_dir.x, flat_dir.z)
 				hits += _hit_enemy_node(target_mob, raw_dmg, dtype, skill.bonus_crit_chance, flat_dir * skill.knockback_force, primary_fx, secondary_fx)
-				vfx_requested.emit("shadow_step", {"pos": target_mob.global_position, "color": skill.accent_color, "radius": 2.4})
+				vfx_requested.emit("shadow_step", {"from_pos": depart_pos, "pos": target_mob.global_position, "color": skill.accent_color, "radius": 2.4})
 			else:
 				if hero_body != null:
-					hero_body.move_and_collide(flat_dir * 5.0)
-				vfx_requested.emit("shadow_step", {"pos": hero_body.global_position if hero_body != null else hero_pos, "color": skill.accent_color, "radius": 2.0})
+					var phy_dt2: float = maxf(0.008, hero_body.get_physics_process_delta_time())
+					for _sb in range(6):
+						hero_body.velocity = flat_dir * ((5.0 / 6.0) / phy_dt2)
+						hero_body.move_and_slide()
+					hero_body.velocity = Vector3.ZERO
+					hero_body.global_position.x = clampf(hero_body.global_position.x, -345.0, 345.0)
+					hero_body.global_position.z = clampf(hero_body.global_position.z, -345.0, 345.0)
+				vfx_requested.emit("shadow_step", {"from_pos": depart_pos, "pos": hero_body.global_position if hero_body != null else hero_pos, "color": skill.accent_color, "radius": 2.0})
 
 		SkillDataScript.HitboxShape.PROJECTILE:
 			vfx_requested.emit("projectile", {
@@ -448,8 +461,9 @@ func _execute_skill_effect(slot_idx: int, skill: SkillDataScript, aim_dir: Vecto
 			vfx_requested.emit("cone", {"pos": hero_pos, "dir": flat_dir, "range": skill.range_m, "color": skill.accent_color})
 
 		SkillDataScript.HitboxShape.LINE:
-			var origin_p: Vector3 = hero_pos - flat_dir * (skill.dash_distance_m if skill.dash_distance_m > 0.1 else 0.0)
-			var total_len: float = maxf(skill.range_m, skill.dash_distance_m + 2.0)
+			var origin_p: Vector3 = line_start_pos
+			var dash_actual: float = Vector2(hero_pos.x - line_start_pos.x, hero_pos.z - line_start_pos.z).length()
+			var total_len: float = maxf(skill.range_m, dash_actual + 2.2) if skill.dash_distance_m > 0.1 else skill.range_m
 			for m in enemies:
 				var rel := Vector3(m.global_position.x - origin_p.x, 0.0, m.global_position.z - origin_p.z)
 				var proj: float = rel.dot(flat_dir)

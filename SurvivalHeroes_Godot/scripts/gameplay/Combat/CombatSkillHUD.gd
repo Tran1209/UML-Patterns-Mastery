@@ -81,8 +81,8 @@ class SkillSlotControl extends Control:
 		var n_col := Color(0.62, 0.65, 0.70) if (is_locked or is_low_mana) else Color(0.92, 0.95, 1.0)
 		draw_string(font, Vector2(2.0, size.y - 6.0), short_name, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4.0, 10, n_col)
 
-		# Phủ tối màu xanh thẫm khi thiếu Mana
-		if is_low_mana and not is_locked and not is_passive:
+		# Phủ tối màu xanh thẫm khi thiếu Mana (chỉ hiện khi kỹ năng không đang hồi chiêu tránh chồng chữ!)
+		if is_low_mana and not is_locked and not is_passive and cd_remaining <= 0.01:
 			draw_rect(rect, Color(0.04, 0.08, 0.22, 0.56), true)
 			draw_string(font, Vector2(0.0, size.y * 0.44), "THIẾU MP", HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color(0.55, 0.78, 1.0))
 
@@ -556,6 +556,8 @@ func _refresh_all_slots() -> void:
 				SkillDataScript.get_slot_hotkey(i), sk.skill_name, int(sk.mana_cost), sk.cooldown,
 				SkillDataScript.get_scaling_label(sk.scaling_stat), sk.multiplier, sk.description
 			]
+			if i == 3 and skill_manager.current_branch == SkillDataScript.JobBranch.NOVICE and lv >= ClassSkillMgrScript.LEVEL_ULTIMATE_AWAKEN:
+				w.tooltip_text = "[T] Chưa chọn nghề!\nBấm [U] để chọn nhánh nghề trước khi mở khóa Ultimate [T]!"
 		w.queue_redraw()
 
 	if _passive_widget != null and skill_manager.passive_skill != null:

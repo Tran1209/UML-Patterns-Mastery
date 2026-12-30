@@ -952,11 +952,13 @@ func _physics_process(delta: float) -> void:
 
 		if bool(p["from_hero"]):
 			var pos: Vector3 = node.global_position
+			var hit_monster: bool = false
 			for m in all_monsters:
 				if not is_instance_valid(m) or not m.is_alive():
 					continue
 				var hit_r: float = 1.65 if m.is_boss else 0.95
 				if Vector2(m.global_position.x - pos.x, m.global_position.z - pos.z).length() <= hit_r:
+					hit_monster = true
 					var exp_r: float = float(p["explode_radius"])
 					if bool(p.get("use_combat_comp", false)):
 						var atk_c: Node = p.get("combat_comp", null)
@@ -982,7 +984,8 @@ func _physics_process(delta: float) -> void:
 							m.apply_debuff("burn", 3.0, float(p["damage"]) * 0.2)
 					remove_me = true
 					break
-			if remove_me and float(p["explode_radius"]) > 0.1 and (hit_wall or float(p["remaining"]) <= 0.0):
+			# Guard `not hit_monster` prevents double AoE damage when hitting a monster & wall on the same frame!
+			if remove_me and not hit_monster and float(p["explode_radius"]) > 0.1 and (hit_wall or float(p["remaining"]) <= 0.0):
 				if bool(p.get("use_combat_comp", false)):
 					_apply_combat_aoe(node.global_position, float(p["explode_radius"]), float(p["damage"]), int(p.get("damage_type", 0)), float(p.get("bonus_crit", 0.0)), p.get("primary_fx", null), p.get("secondary_fx", null), p.get("combat_comp", null), p["color"] as Color)
 				else:
