@@ -18,21 +18,21 @@ uniform float region_warp_meters : hint_range(0.0, 16.0) = 5.5;
 uniform float procedural_normal_strength : hint_range(0.0, 2.0) = 0.85;
 uniform float build_grid_opacity : hint_range(0.0, 1.0) = 0.0;
 uniform float contact_ao_strength : hint_range(0.0, 0.75) = 0.62;
-uniform float ground_max_luminance : hint_range(0.15, 0.60) = 0.34;
-uniform float ground_saturation_scale : hint_range(0.2, 1.2) = 0.62;
+uniform float ground_max_luminance : hint_range(0.15, 0.65) = 0.42;
+uniform float ground_saturation_scale : hint_range(0.2, 1.2) = 0.76;
 
 // Drop-in PBR Texture Slots (automatically enabled when textures are placed in res://assets/textures/terrain720/)
 uniform bool use_ground_pbr = false;
 uniform sampler2D ground_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D ground_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D ground_roughness_tex : hint_roughness_r, filter_linear_mipmap, repeat_enable;
-uniform float ground_uv_scale = 0.085;
+uniform float ground_uv_scale = 0.165;
 
 uniform bool use_grass_pbr = false;
 uniform sampler2D grass_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_roughness_tex : hint_roughness_r, filter_linear_mipmap, repeat_enable;
-uniform float grass_uv_scale = 0.14;
+uniform float grass_uv_scale = 0.22;
 
 uniform bool use_road_pbr = false;
 uniform sampler2D road_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -393,14 +393,17 @@ void fragment() {
 		float dirt_rgh = clamp(mix(0.96, 0.78, dirt_mid * 0.62 + micro_n * 0.38), 0.78, 0.96);
 		if (low_spec_fast_pbr) {
 			dirt_alb = texture(ground_albedo_tex, d_uv).rgb;
+			dirt_nrm = texture(ground_normal_tex, d_uv).rgb;
+			dirt_rgh = texture(ground_roughness_tex, d_uv).r;
 		} else {
 			sample_stochastic_pbr(ground_albedo_tex, ground_normal_tex, ground_roughness_tex, d_uv, pbr_warp, dirt_alb, dirt_nrm, dirt_rgh);
 		}
 
-		// Multi-scale dirt tonal, warm/cool patch, and roughness relief so open ruin_rim clearings read naturally
-		vec3 dirt_tinted = dirt_alb * mix(vec3(1.0), dirt_col * 3.1, 0.40) * mix(0.75, 1.25, dirt_relief);
-		dirt_tinted = mix(dirt_tinted * vec3(0.91, 0.95, 1.03), dirt_tinted * vec3(1.07, 0.99, 0.90), smoothstep(0.24, 0.76, macro_var * 0.60 + dirt_mid * 0.40));
-		float dirt_rough_mod = clamp(mix(dirt_rgh, mix(0.96, 0.78, dirt_mid * 0.62 + micro_n * 0.38), 0.55), 0.78, 0.96);
+		// Dark Avalon damp gravel + moonlit wet puddles (balanced earthy-brown + subtle cool wet sheen)
+		float wet_puddle = smoothstep(0.50, 0.24, macro_var * 0.65 + dirt_mid * 0.35) * smoothstep(0.68, 0.32, dirt_rgh);
+		vec3 dirt_tinted = dirt_alb * 1.48 * mix(vec3(1.0), dirt_col * 2.6, 0.22) * mix(0.80, 1.24, dirt_relief);
+		dirt_tinted = mix(dirt_tinted, dirt_tinted * vec3(0.80, 0.86, 0.96), wet_puddle * 0.45);
+		float dirt_rough_mod = clamp(mix(dirt_rgh, 0.26, wet_puddle * 0.68), 0.24, 0.94);
 
 		if (use_grass_pbr) {
 			vec2 gr_uv = world_xz * grass_uv_scale;
@@ -409,18 +412,20 @@ void fragment() {
 			float gr_rgh = biome_rough;
 			if (low_spec_fast_pbr) {
 				gr_alb = texture(grass_albedo_tex, gr_uv).rgb;
+				gr_nrm = texture(grass_normal_tex, gr_uv).rgb;
+				gr_rgh = texture(grass_roughness_tex, gr_uv).r;
 			} else {
 				sample_stochastic_pbr(grass_albedo_tex, grass_normal_tex, grass_roughness_tex, gr_uv, pbr_warp, gr_alb, gr_nrm, gr_rgh);
 			}
 
-			vec3 grass_tinted = gr_alb * mix(vec3(1.0), grass_col * 3.1, 0.40) * mix(0.84, 1.16, macro_var);
+			vec3 grass_tinted = gr_alb * 1.55 * mix(vec3(1.0), grass_col * 2.8, 0.26) * mix(0.82, 1.18, macro_var);
 			float layout_g = use_layout_mask ? texture(ground_layout_mask, UV).r : 0.28;
-			// Soft organic edge feathering ONLY along the intentional tree/rock/wall grass boundary
-			float g_mask = smoothstep(0.22, 0.78, layout_g + (mid_n - 0.5) * 0.24);
+			// Crisp organic grass-to-gravel transition broken up by pebble micro-noise (no blurry band)
+			float g_mask = smoothstep(0.32, 0.66, layout_g + (mid_n - 0.5) * 0.28 + (micro_n - 0.5) * 0.14);
 
 			ground_col = mix(dirt_tinted, grass_tinted, g_mask);
-			ground_nmap = low_spec_fast_pbr ? vec3(0.5, 0.5, 1.0) : (normalize(mix(dirt_nrm * 2.0 - 1.0, gr_nrm * 2.0 - 1.0, g_mask)) * 0.5 + 0.5);
-			ground_rough = clamp(mix(dirt_rough_mod, gr_rgh, g_mask), 0.78, 0.96);
+			ground_nmap = normalize(mix(dirt_nrm * 2.0 - 1.0, gr_nrm * 2.0 - 1.0, g_mask)) * 0.5 + 0.5;
+			ground_rough = clamp(mix(dirt_rough_mod, clamp(gr_rgh, 0.56, 0.92), g_mask), 0.22, 0.95);
 		} else {
 			ground_col = dirt_tinted;
 			ground_nmap = dirt_nrm;
@@ -453,8 +458,8 @@ void fragment() {
 		vec2 diag_xz = vec2(world_xz.x - world_xz.y, world_xz.x + world_xz.y) * 0.70710678;
 		vec2 r_uv_pbr = diag_xz * road_uv_scale;
 		vec3 r_alb = texture(road_albedo_tex, r_uv_pbr).rgb;
-		vec3 r_nrm = low_spec_fast_pbr ? vec3(0.5, 0.5, 1.0) : texture(road_normal_tex, r_uv_pbr).rgb;
-		float r_rgh = low_spec_fast_pbr ? 0.86 : texture(road_roughness_tex, r_uv_pbr).r;
+		vec3 r_nrm = texture(road_normal_tex, r_uv_pbr).rgb;
+		float r_rgh = texture(road_roughness_tex, r_uv_pbr).r;
 
 		// Identify individual staggered stone slabs (3x5 brick grid in the texture) vs mortar gaps
 		float slab_row = floor(r_uv_pbr.y * 5.0);
@@ -470,13 +475,15 @@ void fragment() {
 		vec3 urban_road_col = mix(slate_col, dirt_col * 1.15, dust_drift * 0.22);
 
 		float wear_field = low_spec_fast_pbr ? macro_oct2 : fbm(world_xz * 0.14 + vec2(3.7, 8.2));
-		float core_road = smoothstep(0.46, 0.85, road);
-		float sparse_cobble = stone_crown * smoothstep(0.48, 0.86, stone_var * 0.55 + wear_field * 0.45) * core_road;
-		vec3 ruin_road_col = mix(road_dirt, road_stone * 0.82, sparse_cobble * 0.55);
+		float core_road = smoothstep(0.42, 0.84, road);
+		float sparse_cobble = stone_crown * smoothstep(0.52, 0.88, stone_var * 0.55 + wear_field * 0.45) * core_road;
+		// Distinct warm damp-earth packed trail center for ruin paths (clear Leading Line like r09_c04 Y-trail)
+		vec3 worn_earth_trail = mix(vec3(0.24, 0.19, 0.15), vec3(0.16, 0.13, 0.11), core_road) * mix(0.84, 1.18, dirt_relief);
+		vec3 ruin_road_col = mix(worn_earth_trail, road_stone * 0.78, sparse_cobble * 0.35);
 
 		road_col = mix(ruin_road_col, urban_road_col, road_paved);
-		road_nmap = mix(vec3(0.5, 0.5, 1.0), r_nrm, road_paved);
-		road_rough = clamp(mix(mix(0.94, 0.82, sparse_cobble), mix(r_rgh, 0.90, dust_drift * 0.30), road_paved), 0.78, 0.96);
+		road_nmap = mix(ground_nmap, r_nrm, road_paved);
+		road_rough = clamp(mix(mix(0.76, 0.46, core_road * 0.7 + micro_n * 0.3), mix(r_rgh * 0.72, 0.82, dust_drift * 0.30), road_paved), 0.36, 0.94);
 
 		// Keep darker slate bricks opaque (only deepest mortar seams reveal packed dirt underneath)
 		float r_lum = dot(r_alb, vec3(0.299, 0.587, 0.114));
@@ -492,8 +499,8 @@ void fragment() {
 		vec3 trail_earth = mix(ground_col, road_dirt, trail_blend * 0.76);
 		ground_col = mix(ground_col, trail_earth, trail_blend * (1.0 - road_paved * 0.62));
 
-		// Raised stone slabs cover urban avenues cleanly while ruin trails show packed dirt + sparse broken cobbles
-		road_factor = mix(1.0, is_stone, road_paved) * slab_keep * trail_blend * mix(0.52, 1.0, road_paved);
+		// Raised stone slabs cover urban avenues cleanly while ruin trails show crisp worn damp-earth paths
+		road_factor = mix(1.0, is_stone, road_paved) * slab_keep * trail_blend * mix(0.78, 1.0, road_paved);
 	} else if (use_road_pbr) {
 		road_factor = 0.0;
 	} else {
@@ -515,7 +522,7 @@ void fragment() {
 	}
 
 	vec3 surface_col = mix(ground_col, road_col, road_factor);
-	float surface_rough = clamp(mix(ground_rough, road_rough, road_factor), 0.78, 0.96);
+	float surface_rough = clamp(mix(ground_rough, road_rough, road_factor), 0.22, 0.96);
 
 	// 4. Dark weathered cliff & plateau rock relief
 	float grad = 0.0;
@@ -546,18 +553,29 @@ void fragment() {
 
 	vec3 cliff_nmap = vec3(0.5, 0.5, 1.0);
 	if (use_cliff_pbr && (!low_spec_fast_pbr || cliff_factor > 0.02)) {
-		vec2 c_uv_pbr = (world_xz + vec2(world_h * 0.5)) * cliff_uv_scale;
-		vec3 c_alb;
-		vec3 c_nrm = vec3(0.5, 0.5, 1.0);
-		float c_rgh = cliff_rough;
-		if (low_spec_fast_pbr) {
-			c_alb = texture(cliff_albedo_tex, c_uv_pbr).rgb;
-		} else {
-			sample_stochastic_pbr(cliff_albedo_tex, cliff_normal_tex, cliff_roughness_tex, c_uv_pbr, pbr_warp, c_alb, c_nrm, c_rgh);
-		}
-		cliff_col = c_alb * mix(0.88, 1.14, smoothstep(0.35, 0.95, h_norm));
+		// True triplanar cliff blending: flat top ledges use world_xz, steep vertical cliff faces use (horiz, height)
+		float tri_top = smoothstep(0.45, 0.82, abs(v_world_normal.y));
+		vec2 c_uv_top = world_xz * (cliff_uv_scale * 1.15);
+		vec2 c_uv_side = vec2(world_xz.x + world_xz.y, world_h * 0.95) * (cliff_uv_scale * 1.25);
+
+		vec3 c_alb_top = texture(cliff_albedo_tex, c_uv_top).rgb;
+		vec3 c_alb_side = texture(cliff_albedo_tex, c_uv_side).rgb;
+		vec3 c_nrm_top = texture(cliff_normal_tex, c_uv_top).rgb;
+		vec3 c_nrm_side = texture(cliff_normal_tex, c_uv_side).rgb;
+		float c_rgh_top = texture(cliff_roughness_tex, c_uv_top).r;
+		float c_rgh_side = texture(cliff_roughness_tex, c_uv_side).r;
+
+		vec3 c_alb = mix(c_alb_side, c_alb_top, tri_top);
+		vec3 c_nrm = normalize(mix(c_nrm_side * 2.0 - 1.0, c_nrm_top * 2.0 - 1.0, tri_top)) * 0.5 + 0.5;
+		float c_rgh = mix(c_rgh_side, c_rgh_top, tri_top);
+
+		// Drape dark mossy turf on flat cliff-top ledges and highlight chiseled vertical faces
+		float moss_cap = tri_top * smoothstep(0.24, 0.68, macro_var * 0.55 + mid_n * 0.45);
+		vec3 moss_cliff_col = vec3(0.13, 0.21, 0.13) * mix(0.80, 1.22, micro_n);
+		cliff_col = c_alb * mix(0.82, 1.18, smoothstep(0.15, 0.92, h_norm));
+		cliff_col = mix(cliff_col, moss_cliff_col, moss_cap * 0.72);
 		cliff_nmap = c_nrm;
-		cliff_rough = clamp(c_rgh, 0.35, 0.98);
+		cliff_rough = clamp(mix(c_rgh, 0.88, moss_cap * 0.55), 0.38, 0.96);
 	}
 
 	// 5. Grounding Contact-AO, cliff-toe darkening & Tier-1 value/saturation hierarchy BEFORE cliff mix
@@ -581,7 +599,8 @@ void fragment() {
 	surface_col = clamp(surface_col, vec3(0.0), vec3(1.0));
 
 	// 6. Procedural screen-space/finite-difference tangent normal map + PBR normal blending
-	vec3 final_nmap = vec3(0.5, 0.5, 1.0);
+	vec3 pbr_nmap = mix(mix(ground_nmap, road_nmap, road_factor), cliff_nmap, cliff_factor);
+	vec3 final_nmap = pbr_nmap;
 	if (!low_spec_fast_pbr) {
 		float combined_relief = mix(mix(ground_height_relief, road_height_relief, road_factor), cliff_height_relief, cliff_factor);
 		// Screen-space derivatives of procedural relief give crisp micro-normals at every zoom distance
@@ -589,7 +608,6 @@ void fragment() {
 		float dr_dy = dFdy(combined_relief);
 		vec3 proc_nmap = normalize(vec3(-dr_dx * 2.4, -dr_dy * 2.4, 1.0)) * 0.5 + 0.5;
 
-		vec3 pbr_nmap = mix(mix(ground_nmap, road_nmap, road_factor), cliff_nmap, cliff_factor);
 		bool any_pbr = (use_ground_pbr && cliff_factor < 0.9) || (use_road_pbr && road_factor > 0.1) || (use_cliff_pbr && cliff_factor > 0.1);
 		final_nmap = any_pbr ? normalize((pbr_nmap * 2.0 - 1.0) + (proc_nmap * 2.0 - 1.0) * 0.35) * 0.5 + 0.5 : proc_nmap;
 	}
@@ -608,8 +626,8 @@ void fragment() {
 
 	ALBEDO = final_albedo;
 	ROUGHNESS = mix(surface_rough, cliff_rough, cliff_factor);
-	METALLIC = 0.02;
-	SPECULAR = 0.38;
+	METALLIC = 0.04;
+	SPECULAR = 0.55;
 	NORMAL_MAP = final_nmap;
-	NORMAL_MAP_DEPTH = low_spec_fast_pbr ? 0.0 : procedural_normal_strength;
+	NORMAL_MAP_DEPTH = low_spec_fast_pbr ? (procedural_normal_strength * 0.95) : (procedural_normal_strength * 1.25);
 }

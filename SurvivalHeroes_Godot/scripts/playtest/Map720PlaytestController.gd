@@ -337,28 +337,140 @@ func _spawn_test_hero() -> void:
 		blade.material_override = blade_mat
 		hero_visual_root.add_child(blade)
 
-	# Crisp MOBA ground selection ring
+	# Dark Avalon Glowing Dual-Layer MOBA Aura Ring + Rising Energy Sparks + Ambient Fireflies
 	hero_ring_mesh = MeshInstance3D.new()
 	hero_ring_mesh.name = "SelectionRing"
 	var ring := TorusMesh.new()
-	ring.inner_radius = 0.74
-	ring.outer_radius = 0.90
-	ring.rings = 24
+	ring.inner_radius = 0.78
+	ring.outer_radius = 0.91
+	ring.rings = 32
 	ring.ring_segments = 8
 	hero_ring_mesh.mesh = ring
-	hero_ring_mesh.position = Vector3(0.0, 0.08, 0.0)
-	hero_ring_mesh.scale = Vector3(1.0, 0.12, 1.0)
+	hero_ring_mesh.position = Vector3(0.0, 0.07, 0.0)
+	hero_ring_mesh.scale = Vector3(1.0, 0.14, 1.0)
 	hero_ring_mat = StandardMaterial3D.new()
-	hero_ring_mat.albedo_color = Color(0.10, 0.92, 1.0, 0.92)
+	hero_ring_mat.albedo_color = Color(0.28, 0.96, 1.0, 0.95)
 	hero_ring_mat.emission_enabled = true
-	hero_ring_mat.emission = Color(0.10, 0.92, 1.0)
-	hero_ring_mat.emission_energy_multiplier = 1.6
+	hero_ring_mat.emission = Color(0.18, 0.94, 1.0)
+	hero_ring_mat.emission_energy_multiplier = 2.6
 	hero_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	hero_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	hero_ring_mat.no_depth_test = true
+	hero_ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	hero_ring_mat.no_depth_test = false
 	hero_ring_mat.render_priority = 4
 	hero_ring_mesh.material_override = hero_ring_mat
 	hero.add_child(hero_ring_mesh)
+
+	# Outer soft secondary halo ring
+	var outer_ring := MeshInstance3D.new()
+	outer_ring.name = "SelectionOuterRing"
+	var oring := TorusMesh.new()
+	oring.inner_radius = 0.96
+	oring.outer_radius = 1.03
+	oring.rings = 32
+	oring.ring_segments = 6
+	outer_ring.mesh = oring
+	outer_ring.position = Vector3(0.0, 0.06, 0.0)
+	outer_ring.scale = Vector3(1.0, 0.10, 1.0)
+	var outer_mat := StandardMaterial3D.new()
+	outer_mat.albedo_color = Color(0.16, 0.78, 1.0, 0.55)
+	outer_mat.emission_enabled = true
+	outer_mat.emission = Color(0.16, 0.85, 1.0)
+	outer_mat.emission_energy_multiplier = 1.8
+	outer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outer_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	outer_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	outer_ring.material_override = outer_mat
+	hero.add_child(outer_ring)
+
+	# Vertical translucent cyan aura curtain rising from the ring (like Hình 1)
+	var aura_wall := MeshInstance3D.new()
+	aura_wall.name = "SelectionAuraCurtain"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.88
+	cyl.bottom_radius = 0.86
+	cyl.height = 0.85
+	cyl.radial_segments = 28
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	aura_wall.mesh = cyl
+	aura_wall.position = Vector3(0.0, 0.48, 0.0)
+	aura_wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var aura_shader := Shader.new()
+	aura_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
+void fragment() {
+	float v = clamp(UV.y, 0.0, 1.0);
+	float fade = pow(v, 1.9);
+	float pulse = 0.86 + 0.14 * sin(TIME * 3.4 + UV.x * 12.566);
+	ALBEDO = vec3(0.20, 0.88, 1.0) * 1.55 * pulse;
+	ALPHA = fade * 0.42;
+}
+"""
+	var aura_mat := ShaderMaterial.new()
+	aura_mat.shader = aura_shader
+	aura_wall.material_override = aura_mat
+	hero.add_child(aura_wall)
+
+	# Rising cyan arcane sparks around hero ring
+	var sparks := CPUParticles3D.new()
+	sparks.name = "AuraRisingSparks"
+	sparks.amount = 16
+	sparks.lifetime = 1.45
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	sparks.emission_ring_radius = 0.86
+	sparks.emission_ring_inner_radius = 0.72
+	sparks.emission_ring_height = 0.15
+	sparks.direction = Vector3(0.0, 1.0, 0.0)
+	sparks.spread = 12.0
+	sparks.gravity = Vector3(0.0, 0.18, 0.0)
+	sparks.initial_velocity_min = 0.45
+	sparks.initial_velocity_max = 0.95
+	var spark_mesh := QuadMesh.new()
+	spark_mesh.size = Vector2(0.09, 0.09)
+	var spark_mat := StandardMaterial3D.new()
+	spark_mat.albedo_color = Color(0.45, 0.98, 1.0, 0.92)
+	spark_mat.emission_enabled = true
+	spark_mat.emission = Color(0.30, 0.95, 1.0)
+	spark_mat.emission_energy_multiplier = 2.6
+	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	spark_mesh.material = spark_mat
+	sparks.mesh = spark_mesh
+	sparks.position = Vector3(0.0, 0.12, 0.0)
+	hero.add_child(sparks)
+
+	# Subtle warm twilight fireflies drifting around the courtyard
+	var fireflies := CPUParticles3D.new()
+	fireflies.name = "AmbientFireflies"
+	fireflies.amount = 26
+	fireflies.lifetime = 4.2
+	fireflies.preprocess = 2.0
+	fireflies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fireflies.emission_box_extents = Vector3(14.0, 2.2, 14.0)
+	fireflies.direction = Vector3(0.0, 1.0, 0.0)
+	fireflies.spread = 180.0
+	fireflies.gravity = Vector3(0.0, 0.04, 0.0)
+	fireflies.initial_velocity_min = 0.12
+	fireflies.initial_velocity_max = 0.35
+	var ff_mesh := QuadMesh.new()
+	ff_mesh.size = Vector2(0.11, 0.11)
+	var ff_mat := StandardMaterial3D.new()
+	ff_mat.albedo_color = Color(1.0, 0.88, 0.42, 0.85)
+	ff_mat.emission_enabled = true
+	ff_mat.emission = Color(1.0, 0.82, 0.32)
+	ff_mat.emission_energy_multiplier = 2.8
+	ff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ff_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	ff_mesh.material = ff_mat
+	fireflies.mesh = ff_mesh
+	fireflies.position = Vector3(0.0, 1.6, 0.0)
+	hero.add_child(fireflies)
 
 
 func _make_hero_mat(albedo: Color, emission_col: Color) -> StandardMaterial3D:

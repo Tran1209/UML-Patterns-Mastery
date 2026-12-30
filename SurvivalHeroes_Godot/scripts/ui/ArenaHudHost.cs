@@ -81,8 +81,8 @@ public partial class ArenaHudHost : Node
 		Node map720 = _playtestController.GetNodeOrNull("Map720");
 		if (map720 != null)
 		{
-			// Mac dinh bat UltraLowPotato (6 meo toi uu may cui dep nghe); nhan F8 de doi Chuẩn / Cao ngay trong tran
-			_runtimeOptimizer.InitializeAndOptimize(map720, GraphicsQualityPreset.UltraLowPotato);
+			// Mac dinh bat LowIntelUhd (Dark Avalon Chuan: Anh trang + bong dai + duoc cong + dat soi uot + co 3D); F8 doi Cao / Sieu Nhe
+			_runtimeOptimizer.InitializeAndOptimize(map720, GraphicsQualityPreset.LowIntelUhd);
 			SyncCameraToOptimizer();
 			GD.Print($"[ArenaHudHost] Applied Map720RuntimeOptimizer ({_runtimeOptimizer.CurrentPreset}, CameraFar={_runtimeOptimizer.RecommendedCameraFar:F0}m) [F8 to cycle]");
 		}
@@ -114,9 +114,9 @@ public partial class ArenaHudHost : Node
 
 		string label = next switch
 		{
-			GraphicsQualityPreset.UltraLowPotato => "Siêu Nhẹ (Máy Cùi Đẹp Nghệ — Fog + BlobShadow + 3D 78%)",
-			GraphicsQualityPreset.LowIntelUhd => "Chuẩn (Intel UHD — Bóng 38m + 3D 100%)",
-			_ => "Cao (Card Rời — Đầy đủ bóng & chi tiết)"
+			GraphicsQualityPreset.UltraLowPotato => "Siêu Nhẹ (Máy Cùi — Tắt bóng động + BlobShadow + 3D 78%)",
+			GraphicsQualityPreset.LowIntelUhd => "Dark Avalon Chuẩn (Ánh trăng + Đuốc cổng + Đất sỏi ướt + Cỏ 3D)",
+			_ => "Dark Avalon Cao (Đầy đủ bóng xa + PBR chi tiết cao)"
 		};
 		GD.Print($"[ArenaHudHost] [F8] Graphics preset -> {label}");
 		_hud?.Telemetry?.AddExternalLog("GRAPHICS", $"Đồ họa [F8]: {label}", Godot3DArena.Core.MatchLogCategory.System, "#FACC15", "⚙");

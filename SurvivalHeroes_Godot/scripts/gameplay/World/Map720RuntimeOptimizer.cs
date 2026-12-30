@@ -77,6 +77,7 @@ namespace SurvivalHeroes.Gameplay.World
         private StandardMaterial3D _blobShadowMat;
         private QuadMesh _blobShadowMesh;
         private readonly List<MeshInstance3D> _managedBlobShadows = new();
+        private DarkAvalonAtmosphere _darkAvalonAtmosphere;
         private bool _initialized;
 
         public override void _EnterTree()
@@ -109,10 +110,21 @@ namespace SurvivalHeroes.Gameplay.World
                 BuildChunkedPropsAndWallsIfNeeded();
                 ApplyStaticShadowCulling();
                 HidePoiLabels();
+                EnsureDarkAvalonAtmosphere();
                 _initialized = true;
             }
 
             SetQualityPreset(preset);
+        }
+
+        private void EnsureDarkAvalonAtmosphere()
+        {
+            if (_darkAvalonAtmosphere == null || !IsInstanceValid(_darkAvalonAtmosphere))
+            {
+                _darkAvalonAtmosphere = new DarkAvalonAtmosphere { Name = "DarkAvalonAtmosphere" };
+                AddChild(_darkAvalonAtmosphere);
+            }
+            _darkAvalonAtmosphere.Initialize(_map720Root);
         }
 
         public void ApplyPreset(GraphicsQualityPreset preset)
@@ -304,9 +316,10 @@ namespace SurvivalHeroes.Gameplay.World
                 }
             }
 
-            // 2c. Trick #4 (4-corner Atmospheric Vignette) & Trick #2 (Blob Shadows)
-            ApplyVignetteOverlay(isPotato);
+            // 2c. Trick #4 (4-corner Atmospheric Vignette), Trick #2 (Blob Shadows) & Dark Avalon Atmosphere
+            ApplyVignetteOverlay(true);
             RefreshBlobShadows(isPotato);
+            _darkAvalonAtmosphere?.ApplyQuality(preset, _directionalLight, _worldEnvironment);
 
             // 3. Building visibility range & low-spec roof/wall shadow budget
             bool buildingLowSpec = isLowOrPotato;
