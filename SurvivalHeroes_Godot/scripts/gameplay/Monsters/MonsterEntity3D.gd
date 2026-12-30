@@ -404,60 +404,26 @@ func alert_to_hero() -> void:
 
 
 func apply_debuff(kind: String, duration: float, dps: float = 0.0) -> void:
-	if not is_alive():
+	if not is_alive() or state == AIState.LEASH_RETURN or combat_component == null:
 		return
 	if kind == "slow":
-		_slow_timer = maxf(_slow_timer, duration)
-		if combat_component != null:
-			combat_component.apply_status_effect(StatusEffectScript.create_slow(0.35, duration))
+		combat_component.apply_status_effect(StatusEffectScript.create_slow(0.35, duration))
 	elif kind == "burn":
-		_burn_timer = maxf(_burn_timer, duration)
-		_burn_dps = maxf(_burn_dps, dps)
-		if combat_component != null:
-			combat_component.apply_status_effect(StatusEffectScript.create_burn(maxf(8.0, dps), duration))
+		combat_component.apply_status_effect(StatusEffectScript.create_burn(maxf(8.0, dps), duration))
+	elif kind == "bleed":
+		combat_component.apply_status_effect(StatusEffectScript.create_bleed(0.035, duration))
 
 
 func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = Vector3.ZERO) -> void:
 	if not is_alive() or state == AIState.LEASH_RETURN:
 		return
+	if combat_component != null:
+		combat_component.receive_damage(maxf(1.0, amount), CombatCompScript.DamageType.PHYSICAL, null, is_crit, false, knockback_dir, true, false)
+		apply_knockback_impulse(knockback_dir)
+		return
 	var dmg: float = maxf(1.0, amount)
 	current_hp = maxf(0.0, current_hp - dmg)
-	if combat_component != null:
-		combat_component.set_current_hp(current_hp)
-	_hit_flash_timer = 0.14
-	_recoil_timer = 0.24 if not is_boss else 0.15
-	_set_hit_flash(true)
-
-	if _camp_manager != null and _camp_manager.has_method("spawn_floating_text"):
-		var txt: String = ("⚡-%d!" % int(round(dmg))) if is_crit else ("-%d" % int(round(dmg)))
-		var col: Color = Color(1.0, 0.86, 0.20) if is_crit else Color(1.0, 0.96, 0.92)
-		_camp_manager.call("spawn_floating_text", global_position + Vector3(0.0, 2.1 * visual_scale, 0.0), txt, col)
-
-	if state == AIState.IDLE_PATROL:
-		state = AIState.AGGRO_CHASE
-		if _camp_manager != null and _camp_manager.has_method("alert_pack"):
-			_camp_manager.call("alert_pack", self, 13.0)
-
-	# Jolt-safe knockback on non-boss mobs (never clips into walls/buildings/rocks)
-	if not is_boss and knockback_dir.length_squared() > 0.01:
-		var kb := knockback_dir.normalized() * 0.42
-		move_and_collide(Vector3(kb.x, 0.0, kb.z))
-		global_position.y = home_pos.y
-
-	# Boss Phase 2 Enrage at <= 40% HP
-	if is_boss and not phase2_enraged and current_hp > 0.0 and current_hp <= max_hp * 0.40:
-		phase2_enraged = true
-		_roar_timer = 0.82
-		_update_boss_ring_color(Color(1.0, 0.14, 0.12))
-		if _camp_manager != null and _camp_manager.has_method("spawn_aoe_burst"):
-			_camp_manager.call("spawn_aoe_burst", global_position + Vector3(0.0, 0.14, 0.0), 6.2, Color(1.0, 0.18, 0.12))
-		if _camp_manager != null and _camp_manager.has_method("spawn_floating_text"):
-			_camp_manager.call("spawn_floating_text", global_position + Vector3(0.0, 3.6 * visual_scale, 0.0), "🔥 CUỒNG NỘ GIAI ĐOẠN 2!", Color(1.0, 0.22, 0.18))
-		if _camp_manager != null and _camp_manager.has_method("notify_announcement"):
-			_camp_manager.call("notify_announcement", "🔥 %s ĐÃ HÓA CUỒNG NỘ (<40%% HP)!" % display_name)
-
 	_refresh_hp_bar()
-
 	if current_hp <= 0.0:
 		_die()
 
@@ -502,6 +468,7 @@ func _respawn() -> void:
 	phase2_enraged = false
 	current_hp = max_hp
 	if combat_component != null:
+		combat_component.god_mode = false
 		combat_component.set_current_hp(max_hp)
 		combat_component.status_manager.clear_all_effects()
 	_slow_timer = 0.0
@@ -685,14 +652,6 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0:
 			_set_hit_flash(false)
-	if _burn_timer > 0.0:
-		_burn_timer -= delta
-		_burn_tick_acc += delta
-		if _burn_tick_acc >= 0.5:
-			_burn_tick_acc -= 0.5
-			take_damage(_burn_dps * 0.5, false, Vector3.ZERO)
-			if not is_alive():
-				return
 
 	# Animate articulated skeletal rig smoothly
 	_animate_rig(delta, hero_node)
@@ -716,9 +675,16 @@ func _physics_process(delta: float) -> void:
 
 		AIState.LEASH_RETURN:
 			current_hp = minf(max_hp, current_hp + max_hp * 0.25 * delta)
+			if combat_component != null:
+				combat_component.god_mode = true
+				combat_component.set_current_hp(current_hp)
 			_refresh_hp_bar()
 			if dist_home <= 1.2:
 				current_hp = max_hp
+				if combat_component != null:
+					combat_component.set_current_hp(max_hp)
+					combat_component.status_manager.clear_all_effects()
+					combat_component.god_mode = false
 				phase2_enraged = false
 				_update_boss_ring_color(theme_color)
 				_refresh_hp_bar()
@@ -759,6 +725,9 @@ func _physics_process(delta: float) -> void:
 				_set_boss_red_eyes(false)
 				_active_skill_name = ""
 				_last_label_hp = -1
+				if combat_component != null:
+					combat_component.status_manager.clear_all_effects()
+					combat_component.god_mode = true
 				_refresh_hp_bar()
 				state = AIState.LEASH_RETURN
 				if _camp_manager.has_method("spawn_floating_text"):

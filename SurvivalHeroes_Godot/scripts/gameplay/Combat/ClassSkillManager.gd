@@ -128,6 +128,17 @@ func get_branch_preview_skills(branch: int) -> Array[SkillDataScript]:
 	return list
 
 
+## Phục hồi nhánh nghề từ file Save mà không bắn thông báo chúc mừng trùng lặp
+func restore_job_branch_silent(branch: int) -> void:
+	var lv: int = get_hero_level()
+	var valid_branch: int = branch if lv >= LEVEL_CLASS_ADVANCE else SkillDataScript.JobBranch.NOVICE
+	valid_branch = clampi(valid_branch, SkillDataScript.JobBranch.NOVICE, SkillDataScript.JobBranch.GUARDIAN)
+	_notified_lv20 = (lv >= LEVEL_CLASS_ADVANCE)
+	_notified_lv50 = (lv >= LEVEL_ULTIMATE_AWAKEN)
+	_equip_branch_skills(valid_branch)
+	class_changed.emit(valid_branch, SkillDataScript.get_branch_display_name(valid_branch), active_skills, passive_skill)
+
+
 ## Chọn 1 trong 4 nhánh nghề khi đạt Level 20 (hoặc cho phép đổi nhánh khi test)
 func select_job_branch(branch: int, bypass_level_check: bool = false) -> bool:
 	if branch == SkillDataScript.JobBranch.NOVICE:
@@ -380,22 +391,28 @@ func _execute_skill_effect(slot_idx: int, skill: SkillDataScript, aim_dir: Vecto
 
 	match skill.hitbox_shape:
 		SkillDataScript.HitboxShape.SHADOW_STEP:
-			# Ám Ảnh Kích (Sát Thủ): Dịch chuyển tức thời ra sau lưng mục tiêu gần con trỏ nhất trong tầm
+			# Ám Ảnh Kích (Sát Thủ): Dịch chuyển an toàn qua vật cản ra đúng sau lưng mục tiêu (kiểm tra Jolt không kẹt tường!)
 			var target_mob: Node3D = _find_best_target_near(aim_point, hero_pos, skill.range_m, enemies)
 			if target_mob != null:
 				var mob_fwd := Vector3(sin(target_mob.rotation.y), 0.0, cos(target_mob.rotation.y))
 				if target_mob.get("_visual_root") != null:
 					var vr: Node3D = target_mob.get("_visual_root") as Node3D
 					mob_fwd = Vector3(sin(vr.rotation.y), 0.0, cos(vr.rotation.y))
-				var behind_pos: Vector3 = target_mob.global_position - mob_fwd.normalized() * 1.85
+				if mob_fwd.length_squared() < 0.01:
+					mob_fwd = flat_dir
+				else:
+					mob_fwd = mob_fwd.normalized()
 				if hero_body != null:
-					var move_vec: Vector3 = Vector3(behind_pos.x - hero_body.global_position.x, 0.0, behind_pos.z - hero_body.global_position.z)
-					hero_body.move_and_collide(move_vec)
+					var land_pos: Vector3 = _find_safe_shadow_step_spot(target_mob.global_position, mob_fwd, hero_pos)
+					hero_body.global_position = land_pos
+					hero_body.velocity = Vector3.ZERO
 					hero_pos = hero_body.global_position
+				var dir_to_mob := Vector3(target_mob.global_position.x - hero_pos.x, 0.0, target_mob.global_position.z - hero_pos.z)
+				if dir_to_mob.length_squared() > 0.01:
+					flat_dir = dir_to_mob.normalized()
 				hits += _hit_enemy_node(target_mob, raw_dmg, dtype, skill.bonus_crit_chance, flat_dir * skill.knockback_force, primary_fx, secondary_fx)
 				vfx_requested.emit("shadow_step", {"pos": target_mob.global_position, "color": skill.accent_color, "radius": 2.4})
 			else:
-				# Không có mục tiêu: lướt ngắn theo hướng chuột
 				if hero_body != null:
 					hero_body.move_and_collide(flat_dir * 5.0)
 				vfx_requested.emit("shadow_step", {"pos": hero_body.global_position if hero_body != null else hero_pos, "color": skill.accent_color, "radius": 2.0})
@@ -505,6 +522,41 @@ func _collect_alive_enemies() -> Array:
 			if is_instance_valid(m) and bool(m.call("is_alive")):
 				out.append(m)
 	return out
+
+
+func _find_safe_shadow_step_spot(mob_pos: Vector3, mob_fwd: Vector3, fallback_pos: Vector3) -> Vector3:
+	if hero_body == null or hero_body.get_world_3d() == null:
+		return mob_pos - mob_fwd * 1.85
+	var space := hero_body.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.48
+	cap.height = 1.65
+	var side := Vector3(-mob_fwd.z, 0.0, mob_fwd.x)
+	var candidates: Array[Vector3] = [
+		mob_pos - mob_fwd * 1.85,
+		mob_pos - (mob_fwd * 1.35 + side * 1.35),
+		mob_pos - (mob_fwd * 1.35 - side * 1.35),
+		mob_pos + mob_fwd * 1.85,
+	]
+	for cand in candidates:
+		var cx: float = clampf(cand.x, -345.0, 345.0)
+		var cz: float = clampf(cand.z, -345.0, 345.0)
+		var q_shape := PhysicsShapeQueryParameters3D.new()
+		q_shape.shape = cap
+		q_shape.collision_mask = 1 # Chỉ kiểm tra tường/nhà/đá tĩnh (Layer 1), bỏ qua thân quái (Layer 2)
+		q_shape.transform = Transform3D(Basis.IDENTITY, Vector3(cx, mob_pos.y + 1.05, cz))
+		q_shape.exclude = [hero_body.get_rid()]
+		var hits: Array[Dictionary] = space.intersect_shape(q_shape, 4)
+		var blocked: bool = false
+		for h in hits:
+			var col_obj = h.get("collider", null)
+			if col_obj is Node and String((col_obj as Node).name) == "Terrain720":
+				continue
+			blocked = true
+			break
+		if not blocked:
+			return Vector3(cx, mob_pos.y + 0.05, cz)
+	return fallback_pos
 
 
 func _find_best_target_near(aim_point: Vector3, hero_pos: Vector3, max_range: float, enemies: Array) -> Node3D:

@@ -12,6 +12,11 @@ const StatSystem = preload("res://scripts/gameplay/Stats/CharacterStatSystem.gd"
 ## Hiển thị lượng tăng của 1 điểm kế tiếp (`get_next_point_gain`) + cảnh báo Soft Cap / Hard Cap,
 ## Nút Xác nhận, Hoàn tác, và Tẩy toàn bộ điểm.
 
+signal allocation_confirmed()
+signal save_requested()
+signal load_requested()
+signal new_game_requested()
+
 var stat_system: StatSystem = null
 
 var _backdrop: ColorRect = null
@@ -53,9 +58,9 @@ func _make_style(bg: Color, border: Color, bw: int = 2, rad: int = 10, pad: int 
 
 
 func _build_ui() -> void:
-	# Nút báo điểm tiềm năng nổi gọn ở góc trái dưới bảng Nhiệm Vụ
+	# Nút báo điểm tiềm năng nổi gọn ở góc trái dưới bảng Nhiệm Vụ (không đè lên nút Nhận Thưởng NV)
 	_open_hud_badge_btn = Button.new()
-	_open_hud_badge_btn.position = Vector2(14.0, 258.0)
+	_open_hud_badge_btn.position = Vector2(14.0, 288.0)
 	_open_hud_badge_btn.custom_minimum_size = Vector2(235.0, 34.0)
 	_open_hud_badge_btn.focus_mode = Control.FOCUS_NONE
 	_open_hud_badge_btn.add_theme_font_size_override("font_size", 12)
@@ -180,15 +185,39 @@ func _build_ui() -> void:
 	_summary_box_lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 0.98))
 	sum_card.add_child(_summary_box_lbl)
 
-	# Thanh nút hành động dưới cùng: Xác nhận / Hoàn tác / Tẩy điểm
+	# Thanh nút hành động dưới cùng: Lưu/Nạp/Tạo mới (trái) + Tẩy điểm/Hoàn tác/Xác nhận (phải)
 	var act_hb := HBoxContainer.new()
-	act_hb.alignment = BoxContainer.ALIGNMENT_END
-	act_hb.add_theme_constant_override("separation", 12)
+	act_hb.add_theme_constant_override("separation", 8)
 	main_vb.add_child(act_hb)
 
+	var save_b := Button.new()
+	save_b.text = "💾 Lưu [F5]"
+	save_b.custom_minimum_size = Vector2(96.0, 38.0)
+	save_b.focus_mode = Control.FOCUS_NONE
+	save_b.pressed.connect(func() -> void: save_requested.emit())
+	act_hb.add_child(save_b)
+
+	var load_b := Button.new()
+	load_b.text = "📂 Nạp [F8]"
+	load_b.custom_minimum_size = Vector2(96.0, 38.0)
+	load_b.focus_mode = Control.FOCUS_NONE
+	load_b.pressed.connect(func() -> void: load_requested.emit())
+	act_hb.add_child(load_b)
+
+	var new_b := Button.new()
+	new_b.text = "🌱 Mới [F10]"
+	new_b.custom_minimum_size = Vector2(102.0, 38.0)
+	new_b.focus_mode = Control.FOCUS_NONE
+	new_b.pressed.connect(func() -> void: new_game_requested.emit())
+	act_hb.add_child(new_b)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	act_hb.add_child(spacer)
+
 	_reset_btn = Button.new()
-	_reset_btn.text = "♻ Tẩy Toàn Bộ Điểm"
-	_reset_btn.custom_minimum_size = Vector2(170.0, 38.0)
+	_reset_btn.text = "♻ Tẩy Điểm"
+	_reset_btn.custom_minimum_size = Vector2(120.0, 38.0)
 	_reset_btn.focus_mode = Control.FOCUS_NONE
 	_reset_btn.pressed.connect(func() -> void:
 		if stat_system != null:
@@ -197,8 +226,8 @@ func _build_ui() -> void:
 	act_hb.add_child(_reset_btn)
 
 	_cancel_btn = Button.new()
-	_cancel_btn.text = "✖ Hoàn Tác Xem Trước"
-	_cancel_btn.custom_minimum_size = Vector2(175.0, 38.0)
+	_cancel_btn.text = "✖ Hoàn Tác"
+	_cancel_btn.custom_minimum_size = Vector2(120.0, 38.0)
 	_cancel_btn.focus_mode = Control.FOCUS_NONE
 	_cancel_btn.pressed.connect(func() -> void:
 		if stat_system != null:
@@ -207,12 +236,12 @@ func _build_ui() -> void:
 	act_hb.add_child(_cancel_btn)
 
 	_confirm_btn = Button.new()
-	_confirm_btn.text = "✔ XÁC NHẬN CỘNG ĐIỂM"
-	_confirm_btn.custom_minimum_size = Vector2(205.0, 38.0)
+	_confirm_btn.text = "✔ XÁC NHẬN CỘNG"
+	_confirm_btn.custom_minimum_size = Vector2(165.0, 38.0)
 	_confirm_btn.focus_mode = Control.FOCUS_NONE
 	_confirm_btn.pressed.connect(func() -> void:
-		if stat_system != null:
-			stat_system.confirm_allocation()
+		if stat_system != null and stat_system.confirm_allocation():
+			allocation_confirmed.emit()
 	)
 	act_hb.add_child(_confirm_btn)
 

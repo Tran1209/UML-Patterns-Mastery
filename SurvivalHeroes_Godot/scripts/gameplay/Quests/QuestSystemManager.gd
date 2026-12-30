@@ -8,6 +8,7 @@ const ZoneCatalogScript = preload("res://scripts/gameplay/Monsters/MonsterZoneCa
 ## Sanctuary Safe-Zone HP Regen, and 3D Golden Quest Guidance Compass Arrow.
 
 signal quest_reward_claimed(exp_amount: int, gold_amount: int, quest_title: String)
+signal quest_state_changed()
 signal announcement_requested(text: String)
 signal test_boost_level_requested(levels: int)
 
@@ -400,7 +401,7 @@ func _build_quest_ui() -> void:
 	tvb.add_child(_tracker_title_lbl)
 
 	_tracker_prog_lbl = Label.new()
-	_tracker_prog_lbl.text = "Hãy lại gần NPC (chấm xanh trên Minimap) hoặc bấm [T] mở Bảng Nhiệm Vụ!"
+	_tracker_prog_lbl.text = "Hãy lại gần NPC (chấm xanh trên Minimap) hoặc bấm [J] mở Bảng Nhiệm Vụ!"
 	_tracker_prog_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tracker_prog_lbl.custom_minimum_size = Vector2(290.0, 0.0)
 	_tracker_prog_lbl.add_theme_font_size_override("font_size", 11)
@@ -415,13 +416,13 @@ func _build_quest_ui() -> void:
 	_tracker_claim_btn.pressed.connect(claim_active_quest_reward)
 	tvb.add_child(_tracker_claim_btn)
 
-	# 2. Bottom-center Proximity NPC Interaction Prompt Button
+	# 2. Bottom-center Proximity NPC Interaction Prompt Button (sits cleanly above Status Strip & Skill Bar)
 	_interact_prompt_btn = Button.new()
 	_interact_prompt_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_interact_prompt_btn.offset_left = -210.0
-	_interact_prompt_btn.offset_right = 210.0
-	_interact_prompt_btn.offset_top = -182.0
-	_interact_prompt_btn.offset_bottom = -146.0
+	_interact_prompt_btn.offset_left = -215.0
+	_interact_prompt_btn.offset_right = 215.0
+	_interact_prompt_btn.offset_top = -256.0
+	_interact_prompt_btn.offset_bottom = -222.0
 	_interact_prompt_btn.focus_mode = Control.FOCUS_NONE
 	_interact_prompt_btn.visible = false
 	_interact_prompt_btn.add_theme_font_size_override("font_size", 13)
@@ -481,7 +482,7 @@ func _build_quest_ui() -> void:
 	hdr_hb.add_child(boost_btn)
 
 	var close_btn := Button.new()
-	close_btn.text = "✖ Đóng [T]"
+	close_btn.text = "✖ Đóng [J]"
 	close_btn.focus_mode = Control.FOCUS_NONE
 	close_btn.add_theme_font_size_override("font_size", 12)
 	close_btn.pressed.connect(close_quest_board)
@@ -640,6 +641,7 @@ func refresh_quest_board_cards() -> void:
 				active_quest.clear()
 				_refresh_tracker_ui()
 				refresh_quest_board_cards()
+				quest_state_changed.emit()
 			)
 		else:
 			abtn.text = "⚔️ Nhận Nhiệm Vụ"
@@ -674,6 +676,7 @@ func accept_quest(q_cfg: Dictionary, zone_tier: int) -> void:
 		str(active_quest["title"]), int(active_quest["count"]), str(active_quest["target_name"])
 	])
 	_refresh_tracker_ui()
+	quest_state_changed.emit()
 
 
 func on_monster_killed(monster_id: String) -> void:
@@ -716,7 +719,7 @@ func _refresh_tracker_ui(dist_text: String = "") -> void:
 		return
 	if active_quest.is_empty():
 		_tracker_title_lbl.text = "📜 NHIỆM VỤ: Chưa nhận"
-		_tracker_prog_lbl.text = "Lại gần NPC Giao Nhiệm Vụ (vòng xanh) hoặc bấm [T] để chọn nhiệm vụ theo Cấp!"
+		_tracker_prog_lbl.text = "Lại gần NPC Giao Nhiệm Vụ (vòng xanh) hoặc bấm [J] để chọn nhiệm vụ theo Cấp!"
 		_tracker_claim_btn.visible = false
 		return
 	var cur: int = int(active_quest["progress"])
@@ -732,6 +735,31 @@ func _refresh_tracker_ui(dist_text: String = "") -> void:
 		var d_suffix: String = ("\n" + dist_text) if not dist_text.is_empty() else ""
 		_tracker_prog_lbl.text = "⚔️ Tiêu diệt %s: %d / %d%s" % [str(active_quest["target_name"]), cur, req, d_suffix]
 		_tracker_claim_btn.visible = false
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"active_quest": active_quest.duplicate(true),
+		"completed_quest_counts": completed_quest_counts.duplicate(true),
+	}
+
+
+func load_from_dict(data: Dictionary) -> void:
+	active_quest.clear()
+	completed_quest_counts.clear()
+	var aq: Variant = data.get("active_quest", {})
+	if aq is Dictionary and (aq as Dictionary).has("id") and (aq as Dictionary).has("count"):
+		var aqd: Dictionary = (aq as Dictionary).duplicate(true)
+		aqd["count"] = maxi(1, int(aqd.get("count", 1)))
+		aqd["progress"] = clampi(int(aqd.get("progress", 0)), 0, int(aqd["count"]))
+		active_quest = aqd
+	var cc: Variant = data.get("completed_quest_counts", {})
+	if cc is Dictionary:
+		for k in (cc as Dictionary).keys():
+			completed_quest_counts[str(k)] = maxi(0, int((cc as Dictionary)[k]))
+	_refresh_tracker_ui()
+	if is_board_open():
+		refresh_quest_board_cards()
 
 
 func get_npc_minimap_markers() -> Array[Dictionary]:

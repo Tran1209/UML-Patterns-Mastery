@@ -261,9 +261,9 @@ func _build_skill_dock_ui() -> void:
 
 
 func _build_milestone_and_class_modal() -> void:
-	# Nút cảnh báo nổi góc trái khi đạt Lv.20 chưa chuyển chức
+	# Nút cảnh báo nổi góc trái khi đạt Lv.20 chưa chuyển chức (nằm gọn dưới nút Bảng Chỉ Số [K])
 	_lv20_alert_btn = Button.new()
-	_lv20_alert_btn.position = Vector2(14.0, 298.0)
+	_lv20_alert_btn.position = Vector2(14.0, 330.0)
 	_lv20_alert_btn.custom_minimum_size = Vector2(260.0, 38.0)
 	_lv20_alert_btn.focus_mode = Control.FOCUS_NONE
 	_lv20_alert_btn.text = "🌟 ĐẠT CẤP 20 — BẤM [U] CHỌN CHUYỂN CHỨC!"

@@ -17,6 +17,7 @@ const COMBAT_COMP_SCRIPT = preload("res://scripts/gameplay/Combat/CombatComponen
 const STATUS_EFFECT_SCRIPT = preload("res://scripts/gameplay/Combat/StatusEffect.gd")
 const CLASS_SKILL_MGR_SCRIPT = preload("res://scripts/gameplay/Combat/ClassSkillManager.gd")
 const COMBAT_SKILL_HUD_SCRIPT = preload("res://scripts/gameplay/Combat/CombatSkillHUD.gd")
+const GAME_SAVE_MGR_SCRIPT = preload("res://scripts/gameplay/Save/GameSaveManager.gd")
 const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
 const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
 const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
@@ -79,6 +80,11 @@ var hero_combat: Node = null
 var skill_manager: Node = null
 var combat_skill_hud: Control = null
 var _hitstop_timer: float = 0.0
+var _hitstop_cd_timer: float = 0.0
+var auto_save_enabled: bool = true
+var _is_loading_save: bool = false
+var save_file_path: String = GAME_SAVE_MGR_SCRIPT.DEFAULT_SAVE_PATH
+var _applied_boss_buffs_map: Dictionary = {}
 var hero_level: int = 1
 var hero_exp: int = 0
 var hero_exp_next: int = 180
@@ -165,6 +171,19 @@ func _ready() -> void:
 		skill_manager.call("set_camp_manager", camp_manager)
 	if hero_combat != null and camp_manager != null:
 		hero_combat.call("set_vfx_world_root", camp_manager)
+	if auto_save_enabled and GAME_SAVE_MGR_SCRIPT.has_save_file(save_file_path):
+		load_game_progress(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if auto_save_enabled:
+			save_game_progress(true)
+
+
+func _exit_tree() -> void:
+	if auto_save_enabled and stat_system != null:
+		save_game_progress(true)
 
 
 func _init_stat_allocation_system() -> void:
@@ -199,6 +218,20 @@ func _build_stat_allocation_hud() -> void:
 	stat_hud = STAT_HUD_SCRIPT.new()
 	stat_hud.name = "StatAllocationHUD"
 	stat_hud.call("setup", stat_system, hud_root)
+	if stat_hud.has_signal("allocation_confirmed"):
+		stat_hud.connect("allocation_confirmed", func() -> void: _auto_save_now())
+	if stat_hud.has_signal("save_requested"):
+		stat_hud.connect("save_requested", func() -> void: save_game_progress(false))
+	if stat_hud.has_signal("load_requested"):
+		stat_hud.connect("load_requested", func() -> void: load_game_progress(true))
+	if stat_hud.has_signal("new_game_requested"):
+		stat_hud.connect("new_game_requested", func() -> void: reset_new_game_progress())
+	if stat_system != null and not stat_system.stats_reset.is_connected(_on_stats_reset_autosave):
+		stat_system.stats_reset.connect(_on_stats_reset_autosave)
+
+
+func _on_stats_reset_autosave(_refunded: int) -> void:
+	_auto_save_now()
 
 
 func _init_combat_and_skills() -> void:
@@ -230,6 +263,10 @@ func _init_combat_and_skills() -> void:
 		if slot_i == 3:
 			trigger_camera_shake(0.38, 0.30)
 	)
+	skill_manager.class_changed.connect(func(_br: int, _bn: String, _ac: Array, _ps: Resource) -> void:
+		_sync_from_stat_system()
+		_auto_save_now()
+	)
 
 	if hud_root != null:
 		combat_skill_hud = COMBAT_SKILL_HUD_SCRIPT.new()
@@ -240,8 +277,9 @@ func _init_combat_and_skills() -> void:
 
 
 func _on_hit_feedback_requested(hitstop_sec: float, shake_strength: float, shake_duration: float) -> void:
-	if hitstop_sec > 0.001:
-		_hitstop_timer = maxf(_hitstop_timer, hitstop_sec)
+	if hitstop_sec > 0.001 and _hitstop_cd_timer <= 0.0:
+		_hitstop_timer = maxf(_hitstop_timer, minf(hitstop_sec, 0.045))
+		_hitstop_cd_timer = 0.16
 	if shake_strength > 0.001:
 		trigger_camera_shake(shake_strength, shake_duration)
 
@@ -369,6 +407,8 @@ func _spawn_monster_camps() -> void:
 	quest_manager.name = "QuestSystemManager"
 	add_child(quest_manager)
 	quest_manager.quest_reward_claimed.connect(_on_quest_reward_claimed)
+	if quest_manager.has_signal("quest_state_changed"):
+		quest_manager.connect("quest_state_changed", func() -> void: _auto_save_now())
 	quest_manager.announcement_requested.connect(_show_announcement)
 	quest_manager.test_boost_level_requested.connect(_boost_hero_levels)
 	quest_manager.initialize(self, hero, camp_manager, hud_root)
@@ -999,7 +1039,7 @@ void fragment() {
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[K] Chỉ Số | [U] Chuyển Chức Lv.20 | [J] Nhiệm Vụ | [F] Máu | [F9] Test"
+	sub_hint.text = "[K] Chỉ Số | [U] Nghề | [J] NV | [F5] Lưu | [F8] Nạp | [F10] Tạo Mới"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
@@ -1249,54 +1289,78 @@ func _on_minimap_gui_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
+func _is_any_modal_open() -> bool:
+	if quest_manager != null and bool(quest_manager.call("is_board_open")):
+		return true
+	if stat_hud != null and bool(stat_hud.call("is_open")):
+		return true
+	if combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open")):
+		return true
+	return false
+
+
+func _close_all_modals(except_name: String = "") -> void:
+	if except_name != "quest" and quest_manager != null and bool(quest_manager.call("is_board_open")):
+		quest_manager.call("close_quest_board")
+	if except_name != "stat" and stat_hud != null and bool(stat_hud.call("is_open")):
+		stat_hud.call("close_panel")
+	if except_name != "class" and combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open")):
+		combat_skill_hud.call("close_class_modal")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo:
+			var modal_open: bool = _is_any_modal_open()
 			match ke.keycode:
 				KEY_1:
-					teleport_to_zone_outpost(0)
+					if not modal_open: teleport_to_zone_outpost(0)
 				KEY_2:
-					teleport_to_zone_outpost(1)
+					if not modal_open: teleport_to_zone_outpost(1)
 				KEY_3:
-					teleport_to_zone_outpost(2)
+					if not modal_open: teleport_to_zone_outpost(2)
 				KEY_4:
-					teleport_to_zone_outpost(3)
+					if not modal_open: teleport_to_zone_outpost(3)
 				KEY_5:
-					teleport_to_zone_outpost(4)
+					if not modal_open: teleport_to_zone_outpost(4)
 				KEY_6:
-					teleport_to_zone_outpost(5)
+					if not modal_open: teleport_to_zone_outpost(5)
 				KEY_SPACE, KEY_SHIFT:
-					trigger_dash()
+					if not modal_open: trigger_dash()
 				KEY_Q:
-					cast_skill_slot(0)
+					if not modal_open: cast_skill_slot(0)
 				KEY_E:
-					cast_skill_slot(1)
+					if not modal_open: cast_skill_slot(1)
 				KEY_R:
-					cast_skill_slot(2)
+					if not modal_open: cast_skill_slot(2)
 				KEY_T:
-					cast_skill_slot(3)
+					if not modal_open: cast_skill_slot(3)
 				KEY_F:
-					use_health_potion()
+					if not modal_open: use_health_potion()
 				KEY_J:
+					_close_all_modals("quest")
 					if quest_manager != null and quest_manager.has_method("toggle_quest_board"):
 						quest_manager.call("toggle_quest_board")
 				KEY_U:
+					_close_all_modals("class")
 					if combat_skill_hud != null and combat_skill_hud.has_method("toggle_class_modal"):
 						combat_skill_hud.call("toggle_class_modal")
 				KEY_K:
+					_close_all_modals("stat")
 					if stat_hud != null and stat_hud.has_method("toggle_panel"):
 						stat_hud.call("toggle_panel")
 				KEY_C:
 					if quest_manager != null and quest_manager.has_method("claim_active_quest_reward"):
 						quest_manager.call("claim_active_quest_reward")
+				KEY_F5:
+					save_game_progress(false)
+				KEY_F8:
+					load_game_progress(true)
+				KEY_F10:
+					reset_new_game_progress()
 				KEY_ESCAPE:
-					if combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open")):
-						combat_skill_hud.call("close_class_modal")
-					elif stat_hud != null and bool(stat_hud.call("is_open")):
-						stat_hud.call("close_panel")
-					elif quest_manager != null and bool(quest_manager.call("is_board_open")):
-						quest_manager.call("close_quest_board")
+					_close_all_modals("")
 				KEY_F9:
 					god_mode = not god_mode
 					if hero_combat != null:
@@ -1633,23 +1697,29 @@ func _on_hero_damaged(amount: float, status: String, source_name: String, source
 func _grant_hero_exp_and_gold(exp_gain: int, gold_gain: int) -> void:
 	var gold_mult: float = 1.5 if active_boss_buffs.has("gilded_greed") else 1.0
 	hero_gold += int(round(float(gold_gain) * gold_mult))
+	if hero_level >= STAT_CONFIG_SCRIPT.MAX_LEVEL:
+		hero_exp = 0
+		return
 	hero_exp += exp_gain
 	var levels_gained: int = 0
 	while hero_exp >= hero_exp_next and hero_level + levels_gained < STAT_CONFIG_SCRIPT.MAX_LEVEL:
 		hero_exp -= hero_exp_next
 		levels_gained += 1
 		var next_lv: int = hero_level + levels_gained
-		hero_exp_next = int(round(180.0 * pow(1.135, float(next_lv - 1))))
+		hero_exp_next = GAME_SAVE_MGR_SCRIPT.compute_exp_for_next_level(next_lv)
+	if hero_level + levels_gained >= STAT_CONFIG_SCRIPT.MAX_LEVEL:
+		hero_exp = 0
 	if levels_gained > 0 and stat_system != null:
 		stat_system.call("level_up", levels_gained)
 		_set_hero_hp_synced(hero_max_hp)
 		hero_mp = hero_max_mp
 		stat_system.current_mp = hero_mp
-		_show_announcement("⭐ LÊN CẤP %d/%d! (+%d Điểm Chỉ Số — Bấm [K] để cộng điểm!)" % [
+		_show_announcement("⭐ LÊN CẤP %d/%d! (+%d Điểm Chỉ Số — Bấm [K] cộng điểm!)" % [
 			hero_level, STAT_CONFIG_SCRIPT.MAX_LEVEL, levels_gained * STAT_CONFIG_SCRIPT.POINTS_PER_LEVEL
 		])
 		if camp_manager != null and hero != null:
 			camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 3.2, Color(1.0, 0.86, 0.24))
+		_auto_save_now()
 
 
 func _boost_hero_levels(count: int) -> void:
@@ -1658,10 +1728,11 @@ func _boost_hero_levels(count: int) -> void:
 	var gained: int = int(stat_system.call("level_up", count))
 	if gained > 0:
 		hero_exp = 0
-		hero_exp_next = int(round(180.0 * pow(1.135, float(hero_level - 1))))
+		hero_exp_next = GAME_SAVE_MGR_SCRIPT.compute_exp_for_next_level(hero_level)
 		_set_hero_hp_synced(hero_max_hp)
 		hero_mp = hero_max_mp
 		stat_system.current_mp = hero_mp
+		_auto_save_now()
 	_show_announcement("⚡ Đã lên Cấp %d/%d! (Điểm chưa cộng: %d — Bấm [K] mở Bảng Chỉ Số)" % [
 		hero_level, STAT_CONFIG_SCRIPT.MAX_LEVEL, int(stat_system.available_points)
 	])
@@ -1673,6 +1744,72 @@ func _on_quest_reward_claimed(exp_amount: int, gold_amount: int, quest_title: St
 		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.7, 0.0), "🏆 +%d EXP  +%d Vàng!" % [exp_amount, gold_amount], Color(0.35, 1.0, 0.62))
 		camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 3.6, Color(0.28, 1.0, 0.58))
 	_show_announcement("🏆 HOÀN TẤT '%s'! Nhận +%d EXP, +%d Vàng (Hiện tại: Lv.%d)" % [quest_title, exp_amount, gold_amount, hero_level])
+	_auto_save_now()
+
+
+func _apply_boss_buff_effect_once(buff_id: String) -> void:
+	if buff_id.is_empty() or _applied_boss_buffs_map.has(buff_id):
+		return
+	_applied_boss_buffs_map[buff_id] = true
+	if not active_boss_buffs.has(buff_id):
+		active_boss_buffs.append(buff_id)
+	if stat_system != null:
+		var bl = stat_system.bonus_layer
+		match buff_id:
+			"ash_soul":
+				bl.add_percent("phys_dmg", 0.15)
+				bl.add_percent("magic_dmg", 0.15)
+				bl.add_percent("move_speed", 0.10)
+			"warden_plate":
+				bl.add_flat("max_hp", 350.0)
+				bl.add_flat("armor", 60.0)
+			"gilded_greed":
+				bl.add_percent("phys_dmg", 0.25)
+				bl.add_percent("magic_dmg", 0.25)
+			"ancient_dragon":
+				bl.add_flat("max_hp", 500.0)
+				bl.add_percent("phys_dmg", 0.30)
+				bl.add_percent("magic_dmg", 0.30)
+			"crimson_pact":
+				if hero_combat != null:
+					hero_combat.set("lifesteal_ratio", float(hero_combat.get("lifesteal_ratio")) + 0.20)
+			"lich_eclipse":
+				bl.add_flat("max_hp", 600.0)
+				bl.add_percent("phys_dmg", 0.40)
+				bl.add_percent("magic_dmg", 0.40)
+		stat_system.call("recalculate_stats", true)
+
+
+func _clear_all_boss_buff_effects() -> void:
+	for buff_id in _applied_boss_buffs_map.keys():
+		if stat_system != null:
+			var bl = stat_system.bonus_layer
+			match str(buff_id):
+				"ash_soul":
+					bl.add_percent("phys_dmg", -0.15)
+					bl.add_percent("magic_dmg", -0.15)
+					bl.add_percent("move_speed", -0.10)
+				"warden_plate":
+					bl.add_flat("max_hp", -350.0)
+					bl.add_flat("armor", -60.0)
+				"gilded_greed":
+					bl.add_percent("phys_dmg", -0.25)
+					bl.add_percent("magic_dmg", -0.25)
+				"ancient_dragon":
+					bl.add_flat("max_hp", -500.0)
+					bl.add_percent("phys_dmg", -0.30)
+					bl.add_percent("magic_dmg", -0.30)
+				"crimson_pact":
+					if hero_combat != null:
+						hero_combat.set("lifesteal_ratio", maxf(0.0, float(hero_combat.get("lifesteal_ratio")) - 0.20))
+				"lich_eclipse":
+					bl.add_flat("max_hp", -600.0)
+					bl.add_percent("phys_dmg", -0.40)
+					bl.add_percent("magic_dmg", -0.40)
+	_applied_boss_buffs_map.clear()
+	active_boss_buffs.clear()
+	if stat_system != null:
+		stat_system.call("recalculate_stats", false)
 
 
 func _on_monster_slain_reward(gold: int, exp_gain: int, is_boss: bool, buff_id: String, buff_name: String, _mname: String, monster_id: String = "") -> void:
@@ -1680,27 +1817,142 @@ func _on_monster_slain_reward(gold: int, exp_gain: int, is_boss: bool, buff_id: 
 	_grant_hero_exp_and_gold(exp_gain, gold)
 	if quest_manager != null and not monster_id.is_empty():
 		quest_manager.call("on_monster_killed", monster_id)
-	if is_boss and not buff_id.is_empty() and not active_boss_buffs.has(buff_id):
-		active_boss_buffs.append(buff_id)
-		if stat_system != null:
-			var bl = stat_system.bonus_layer
-			if buff_id == "ash_soul":
-				bl.add_percent("phys_dmg", 0.15)
-				bl.add_percent("magic_dmg", 0.15)
-				bl.add_percent("move_speed", 0.10)
-			elif buff_id == "warden_plate":
-				bl.add_flat("max_hp", 350.0)
-				bl.add_flat("armor", 60.0)
-			elif buff_id == "ancient_dragon":
-				bl.add_flat("max_hp", 500.0)
-				bl.add_percent("phys_dmg", 0.30)
-				bl.add_percent("magic_dmg", 0.30)
-			elif buff_id == "lich_eclipse":
-				bl.add_flat("max_hp", 600.0)
-				bl.add_percent("phys_dmg", 0.40)
-				bl.add_percent("magic_dmg", 0.40)
-			stat_system.call("recalculate_stats", true)
-		_show_announcement("🏆 NHẬN BÙA BOSS: %s" % buff_name)
+	if is_boss:
+		if not buff_id.is_empty() and not _applied_boss_buffs_map.has(buff_id):
+			_apply_boss_buff_effect_once(buff_id)
+			_show_announcement("🏆 NHẬN BÙA BOSS: %s" % buff_name)
+		_auto_save_now()
+
+
+# ==================== SAVE / LOAD / NEW GAME PERSISTENCE ====================
+func _auto_save_now() -> void:
+	if auto_save_enabled and not _is_loading_save:
+		save_game_progress(true)
+
+
+func save_game_progress(silent: bool = false) -> bool:
+	if stat_system == null:
+		return false
+	var branch_id: int = int(skill_manager.get("current_branch")) if skill_manager != null else 0
+	var hp_rat: float = clampf(hero_hp / maxf(1.0, hero_max_hp), 0.20, 1.0)
+	var mp_rat: float = clampf(hero_mp / maxf(1.0, hero_max_mp), 0.20, 1.0)
+	var px: float = PRESET_POIS[0]["pos"].x
+	var pz: float = PRESET_POIS[0]["pos"].y
+	if hero != null and is_instance_valid(hero):
+		px = hero.global_position.x if hero.is_inside_tree() else hero.position.x
+		pz = hero.global_position.z if hero.is_inside_tree() else hero.position.z
+	var hero_prog: Dictionary = {
+		"exp": hero_exp,
+		"gold": hero_gold,
+		"kills": hero_kills,
+		"job_branch": branch_id,
+		"pos_x": px,
+		"pos_z": pz,
+		"hp_ratio": hp_rat,
+		"mp_ratio": mp_rat,
+	}
+	var q_dict: Dictionary = quest_manager.call("to_save_dict") if (quest_manager != null and quest_manager.has_method("to_save_dict")) else {}
+	var ok: bool = GAME_SAVE_MGR_SCRIPT.save_to_disk(stat_system, hero_prog, active_boss_buffs, q_dict, save_file_path)
+	if not silent:
+		if ok:
+			_show_announcement("💾 ĐÃ LƯU GAME THÀNH CÔNG! (Lv.%d · %d Vàng · Bấm [F8] để nạp lại)" % [hero_level, hero_gold])
+		else:
+			_show_announcement("⚠️ Không thể ghi file Save!")
+	return ok
+
+
+func load_game_progress(announce_on_missing: bool = true) -> bool:
+	if stat_system == null:
+		return false
+	var res: Dictionary = GAME_SAVE_MGR_SCRIPT.load_from_disk(save_file_path, true)
+	if not bool(res.get("ok", false)):
+		var reason: String = str(res.get("reason", ""))
+		if reason == "checksum_mismatch":
+			_show_announcement("🛡️ Phát hiện file Save bị chỉnh sửa trái phép — đã từ chối nạp để chống hack!")
+		elif announce_on_missing:
+			_show_announcement("📂 Chưa có file Save! Hãy bấm [F5] để lưu tiến trình.")
+		return false
+
+	var payload: Dictionary = res["payload"] as Dictionary
+	_is_loading_save = true
+	_close_all_modals("")
+	if hero_combat != null and hero_combat.get("status_manager") != null:
+		hero_combat.get("status_manager").call("clear_all_effects")
+	_clear_all_boss_buff_effects()
+	if skill_manager != null:
+		skill_manager.call("restore_job_branch_silent", 0)
+
+	# 1. Nạp lại chỉ số gốc & tự tính lại FinalStats chống hack
+	var stats_dict: Dictionary = payload.get("stats", {}) as Dictionary
+	stat_system.call("load_from_dict", stats_dict)
+	_sync_from_stat_system()
+
+	# 2. Phục hồi nhánh nghề Chuyển chức Lv.20+
+	var prog: Dictionary = payload.get("progression", {}) as Dictionary
+	var saved_branch: int = int(prog.get("job_branch", 0))
+	if skill_manager != null:
+		skill_manager.call("restore_job_branch_silent", saved_branch)
+
+	# 3. Phục hồi các Bùa Boss đã chinh phục (không bao giờ cộng trùng)
+	var buffs_arr: Array = payload.get("boss_buffs", []) as Array
+	for b in buffs_arr:
+		_apply_boss_buff_effect_once(str(b))
+
+	# 4. Phục hồi EXP, Vàng, Hạ gục, Nhiệm vụ & Vị trí an toàn
+	hero_exp_next = GAME_SAVE_MGR_SCRIPT.compute_exp_for_next_level(hero_level)
+	hero_exp = 0 if hero_level >= STAT_CONFIG_SCRIPT.MAX_LEVEL else clampi(int(prog.get("exp", 0)), 0, maxi(0, hero_exp_next - 1))
+	hero_gold = maxi(0, int(prog.get("gold", 0)))
+	hero_kills = maxi(0, int(prog.get("kills", 0)))
+	hero_dead = false
+
+	_sync_from_stat_system()
+	var hp_r: float = clampf(float(prog.get("hp_ratio", 1.0)), 0.25, 1.0)
+	var mp_r: float = clampf(float(prog.get("mp_ratio", 1.0)), 0.25, 1.0)
+	_set_hero_hp_synced(hero_max_hp * hp_r)
+	hero_mp = hero_max_mp * mp_r
+	stat_system.current_mp = hero_mp
+
+	if quest_manager != null and quest_manager.has_method("load_from_dict"):
+		quest_manager.call("load_from_dict", payload.get("quests", {}) as Dictionary)
+
+	if hero != null and prog.has("pos_x") and prog.has("pos_z"):
+		teleport_hero_to(Vector2(float(prog["pos_x"]), float(prog["pos_z"])))
+
+	_is_loading_save = false
+	_show_announcement("💾 ĐÃ NẠP TIẾN TRÌNH: Cấp %d/80 · %d Vàng! ([F5] Lưu · [F10] Tạo Mới)" % [hero_level, hero_gold])
+	return true
+
+
+func reset_new_game_progress() -> void:
+	_is_loading_save = true
+	_close_all_modals("")
+	GAME_SAVE_MGR_SCRIPT.delete_save_file(save_file_path)
+	if hero_combat != null and hero_combat.get("status_manager") != null:
+		hero_combat.get("status_manager").call("clear_all_effects")
+	_clear_all_boss_buff_effects()
+	if skill_manager != null:
+		skill_manager.call("restore_job_branch_silent", 0)
+	if stat_system != null:
+		stat_system.call("set_level_for_simulation", 1)
+	if skill_manager != null:
+		skill_manager.set("_notified_lv20", false)
+		skill_manager.set("_notified_lv50", false)
+		skill_manager.call("_equip_branch_skills", 0)
+	hero_exp = 0
+	hero_exp_next = GAME_SAVE_MGR_SCRIPT.compute_exp_for_next_level(1)
+	hero_gold = 0
+	hero_kills = 0
+	hero_dead = false
+	_sync_from_stat_system()
+	_set_hero_hp_synced(hero_max_hp)
+	hero_mp = hero_max_mp
+	if stat_system != null:
+		stat_system.current_mp = hero_mp
+	if quest_manager != null and quest_manager.has_method("load_from_dict"):
+		quest_manager.call("load_from_dict", {})
+	teleport_hero_to(PRESET_POIS[0]["pos"])
+	_is_loading_save = false
+	_show_announcement("🌱 ĐÃ TẠO MỚI NHÂN VẬT VỀ CẤP 1 (TÂN THỦ)!")
 
 
 func _on_orb_picked_up(heal_amount: float, bonus_gold: int) -> void:
@@ -1810,6 +2062,8 @@ func _read_wasd_dir() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if hero == null:
 		return
+	if _hitstop_cd_timer > 0.0:
+		_hitstop_cd_timer = maxf(0.0, _hitstop_cd_timer - delta)
 	# Hitstop ngắn (0.04s) tạo độ đầm tay khi đánh trúng mạnh / Chí mạng
 	if _hitstop_timer > 0.0:
 		_hitstop_timer = maxf(0.0, _hitstop_timer - delta)
@@ -1854,6 +2108,10 @@ func _physics_process(delta: float) -> void:
 		hero_respawn_timer -= delta
 		if hero_respawn_timer <= 0.0:
 			hero_dead = false
+			if hero_combat != null:
+				if hero_combat.get("status_manager") != null:
+					hero_combat.get("status_manager").call("clear_all_effects")
+				hero_combat.call("grant_iframes", 1.5) # Bảo hộ hồi sinh 1.5s
 			_set_hero_hp_synced(hero_max_hp)
 			hero_mp = hero_max_mp
 			if stat_system != null:
@@ -2142,11 +2400,12 @@ func _update_hud() -> void:
 		var fs_arm: int = int(round(float(stat_system.final_stats.armor))) if stat_system != null else 10
 		var pts_avail: int = int(stat_system.available_points) if stat_system != null else 0
 		var pts_tag: String = (" | ✨ +%d Điểm [K]" % pts_avail) if pts_avail > 0 else ""
-		combat_stats_label.text = "Lv.%d/80 | Vật lý: %d | Phép: %d | Giáp: %d | Vàng: %d | EXP: %d/%d%s" % [
+		var exp_txt: String = "MAX" if hero_level >= STAT_CONFIG_SCRIPT.MAX_LEVEL else ("%d/%d" % [hero_exp, hero_exp_next])
+		combat_stats_label.text = "Lv.%d/80 | Vật lý: %d | Phép: %d | Giáp: %d | Vàng: %d | EXP: %s%s" % [
 			hero_level,
 			int(round(float(stat_system.final_stats.physical_damage))) if stat_system != null else 15,
 			int(round(float(stat_system.final_stats.magic_damage))) if stat_system != null else 15,
-			fs_arm, hero_gold, hero_exp, hero_exp_next, pts_tag
+			fs_arm, hero_gold, exp_txt, pts_tag
 		]
 	if combat_skills_label != null:
 		var f_s: String = "OK" if cd_f <= 0.05 else ("%.1fs" % cd_f)
