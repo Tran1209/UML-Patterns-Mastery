@@ -13,6 +13,10 @@ const HERO_ANIMATOR_SCRIPT = preload("res://scripts/gameplay/Hero/HeroAnimator3D
 const STAT_CONFIG_SCRIPT = preload("res://scripts/gameplay/Stats/StatConfig.gd")
 const STAT_SYSTEM_SCRIPT = preload("res://scripts/gameplay/Stats/CharacterStatSystem.gd")
 const STAT_HUD_SCRIPT = preload("res://scripts/gameplay/Stats/StatAllocationHUD.gd")
+const COMBAT_COMP_SCRIPT = preload("res://scripts/gameplay/Combat/CombatComponent.gd")
+const STATUS_EFFECT_SCRIPT = preload("res://scripts/gameplay/Combat/StatusEffect.gd")
+const CLASS_SKILL_MGR_SCRIPT = preload("res://scripts/gameplay/Combat/ClassSkillManager.gd")
+const COMBAT_SKILL_HUD_SCRIPT = preload("res://scripts/gameplay/Combat/CombatSkillHUD.gd")
 const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
 const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
 const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
@@ -21,9 +25,10 @@ const HALF_WORLD_M := 360.0
 
 const WALK_SPEED := 7.6
 const SPRINT_SPEED := 15.0
-const DASH_SPEED := 42.0
-const DASH_DURATION := 0.16
-const DASH_COOLDOWN := 0.90
+const DASH_SPEED := 36.0
+const DASH_DURATION := 0.20
+const DASH_COOLDOWN := 3.00
+const DASH_IFRAME_DURATION := 0.35
 const CAM_PITCH_DEG := -55.0
 const CAM_Z_RATIO := 15.0 / 22.0 # Exact ArenaGameManager offset ratio (0, +22, +15)
 
@@ -70,6 +75,10 @@ var quest_manager: Node3D = null
 var hero_animator: Node3D = null
 var stat_system: RefCounted = null
 var stat_hud: Control = null
+var hero_combat: Node = null
+var skill_manager: Node = null
+var combat_skill_hud: Control = null
+var _hitstop_timer: float = 0.0
 var hero_level: int = 1
 var hero_exp: int = 0
 var hero_exp_next: int = 180
@@ -149,8 +158,13 @@ func _ready() -> void:
 	_spawn_click_marker()
 	_build_hud()
 	_build_stat_allocation_hud()
+	_init_combat_and_skills()
 	teleport_hero_to(PRESET_POIS[0]["pos"])
 	_spawn_monster_camps()
+	if skill_manager != null and camp_manager != null:
+		skill_manager.call("set_camp_manager", camp_manager)
+	if hero_combat != null and camp_manager != null:
+		hero_combat.call("set_vfx_world_root", camp_manager)
 
 
 func _init_stat_allocation_system() -> void:
@@ -185,6 +199,160 @@ func _build_stat_allocation_hud() -> void:
 	stat_hud = STAT_HUD_SCRIPT.new()
 	stat_hud.name = "StatAllocationHUD"
 	stat_hud.call("setup", stat_system, hud_root)
+
+
+func _init_combat_and_skills() -> void:
+	if hero == null or stat_system == null:
+		return
+	hero_combat = COMBAT_COMP_SCRIPT.new()
+	hero_combat.name = "CombatComponent"
+	hero.add_child(hero_combat)
+	hero_combat.call("setup_for_player", hero, stat_system, self)
+	hero_combat.combo_hit_triggered.connect(_on_hero_combo_hit_triggered)
+	hero_combat.hit_feedback_requested.connect(_on_hit_feedback_requested)
+	hero_combat.stun_state_changed.connect(_on_hero_stun_changed)
+	hero_combat.died.connect(_on_hero_combat_died)
+
+	skill_manager = CLASS_SKILL_MGR_SCRIPT.new()
+	skill_manager.name = "ClassSkillManager"
+	hero.add_child(skill_manager)
+	skill_manager.call("initialize", hero, stat_system, hero_combat, camp_manager)
+	skill_manager.vfx_requested.connect(_on_skill_vfx_requested)
+	skill_manager.skill_cast_failed.connect(func(_slot: int, msg: String) -> void:
+		if not msg.is_empty() and msg != "cooldown":
+			_show_announcement(msg)
+	)
+	skill_manager.skill_cast_succeeded.connect(func(slot_i: int, sk: Resource, _hits: int) -> void:
+		if hero_animator != null:
+			var tags: Array[String] = ["q", "e", "r", "r"]
+			hero_animator.call("trigger_release_motion", tags[clampi(slot_i, 0, 3)], sk.get("accent_color"))
+		_hero_cast_anim_timer = 0.28
+		if slot_i == 3:
+			trigger_camera_shake(0.38, 0.30)
+	)
+
+	if hud_root != null:
+		combat_skill_hud = COMBAT_SKILL_HUD_SCRIPT.new()
+		combat_skill_hud.name = "CombatSkillHUD"
+		combat_skill_hud.call("setup", skill_manager, hero_combat, stat_system, hud_root)
+		combat_skill_hud.skill_slot_clicked.connect(cast_skill_slot)
+		combat_skill_hud.dash_slot_clicked.connect(trigger_dash)
+
+
+func _on_hit_feedback_requested(hitstop_sec: float, shake_strength: float, shake_duration: float) -> void:
+	if hitstop_sec > 0.001:
+		_hitstop_timer = maxf(_hitstop_timer, hitstop_sec)
+	if shake_strength > 0.001:
+		trigger_camera_shake(shake_strength, shake_duration)
+
+
+func _on_hero_stun_changed(stunned: bool) -> void:
+	if stunned:
+		has_move_target = false
+		_cancel_hero_cast()
+		_show_announcement("💫 Bạn bị CHOÁNG!")
+
+
+func _on_hero_combat_died(killer: Node) -> void:
+	if hero_dead:
+		return
+	hero_dead = true
+	hero_respawn_timer = 3.5
+	has_move_target = false
+	_cancel_hero_cast()
+	var kname: String = str(killer.get("entity_name")) if (killer != null and is_instance_valid(killer)) else "Quái vật"
+	_show_announcement("💀 Bạn bị hạ gục bởi %s! Hồi sinh sau 3.5s..." % kname)
+
+
+func _on_hero_combo_hit_triggered(step: int, mult: float, knockback: float) -> void:
+	if hero_dead or camp_manager == null or hero_combat == null:
+		return
+	_lmb_combo_step = step
+	_hero_cast_anim_timer = 0.22
+	var aim: Dictionary = _get_aim_dir_and_point()
+	var dir: Vector3 = aim["dir"] as Vector3
+	var is_finisher: bool = (step == 3)
+	var base_str: float = float(stat_system.final_stats.physical_damage) if stat_system != null else hero_base_atk
+	var raw_dmg: float = base_str * mult * (10.0 if god_mode else 1.0)
+	var b_col: Color = Color(1.0, 0.84, 0.28) if is_finisher else Color(0.32, 0.92, 1.0)
+
+	# Đòn cận chiến hình nón trước mặt + tia năng lượng ngắn theo combo 3 nhịp (100% / 110% / 140% STR + Knockback)
+	var hit_any: bool = false
+	if camp_manager.get("all_monsters") is Array:
+		var cos_cone: float = cos(deg_to_rad(60.0))
+		for m in (camp_manager.get("all_monsters") as Array):
+			if not is_instance_valid(m) or not bool(m.call("is_alive")):
+				continue
+			var to_m := Vector3(m.global_position.x - hero.global_position.x, 0.0, m.global_position.z - hero.global_position.z)
+			var dist: float = to_m.length()
+			var pad: float = 1.65 if bool(m.get("is_boss")) else 0.85
+			if dist <= (4.8 if is_finisher else 3.8) + pad:
+				if dist <= 1.4 or to_m.normalized().dot(dir) >= cos_cone:
+					var ec: Node = m.call("get_combat_component") if m.has_method("get_combat_component") else null
+					if ec != null:
+						hero_combat.call("deal_damage_to", ec, raw_dmg, COMBAT_COMP_SCRIPT.DamageType.PHYSICAL, true, 0.0, dir * knockback)
+						if is_finisher and m.has_method("apply_knockback_impulse"):
+							m.call("apply_knockback_impulse", dir * knockback)
+						hit_any = true
+	camp_manager.call("spawn_slash_arc", hero.global_position + dir * 1.4 + Vector3(0.0, 1.1, 0.0), atan2(dir.x, dir.z), 2.4 if is_finisher else 1.7, b_col)
+	if not hit_any:
+		# Nếu đứng xa, phóng thêm đạn năng lượng dùng đúng Damage Pipeline CombatComponent!
+		camp_manager.call("spawn_skill_projectile", {
+			"origin": hero.global_position + Vector3(0.0, 1.15, 0.0),
+			"dir": dir,
+			"speed": 28.0,
+			"max_dist": 16.0,
+			"damage": raw_dmg,
+			"damage_type": COMBAT_COMP_SCRIPT.DamageType.PHYSICAL,
+			"color": b_col,
+			"explode_radius": 2.0 if is_finisher else 0.0,
+			"combat_comp": hero_combat,
+		})
+	if hero_animator != null:
+		hero_animator.call("trigger_release_motion", "lmb_%d" % step, b_col)
+
+
+func _on_skill_vfx_requested(vfx_type: String, payload: Dictionary) -> void:
+	if camp_manager == null:
+		return
+	var col: Color = payload.get("color", Color.CYAN) as Color
+	match vfx_type:
+		"projectile":
+			camp_manager.call("spawn_skill_projectile", payload)
+		"ultimate_meteor":
+			camp_manager.call("spawn_skill_meteor", payload, func(_hits: int) -> void:
+				trigger_camera_shake(0.42, 0.32)
+			)
+		"cone":
+			var pos: Vector3 = payload.get("pos", hero.global_position) as Vector3
+			var dir: Vector3 = payload.get("dir", Vector3.FORWARD) as Vector3
+			var rng: float = float(payload.get("range", 5.0))
+			camp_manager.call("spawn_slash_arc", pos + dir * (rng * 0.42) + Vector3(0.0, 1.1, 0.0), atan2(dir.x, dir.z), rng * 0.62, col)
+		"line":
+			var pos_l: Vector3 = payload.get("pos", hero.global_position) as Vector3
+			var rad_l: float = float(payload.get("radius", 2.6))
+			camp_manager.call("spawn_aoe_burst", Vector3(pos_l.x, 0.12, pos_l.z), rad_l, col)
+			if hero_visual_root != null:
+				camp_manager.call("spawn_dash_afterimage", pos_l, hero_visual_root.rotation.y)
+		"shadow_step":
+			var pos_s: Vector3 = payload.get("pos", hero.global_position) as Vector3
+			camp_manager.call("spawn_aoe_burst", Vector3(pos_s.x, 0.12, pos_s.z), float(payload.get("radius", 2.4)), col)
+			if hero_visual_root != null:
+				camp_manager.call("spawn_dash_afterimage", pos_s, hero_visual_root.rotation.y)
+		"sphere", "self_buff", "ultimate_aoe":
+			var cen: Vector3 = payload.get("center", hero.global_position) as Vector3
+			var rad: float = float(payload.get("radius", 4.5))
+			camp_manager.call("spawn_aoe_burst", Vector3(cen.x, 0.12, cen.z), rad, col)
+			if vfx_type == "ultimate_aoe":
+				camp_manager.call("spawn_frost_nova_vfx", cen, rad * 0.85)
+
+
+func cast_skill_slot(slot_idx: int) -> void:
+	if hero_dead or skill_manager == null:
+		return
+	var aim: Dictionary = _get_aim_dir_and_point()
+	skill_manager.call("try_cast_skill", slot_idx, aim["dir"] as Vector3, aim["point"] as Vector3, _get_cdr_mult())
+	_sync_from_stat_system()
 
 
 func _spawn_monster_camps() -> void:
@@ -825,13 +993,13 @@ void fragment() {
 	vbox.add_child(status_label)
 
 	zoom_label = Label.new()
-	zoom_label.text = "WASD/RMB: Đi | LMB/Q/E/R: Đánh | F: Máu | Space: Né"
+	zoom_label.text = "WASD/RMB: Đi | LMB: Combo 3 nhịp | Q/E/R/T: Kỹ năng | Space/Shift: Lướt"
 	zoom_label.add_theme_font_size_override("font_size", 11)
 	zoom_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88))
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[K] Cộng Chỉ Số (Lv.80) | [T] Nhiệm Vụ | [C] Thưởng | [F9] Test"
+	sub_hint.text = "[K] Chỉ Số | [U] Chuyển Chức Lv.20 | [J] Nhiệm Vụ | [F] Máu | [F9] Test"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
@@ -898,13 +1066,13 @@ void fragment() {
 	announce_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.50))
 	announce_panel.add_child(announce_label)
 
-	# Bottom-center Stealth Banner (sits cleanly above Combat Bar)
+	# Bottom-center Stealth Banner (sits cleanly above Status Effects & Skill Bar)
 	stealth_banner = PanelContainer.new()
 	stealth_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	stealth_banner.offset_left = -185.0
 	stealth_banner.offset_right = 185.0
-	stealth_banner.offset_top = -142.0
-	stealth_banner.offset_bottom = -108.0
+	stealth_banner.offset_top = -256.0
+	stealth_banner.offset_bottom = -222.0
 	var sb_style := StyleBoxFlat.new()
 	sb_style.bg_color = Color(0.06, 0.24, 0.12, 0.86)
 	sb_style.border_color = Color(0.32, 0.95, 0.48, 0.90)
@@ -922,13 +1090,13 @@ void fragment() {
 	stealth_banner_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
 	stealth_banner.add_child(stealth_banner_label)
 
-	# Hero Active Spell Cast Progress Bar (sits cleanly above Bottom Combat Bar)
+	# Hero Active Spell Cast Progress Bar (sits cleanly above Skill Bar)
 	hero_cast_panel = PanelContainer.new()
 	hero_cast_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	hero_cast_panel.offset_left = -165.0
 	hero_cast_panel.offset_right = 165.0
-	hero_cast_panel.offset_top = -152.0
-	hero_cast_panel.offset_bottom = -110.0
+	hero_cast_panel.offset_top = -262.0
+	hero_cast_panel.offset_bottom = -220.0
 	var hc_style := StyleBoxFlat.new()
 	hc_style.bg_color = Color(0.06, 0.08, 0.14, 0.92)
 	hc_style.border_color = Color(0.35, 0.90, 1.0, 0.95)
@@ -961,13 +1129,13 @@ void fragment() {
 	hero_cast_bar.add_theme_stylebox_override("fill", hc_fill)
 	hcvb.add_child(hero_cast_bar)
 
-	# Bottom-center Hero RPG Combat & Skills Dock
+	# Bottom-center Hero RPG Combat & Stats Dock (compact below 4+1 Skill Bar)
 	var combat_panel := PanelContainer.new()
 	combat_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	combat_panel.offset_left = -280.0
-	combat_panel.offset_right = 280.0
-	combat_panel.offset_top = -102.0
-	combat_panel.offset_bottom = -12.0
+	combat_panel.offset_left = -284.0
+	combat_panel.offset_right = 284.0
+	combat_panel.offset_top = -90.0
+	combat_panel.offset_bottom = -10.0
 	combat_panel.add_theme_stylebox_override("panel", style_box)
 	hud_root.add_child(combat_panel)
 
@@ -1098,19 +1266,24 @@ func _unhandled_input(event: InputEvent) -> void:
 					teleport_to_zone_outpost(4)
 				KEY_6:
 					teleport_to_zone_outpost(5)
-				KEY_SPACE:
+				KEY_SPACE, KEY_SHIFT:
 					trigger_dash()
 				KEY_Q:
-					cast_skill_q()
+					cast_skill_slot(0)
 				KEY_E:
-					cast_skill_e()
+					cast_skill_slot(1)
 				KEY_R:
-					cast_skill_r()
+					cast_skill_slot(2)
+				KEY_T:
+					cast_skill_slot(3)
 				KEY_F:
 					use_health_potion()
-				KEY_T:
+				KEY_J:
 					if quest_manager != null and quest_manager.has_method("toggle_quest_board"):
 						quest_manager.call("toggle_quest_board")
+				KEY_U:
+					if combat_skill_hud != null and combat_skill_hud.has_method("toggle_class_modal"):
+						combat_skill_hud.call("toggle_class_modal")
 				KEY_K:
 					if stat_hud != null and stat_hud.has_method("toggle_panel"):
 						stat_hud.call("toggle_panel")
@@ -1118,14 +1291,18 @@ func _unhandled_input(event: InputEvent) -> void:
 					if quest_manager != null and quest_manager.has_method("claim_active_quest_reward"):
 						quest_manager.call("claim_active_quest_reward")
 				KEY_ESCAPE:
-					if stat_hud != null and bool(stat_hud.call("is_open")):
+					if combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open")):
+						combat_skill_hud.call("close_class_modal")
+					elif stat_hud != null and bool(stat_hud.call("is_open")):
 						stat_hud.call("close_panel")
 					elif quest_manager != null and bool(quest_manager.call("is_board_open")):
 						quest_manager.call("close_quest_board")
 				KEY_F9:
 					god_mode = not god_mode
+					if hero_combat != null:
+						hero_combat.set("god_mode", god_mode)
 					if god_mode:
-						hero_hp = hero_max_hp
+						_set_hero_hp_synced(hero_max_hp)
 						_show_announcement("🛡️ BẬT CHẾ ĐỘ TEST BOSS (Bất tử + 10x Sát thương!)")
 					else:
 						_show_announcement("⚔️ TẮT CHẾ ĐỘ TEST BOSS (Về chỉ số sinh tồn chuẩn)")
@@ -1144,11 +1321,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					if hud_root != null:
 						hud_root.visible = hud_visible
 	elif event is InputEventMouseButton:
-		if (quest_manager != null and bool(quest_manager.call("is_board_open"))) or (stat_hud != null and bool(stat_hud.call("is_open"))):
+		if (quest_manager != null and bool(quest_manager.call("is_board_open"))) or (stat_hud != null and bool(stat_hud.call("is_open"))) or (combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open"))):
 			return
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			cast_basic_bolt()
+			if hero_combat != null:
+				hero_combat.call("request_basic_attack")
+			else:
+				cast_basic_bolt()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			rmb_held = mb.pressed
 			if mb.pressed:
@@ -1185,7 +1365,9 @@ func _raycast_mouse_to_ground() -> Vector3:
 
 
 func trigger_dash() -> void:
-	if hero == null or dash_cd_timer > 0.0:
+	if hero == null or dash_cd_timer > 0.0 or hero_dead:
+		return
+	if hero_combat != null and bool(hero_combat.call("is_stunned")):
 		return
 	var dir_vec := _read_wasd_dir()
 	if dir_vec.length_squared() < 0.01:
@@ -1198,8 +1380,13 @@ func trigger_dash() -> void:
 		dir_vec = Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
 	dash_dir = dir_vec.normalized()
 	dash_timer = DASH_DURATION
-	dash_cd_timer = DASH_COOLDOWN * _get_cdr_mult()
-	hero_iframe_timer = 0.26
+	var eff_cd: float = DASH_COOLDOWN * _get_cdr_mult()
+	dash_cd_timer = eff_cd
+	hero_iframe_timer = DASH_IFRAME_DURATION
+	if hero_combat != null:
+		hero_combat.call("grant_iframes", DASH_IFRAME_DURATION)
+	if combat_skill_hud != null:
+		combat_skill_hud.call("update_dash_cooldown", dash_cd_timer, eff_cd)
 	has_move_target = false
 	_cancel_hero_cast()
 	if camp_manager != null and hero_visual_root != null:
@@ -1386,46 +1573,60 @@ func use_health_potion() -> void:
 		return
 	cd_f = 6.0
 	var heal: float = hero_max_hp * 0.45
-	_set_hero_hp_synced(hero_hp + heal)
+	if hero_combat != null:
+		hero_combat.call("receive_heal", heal, true)
+		_sync_from_stat_system()
+	else:
+		_set_hero_hp_synced(hero_hp + heal)
 	hero_mp = minf(hero_max_mp, hero_mp + hero_max_mp * 0.35)
 	if stat_system != null:
 		stat_system.current_mp = hero_mp
 	if camp_manager != null:
-		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "+%d HP" % int(round(heal)), Color(0.25, 1.0, 0.48))
 		camp_manager.spawn_aoe_burst(hero.global_position + Vector3(0.0, 0.12, 0.0), 2.4, Color(0.25, 1.0, 0.48))
 
 
 func _apply_hero_lifesteal(base_dmg: float) -> void:
 	if active_boss_buffs.has("crimson_pact") and not hero_dead:
-		_set_hero_hp_synced(hero_hp + base_dmg * 0.20)
+		if hero_combat != null:
+			hero_combat.call("receive_heal", base_dmg * 0.20, false)
+			_sync_from_stat_system()
+		else:
+			_set_hero_hp_synced(hero_hp + base_dmg * 0.20)
 
 
-func _on_hero_damaged(amount: float, status: String, source_name: String) -> void:
-	if hero_dead or god_mode or hero_iframe_timer > 0.0:
-		if hero_iframe_timer > 0.0 and camp_manager != null:
+func _on_hero_damaged(amount: float, status: String, source_name: String, source_mob: Node3D = null) -> void:
+	if hero_dead or god_mode:
+		return
+	if hero_combat != null:
+		var attacker_c: Node = null
+		if source_mob != null and is_instance_valid(source_mob) and source_mob.has_method("get_combat_component"):
+			attacker_c = source_mob.call("get_combat_component")
+		var dtype: int = COMBAT_COMP_SCRIPT.DamageType.MAGIC if (status in ["burn", "poison", "curse"]) else COMBAT_COMP_SCRIPT.DamageType.PHYSICAL
+		var dmg_mult: float = 0.85 if active_boss_buffs.has("warden_plate") else 1.0
+		var res: Dictionary = hero_combat.call("receive_damage", amount * dmg_mult, dtype, attacker_c, false, false, Vector3.ZERO, true, false)
+		_sync_from_stat_system()
+		if bool(res.get("evaded", false)):
+			return
+		if hero_combat.call("is_alive"):
+			if status == "slow":
+				hero_combat.call("apply_status_effect", STATUS_EFFECT_SCRIPT.create_slow(0.35, 3.0), attacker_c)
+			elif status == "burn":
+				hero_combat.call("apply_status_effect", STATUS_EFFECT_SCRIPT.create_burn(maxf(8.0, amount * 0.18), 4.0), attacker_c)
+			elif status == "bleed":
+				hero_combat.call("apply_status_effect", STATUS_EFFECT_SCRIPT.create_bleed(0.03, 4.0), attacker_c)
+			elif status == "poison":
+				hero_combat.call("apply_status_effect", STATUS_EFFECT_SCRIPT.create_curse(0.50, 4.5), attacker_c)
+			elif status == "stun":
+				hero_combat.call("apply_status_effect", STATUS_EFFECT_SCRIPT.create_stun(1.2), attacker_c)
+		return
+	if hero_iframe_timer > 0.0:
+		if camp_manager != null:
 			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.3, 0.0), "💨 NÉ ĐÒN!", Color(0.42, 0.96, 1.0))
 		return
-	var mitigated: float = amount
-	if stat_system != null:
-		if status in ["burn", "poison"]:
-			mitigated = float(stat_system.call("calculate_incoming_magic_damage", amount))
-		else:
-			mitigated = float(stat_system.call("calculate_incoming_physical_damage", amount))
-	var dmg_mult: float = 0.85 if active_boss_buffs.has("warden_plate") else 1.0
-	var final_dmg: float = maxf(1.0, mitigated * dmg_mult)
-	_set_hero_hp_synced(hero_hp - final_dmg)
-	if camp_manager != null:
-		camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "-%d" % int(round(final_dmg)), Color(1.0, 0.24, 0.24))
-	if status == "slow":
-		hero_slow_timer = maxf(hero_slow_timer, 2.0)
-	elif status in ["burn", "poison", "bleed"]:
-		hero_dot_timer = maxf(hero_dot_timer, 3.0)
-		hero_dot_dps = maxf(hero_dot_dps, final_dmg * 0.16)
+	_set_hero_hp_synced(hero_hp - maxf(1.0, amount))
 	if hero_hp <= 0.0:
 		hero_dead = true
 		hero_respawn_timer = 3.5
-		has_move_target = false
-		_cancel_hero_cast()
 		_show_announcement("💀 Bạn bị hạ gục bởi %s! Hồi sinh sau 3.5s..." % source_name)
 
 
@@ -1506,9 +1707,11 @@ func _on_orb_picked_up(heal_amount: float, bonus_gold: int) -> void:
 	if hero_dead:
 		return
 	if heal_amount > 0.0:
-		_set_hero_hp_synced(hero_hp + heal_amount)
-		if camp_manager != null:
-			camp_manager.spawn_floating_text(hero.global_position + Vector3(0.0, 2.2, 0.0), "+%d HP" % int(round(heal_amount)), Color(0.28, 1.0, 0.50))
+		if hero_combat != null:
+			hero_combat.call("receive_heal", heal_amount, true)
+			_sync_from_stat_system()
+		else:
+			_set_hero_hp_synced(hero_hp + heal_amount)
 	if bonus_gold > 0:
 		hero_gold += bonus_gold
 		if camp_manager != null:
@@ -1607,8 +1810,14 @@ func _read_wasd_dir() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if hero == null:
 		return
+	# Hitstop ngắn (0.04s) tạo độ đầm tay khi đánh trúng mạnh / Chí mạng
+	if _hitstop_timer > 0.0:
+		_hitstop_timer = maxf(0.0, _hitstop_timer - delta)
+		return
 	if dash_cd_timer > 0.0:
 		dash_cd_timer = maxf(0.0, dash_cd_timer - delta)
+		if combat_skill_hud != null:
+			combat_skill_hud.call("update_dash_cooldown", dash_cd_timer, DASH_COOLDOWN * _get_cdr_mult())
 	if cd_lmb > 0.0: cd_lmb = maxf(0.0, cd_lmb - delta)
 	if cd_q > 0.0: cd_q = maxf(0.0, cd_q - delta)
 	if cd_e > 0.0: cd_e = maxf(0.0, cd_e - delta)
@@ -1658,9 +1867,10 @@ func _physics_process(delta: float) -> void:
 			_update_hud()
 		return
 
-	# Passive Mana Regeneration (+10% MaxMana/sec) + Sync HP from Sanctuary Regen
+	# Passive Mana Regeneration (+10% MaxMana/sec) + Sync HP from CombatComponent / Sanctuary Regen
 	if stat_system != null:
-		stat_system.current_hp = hero_hp
+		hero_hp = float(stat_system.current_hp)
+		hero_mp = float(stat_system.current_mp)
 		if hero_mp < hero_max_mp:
 			hero_mp = minf(hero_max_mp, hero_mp + (6.0 + hero_max_mp * 0.08) * delta)
 			stat_system.current_mp = hero_mp
@@ -1674,17 +1884,22 @@ func _physics_process(delta: float) -> void:
 			if hero_dead:
 				return
 
-	if rmb_held:
+	var hero_stunned: bool = hero_combat != null and bool(hero_combat.call("is_stunned"))
+	if rmb_held and not hero_stunned:
 		_set_click_move_from_mouse()
 
-	var wasd := _read_wasd_dir()
+	var wasd := Vector3.ZERO if hero_stunned else _read_wasd_dir()
 	if wasd.length_squared() > 0.01:
 		has_move_target = false
 
 	var stat_spd_ratio: float = (float(stat_system.final_stats.move_speed) / STAT_CONFIG_SCRIPT.BASE_MOVE_SPEED) if stat_system != null else 1.0
 	var spd_mult: float = stat_spd_ratio * (0.65 if hero_slow_timer > 0.0 else 1.0) * (0.45 if not _casting_skill.is_empty() else 1.0)
 	var horiz_vel := Vector3.ZERO
-	if dash_timer > 0.0:
+	if hero_stunned:
+		dash_timer = 0.0
+		has_move_target = false
+		horiz_vel = Vector3.ZERO
+	elif dash_timer > 0.0:
 		dash_timer = maxf(0.0, dash_timer - delta)
 		horiz_vel = dash_dir * DASH_SPEED
 		_dash_ghost_acc += delta
@@ -1934,8 +2149,7 @@ func _update_hud() -> void:
 			fs_arm, hero_gold, hero_exp, hero_exp_next, pts_tag
 		]
 	if combat_skills_label != null:
-		var q_s: String = "OK" if cd_q <= 0.05 else ("%.1fs" % cd_q)
-		var e_s: String = "OK" if cd_e <= 0.05 else ("%.1fs" % cd_e)
-		var r_s: String = "OK" if cd_r <= 0.05 else ("%.1fs" % cd_r)
 		var f_s: String = "OK" if cd_f <= 0.05 else ("%.1fs" % cd_f)
-		combat_skills_label.text = "[LMB] Cầu Phép | [Q] Cầu Lửa (%s) | [E] Bão Băng (%s) | [R] Thiên Thạch (%s) | [F] Máu (%s)" % [q_s, e_s, r_s, f_s]
+		var crit_pct: int = int(round(float(hero_combat.call("get_crit_chance")) * 100.0)) if hero_combat != null else 10
+		var ls_pct: int = int(round(float(hero_combat.call("get_total_lifesteal")) * 100.0)) if hero_combat != null else 0
+		combat_skills_label.text = "[LMB] Combo %d/3 | Chí mạng: %d%% | Hút máu: %d%% | [F] Bình Máu (%s)" % [maxi(1, _lmb_combo_step), crit_pct, ls_pct, f_s]

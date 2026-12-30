@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_ctnl4"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_fia2l"]
+
+[sub_resource type="Resource" id="Resource_e8v4j"]
+script = ExtResource("1_ctnl4")
+id = "status_burn"
+display_name = "Thiêu Đốt"
+duration = 5.0
+magnitude = 42.0
+max_stacks = 3
+icon_glyph = "🔥"
+accent_color = Color(1, 0.42, 0.12, 1)
+
+[sub_resource type="Resource" id="Resource_74pfc"]
+script = ExtResource("1_ctnl4")
+id = "status_curse"
+effect_type = 6
+display_name = "Nguyền Rủa"
+duration = 6.0
+tick_interval = 0.0
+magnitude = 0.5
+icon_glyph = "☠️"
+accent_color = Color(0.76, 0.34, 1, 1)
+
+[resource]
+script = ExtResource("2_fia2l")
+id = "mage_t_cataclysm_meteor_ult"
+skill_name = "Thiên Thạch Hủy Diệt"
+description = "[ULTIMATE LV.50] Kéo Thiên Thạch khổng lồ giáng xuống vùng 8.8m gây 465% INT, gây BURN & NGUYỀN RỦA -50% hồi máu!"
+icon_glyph = "☄️"
+accent_color = Color(0.96, 0.28, 0.86, 1)
+job_branch = 2
+slot_index = 3
+unlock_level = 50
+mana_cost = 48.0
+cooldown = 19.0
+damage_type = 1
+scaling_stat = 1
+multiplier = 4.65
+applied_status_effect = SubResource("Resource_e8v4j")
+secondary_status_effect = SubResource("Resource_74pfc")
+range_m = 18.5
+radius_m = 8.8

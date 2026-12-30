@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_2cd8p"]
+
+[resource]
+script = ExtResource("1_2cd8p")
+id = "assassin_p_lethal_edge"
+skill_name = "Sát Chiêu Chí Mạng"
+description = "Nội tại Sát Thủ: Tăng vĩnh viễn +15% tỷ lệ Chí Mạng (tổng 25% cơ bản)."
+icon_glyph = "🎯"
+accent_color = Color(1, 0.82, 0.2, 1)
+job_branch = 3
+slot_index = 4
+is_passive = true
+unlock_level = 20
+mana_cost = 0.0
+cooldown = 0.0
+passive_crit_bonus = 0.15

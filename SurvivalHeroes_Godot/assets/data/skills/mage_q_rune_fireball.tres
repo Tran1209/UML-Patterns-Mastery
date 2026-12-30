@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_s7tda"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_lrmbq"]
+
+[sub_resource type="Resource" id="Resource_31v1n"]
+script = ExtResource("1_s7tda")
+id = "status_burn"
+display_name = "Thiêu Đốt"
+duration = 4.5
+magnitude = 28.0
+max_stacks = 3
+icon_glyph = "🔥"
+accent_color = Color(1, 0.42, 0.12, 1)
+
+[resource]
+script = ExtResource("2_lrmbq")
+id = "mage_q_rune_fireball"
+skill_name = "Cầu Lửa Cổ Ngữ"
+description = "Phóng cầu lửa nổ diện rộng 4.5m gây 220% ST Phép (INT) và thiêu đốt BURN (cộng dồn tối đa 3 tầng)."
+icon_glyph = "🔥"
+accent_color = Color(1, 0.44, 0.1, 1)
+job_branch = 2
+unlock_level = 20
+mana_cost = 16.0
+cooldown = 3.4
+damage_type = 1
+scaling_stat = 1
+multiplier = 2.2
+hitbox_shape = 3
+applied_status_effect = SubResource("Resource_31v1n")
+range_m = 19.5

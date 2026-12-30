@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_r4igl"]
+
+[resource]
+script = ExtResource("1_r4igl")
+id = "warrior_q_whirlwind"
+skill_name = "Chém Xoáy"
+description = "Xoay vũ khí 360° diện rộng (5.4m), gây 195% ST Vật lý (STR) và hất văng kẻ địch xung quanh."
+icon_glyph = "🌪️"
+accent_color = Color(1, 0.45, 0.2, 1)
+job_branch = 1
+unlock_level = 20
+mana_cost = 14.0
+cooldown = 4.2
+multiplier = 1.95
+range_m = 0.0
+radius_m = 5.4
+knockback_force = 2.4

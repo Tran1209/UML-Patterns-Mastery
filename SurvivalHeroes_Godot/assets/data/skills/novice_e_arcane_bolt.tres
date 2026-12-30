@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_lau0s"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_qh3wr"]
+
+[sub_resource type="Resource" id="Resource_g105i"]
+script = ExtResource("1_lau0s")
+id = "status_slow"
+effect_type = 2
+display_name = "Làm Chậm"
+duration = 2.5
+tick_interval = 0.0
+magnitude = 0.25
+icon_glyph = "❄️"
+accent_color = Color(0.32, 0.84, 1, 1)
+
+[resource]
+script = ExtResource("2_qh3wr")
+id = "novice_e_arcane_bolt"
+skill_name = "Tia Ma Pháp"
+description = "Bắn luồng năng lượng gây 155% ST Phép (INT) và làm chậm mục tiêu 25% trong 2.5s."
+icon_glyph = "✨"
+accent_color = Color(0.32, 0.82, 1, 1)
+slot_index = 1
+cooldown = 4.5
+damage_type = 1
+scaling_stat = 1
+multiplier = 1.55
+hitbox_shape = 3
+applied_status_effect = SubResource("Resource_g105i")
+range_m = 17.0
+radius_m = 2.4

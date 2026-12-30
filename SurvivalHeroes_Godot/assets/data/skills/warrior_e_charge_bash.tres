@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_mxh3f"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_ag53f"]
+
+[sub_resource type="Resource" id="Resource_4bm5w"]
+script = ExtResource("1_mxh3f")
+id = "status_stun"
+effect_type = 3
+display_name = "Choáng"
+duration = 1.6
+tick_interval = 0.0
+magnitude = 1.0
+icon_glyph = "💫"
+accent_color = Color(1, 0.9, 0.24, 1)
+
+[resource]
+script = ExtResource("2_ag53f")
+id = "warrior_e_charge_bash"
+skill_name = "Xung Kích"
+description = "Lao tới húc mạnh theo đường thẳng gây 165% STR và gây CHOÁNG (Stun) 1.6s, ngắt chiêu kẻ địch."
+icon_glyph = "⚡"
+accent_color = Color(1, 0.78, 0.22, 1)
+job_branch = 1
+slot_index = 1
+unlock_level = 20
+mana_cost = 18.0
+cooldown = 6.8
+multiplier = 1.65
+hitbox_shape = 2
+applied_status_effect = SubResource("Resource_4bm5w")
+range_m = 8.0
+line_width_m = 2.6
+knockback_force = 1.8
+dash_distance_m = 6.5

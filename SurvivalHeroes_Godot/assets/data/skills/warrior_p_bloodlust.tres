@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_smlih"]
+
+[resource]
+script = ExtResource("1_smlih")
+id = "warrior_p_bloodlust"
+skill_name = "Huyết Chiến Bất Khuất"
+description = "Nội tại Đấu Sĩ: +10% Hút Máu vĩnh viễn và tăng +10% MaxHP tổng."
+icon_glyph = "❤️‍🔥"
+accent_color = Color(0.98, 0.3, 0.25, 1)
+job_branch = 1
+slot_index = 4
+is_passive = true
+unlock_level = 20
+mana_cost = 0.0
+cooldown = 0.0
+passive_lifesteal_bonus = 0.1
+passive_stat_field = "max_hp"
+passive_stat_pct_bonus = 0.1

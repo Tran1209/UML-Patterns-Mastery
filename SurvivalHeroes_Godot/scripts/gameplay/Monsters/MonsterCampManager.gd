@@ -8,7 +8,7 @@ const MonsterEntityScript = preload("res://scripts/gameplay/Monsters/MonsterEnti
 ## Uses Jolt Physics at startup to guarantee every camp & boss spawns cleanly on open walkable ground,
 ## and drives projectiles, AoE burst VFX, floating 3D numbers, dropped health/gold orbs, and pack AI.
 
-signal hero_damaged(amount: float, status: String, source_name: String)
+signal hero_damaged(amount: float, status: String, source_name: String, source_mob: Node3D)
 signal monster_slain_reward(gold: int, exp: int, is_boss: bool, buff_id: String, buff_name: String, monster_name: String, monster_id: String)
 signal announcement_requested(text: String)
 signal orb_picked_up(heal_amount: float, bonus_gold: int)
@@ -288,8 +288,8 @@ func is_hero_alive() -> bool:
 	return true
 
 
-func damage_hero(amount: float, status: String, source_name: String) -> float:
-	hero_damaged.emit(amount, status, source_name)
+func damage_hero(amount: float, status: String, source_name: String, source_mob: Node3D = null) -> float:
+	hero_damaged.emit(amount, status, source_name, source_mob)
 	return amount
 
 
@@ -389,6 +389,115 @@ func apply_hero_damage_in_radius(center: Vector3, radius: float, damage: float, 
 				m.apply_debuff("slow", 3.0)
 			elif debuff == "burn":
 				m.apply_debuff("burn", 3.5, damage * 0.22)
+			hits += 1
+	return hits
+
+
+func spawn_skill_projectile(payload: Dictionary) -> void:
+	var origin: Vector3 = payload.get("origin", Vector3.ZERO) as Vector3
+	var dir: Vector3 = payload.get("dir", Vector3.FORWARD) as Vector3
+	var speed: float = float(payload.get("speed", 24.0))
+	var max_dist: float = float(payload.get("max_dist", 18.0))
+	var color: Color = payload.get("color", Color.CYAN) as Color
+	var exp_r: float = float(payload.get("explode_radius", 0.0))
+
+	var mesh := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.36 if exp_r > 0.1 else 0.24
+	sm.height = sm.radius * 2.0
+	mesh.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 3.4
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+	mesh.global_position = origin
+	_projectiles.append({
+		"node": mesh,
+		"from_hero": true,
+		"use_combat_comp": true,
+		"dir": Vector3(dir.x, 0.0, dir.z).normalized(),
+		"speed": speed,
+		"remaining": max_dist,
+		"damage": float(payload.get("damage", 20.0)),
+		"damage_type": int(payload.get("damage_type", 0)),
+		"color": color,
+		"explode_radius": exp_r,
+		"debuff": "",
+		"crit_chance": 0.10,
+		"bonus_crit": float(payload.get("bonus_crit", 0.0)),
+		"primary_fx": payload.get("primary_fx", null),
+		"secondary_fx": payload.get("secondary_fx", null),
+		"combat_comp": payload.get("combat_comp", null),
+		"source_mob": null,
+	})
+
+
+func spawn_skill_meteor(payload: Dictionary, on_impact_cb: Callable = Callable()) -> void:
+	var target_pt: Vector3 = payload.get("center", Vector3.ZERO) as Vector3
+	var radius: float = float(payload.get("radius", 8.0))
+	var start_pt := target_pt + Vector3(-5.5, 18.0, -4.5)
+	var m_root := Node3D.new()
+	add_child(m_root)
+	m_root.global_position = start_pt
+
+	var core_mat := _make_unshaded_mat(Color(1.0, 0.44, 0.14), 0.96, 4.2)
+	var aura_mat := _make_unshaded_mat(payload.get("color", Color(0.96, 0.22, 0.78)) as Color, 0.60, 3.4)
+
+	var core := MeshInstance3D.new()
+	var sm := SphereMesh.new(); sm.radius = 1.15; sm.height = 2.30
+	core.mesh = sm; core.material_override = core_mat
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m_root.add_child(core)
+
+	var reticle := MeshInstance3D.new()
+	var rtm := TorusMesh.new(); rtm.inner_radius = maxf(0.5, radius - 0.18); rtm.outer_radius = radius
+	reticle.mesh = rtm; reticle.material_override = aura_mat
+	reticle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(reticle)
+	reticle.global_position = Vector3(target_pt.x, 0.10, target_pt.z)
+
+	_falling_meteors.append({
+		"node": m_root,
+		"reticle": reticle,
+		"start": start_pt,
+		"target": target_pt,
+		"t": 0.0,
+		"dur": 0.30,
+		"radius": radius,
+		"damage": float(payload.get("damage", 100.0)),
+		"crit": float(payload.get("bonus_crit", 0.0)),
+		"use_combat_comp": true,
+		"damage_type": int(payload.get("damage_type", 1)),
+		"color": payload.get("color", Color(0.98, 0.26, 0.78)) as Color,
+		"primary_fx": payload.get("primary_fx", null),
+		"secondary_fx": payload.get("secondary_fx", null),
+		"combat_comp": payload.get("combat_comp", null),
+		"cb": on_impact_cb,
+	})
+
+
+func _apply_combat_aoe(center: Vector3, radius: float, raw_dmg: float, dtype: int, bonus_crit: float, p_fx: Resource, s_fx: Resource, atk_comp: Node, col: Color) -> int:
+	spawn_aoe_burst(Vector3(center.x, 0.10, center.z), radius, col)
+	var hits: int = 0
+	for m in all_monsters:
+		if not is_instance_valid(m) or not m.is_alive():
+			continue
+		var d: float = Vector2(m.global_position.x - center.x, m.global_position.z - center.z).length()
+		var hit_pad: float = 1.65 if m.is_boss else 0.80
+		if d <= radius + hit_pad:
+			var kb := Vector3(m.global_position.x - center.x, 0.0, m.global_position.z - center.z)
+			var ec: Node = m.call("get_combat_component") if m.has_method("get_combat_component") else null
+			if atk_comp != null and ec != null:
+				atk_comp.call("deal_damage_to", ec, raw_dmg, dtype, true, bonus_crit, kb, p_fx, s_fx)
+				if m.has_method("apply_knockback_impulse"):
+					m.call("apply_knockback_impulse", kb.normalized() * 1.4)
+			else:
+				m.take_damage(raw_dmg, false, kb)
 			hits += 1
 	return hits
 
@@ -849,7 +958,21 @@ func _physics_process(delta: float) -> void:
 				var hit_r: float = 1.65 if m.is_boss else 0.95
 				if Vector2(m.global_position.x - pos.x, m.global_position.z - pos.z).length() <= hit_r:
 					var exp_r: float = float(p["explode_radius"])
-					if exp_r > 0.1:
+					if bool(p.get("use_combat_comp", false)):
+						var atk_c: Node = p.get("combat_comp", null)
+						var p_fx: Resource = p.get("primary_fx", null)
+						var s_fx: Resource = p.get("secondary_fx", null)
+						var dt: int = int(p.get("damage_type", 0))
+						var bc: float = float(p.get("bonus_crit", 0.0))
+						if exp_r > 0.1:
+							_apply_combat_aoe(pos, exp_r, float(p["damage"]), dt, bc, p_fx, s_fx, atk_c, p["color"] as Color)
+						else:
+							var ec: Node = m.call("get_combat_component") if m.has_method("get_combat_component") else null
+							if atk_c != null and ec != null:
+								atk_c.call("deal_damage_to", ec, float(p["damage"]), dt, true, bc, dir, p_fx, s_fx)
+							else:
+								m.take_damage(float(p["damage"]), false, dir)
+					elif exp_r > 0.1:
 						apply_hero_damage_in_radius(pos, exp_r, float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
 					else:
 						var is_c: bool = randf() < float(p["crit_chance"])
@@ -860,14 +983,17 @@ func _physics_process(delta: float) -> void:
 					remove_me = true
 					break
 			if remove_me and float(p["explode_radius"]) > 0.1 and (hit_wall or float(p["remaining"]) <= 0.0):
-				apply_hero_damage_in_radius(node.global_position, float(p["explode_radius"]), float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
+				if bool(p.get("use_combat_comp", false)):
+					_apply_combat_aoe(node.global_position, float(p["explode_radius"]), float(p["damage"]), int(p.get("damage_type", 0)), float(p.get("bonus_crit", 0.0)), p.get("primary_fx", null), p.get("secondary_fx", null), p.get("combat_comp", null), p["color"] as Color)
+				else:
+					apply_hero_damage_in_radius(node.global_position, float(p["explode_radius"]), float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
 		else:
 			if _hero_ref != null and is_hero_alive():
 				var pos: Vector3 = node.global_position
 				if Vector2(_hero_ref.global_position.x - pos.x, _hero_ref.global_position.z - pos.z).length() <= 1.05:
 					var src = p["source_mob"]
 					var sname: String = str(src.display_name) if (src != null and is_instance_valid(src)) else "Quái"
-					var dealt: float = damage_hero(float(p["damage"]), str(p["debuff"]), sname)
+					var dealt: float = damage_hero(float(p["damage"]), str(p["debuff"]), sname, src as Node3D)
 					if dealt > 0.0 and src != null and is_instance_valid(src) and float(src.lifesteal_ratio) > 0.0:
 						src.call("heal_amount", dealt * float(src.lifesteal_ratio))
 					remove_me = true
@@ -890,7 +1016,11 @@ func _physics_process(delta: float) -> void:
 			mnode.rotation.y += delta * 9.0
 		if p_ratio >= 1.0:
 			var tpt: Vector3 = fm["target"] as Vector3
-			var hits: int = apply_hero_damage_in_radius(tpt, float(fm["radius"]), float(fm["damage"]), float(fm["crit"]), "burn", Color(0.98, 0.26, 0.78))
+			var hits: int = 0
+			if bool(fm.get("use_combat_comp", false)):
+				hits = _apply_combat_aoe(tpt, float(fm["radius"]), float(fm["damage"]), int(fm.get("damage_type", 1)), float(fm["crit"]), fm.get("primary_fx", null), fm.get("secondary_fx", null), fm.get("combat_comp", null), fm.get("color", Color(0.98, 0.26, 0.78)) as Color)
+			else:
+				hits = apply_hero_damage_in_radius(tpt, float(fm["radius"]), float(fm["damage"]), float(fm["crit"]), "burn", Color(0.98, 0.26, 0.78))
 			var cb: Callable = fm["cb"] as Callable
 			if cb.is_valid():
 				cb.call(hits)

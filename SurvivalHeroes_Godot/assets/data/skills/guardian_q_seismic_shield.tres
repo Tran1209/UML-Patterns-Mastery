@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_e5n6f"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_rdymn"]
+
+[sub_resource type="Resource" id="Resource_6nvq4"]
+script = ExtResource("1_e5n6f")
+id = "status_slow"
+effect_type = 2
+display_name = "Làm Chậm"
+duration = 3.5
+tick_interval = 0.0
+magnitude = 0.35
+icon_glyph = "❄️"
+accent_color = Color(0.32, 0.84, 1, 1)
+
+[sub_resource type="Resource" id="Resource_2dsqe"]
+script = ExtResource("1_e5n6f")
+id = "status_stun"
+effect_type = 3
+display_name = "Choáng"
+duration = 1.5
+tick_interval = 0.0
+magnitude = 1.0
+icon_glyph = "💫"
+accent_color = Color(1, 0.9, 0.24, 1)
+
+[resource]
+script = ExtResource("2_rdymn")
+id = "guardian_q_seismic_shield"
+skill_name = "Khiên Chấn Động"
+description = "Đập khiên xuống đất theo hình nón 5.8m gây 26% MaxHP sát thương, gây LÀM CHẬM 35% & CHOÁNG 1.5s."
+icon_glyph = "🛡️"
+accent_color = Color(0.34, 0.82, 0.96, 1)
+job_branch = 4
+unlock_level = 20
+mana_cost = 14.0
+cooldown = 5.0
+scaling_stat = 2
+multiplier = 0.26
+hitbox_shape = 0
+applied_status_effect = SubResource("Resource_6nvq4")
+secondary_status_effect = SubResource("Resource_2dsqe")
+range_m = 5.8
+cone_angle_deg = 105.0
+knockback_force = 2.0

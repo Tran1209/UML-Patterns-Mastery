@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_cpkus"]
+
+[resource]
+script = ExtResource("1_cpkus")
+id = "warrior_r_battle_will"
+skill_name = "Chiến Ý"
+description = "Gầm vang kích hoạt Chiến Ý: Tăng +25% Hút Máu trong 8s, hồi ngay 12% MaxHP và gây sóng chấn động."
+icon_glyph = "🩸"
+accent_color = Color(0.96, 0.22, 0.28, 1)
+job_branch = 1
+slot_index = 2
+unlock_level = 20
+mana_cost = 22.0
+cooldown = 10.5
+scaling_stat = 2
+multiplier = 0.14
+hitbox_shape = 4
+radius_m = 4.8
+self_lifesteal_bonus = 0.25
+self_lifesteal_duration = 8.0
+self_heal_max_hp_ratio = 0.12

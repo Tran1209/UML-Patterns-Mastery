@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_3dwxs"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_wp2ns"]
+
+[sub_resource type="Resource" id="Resource_cxeip"]
+script = ExtResource("1_3dwxs")
+id = "status_bleed"
+effect_type = 1
+display_name = "Chảy Máu"
+magnitude = 0.035
+icon_glyph = "🩸"
+accent_color = Color(0.92, 0.14, 0.22, 1)
+
+[sub_resource type="Resource" id="Resource_tqdv3"]
+script = ExtResource("1_3dwxs")
+id = "status_curse"
+effect_type = 6
+display_name = "Nguyền Rủa"
+duration = 5.0
+tick_interval = 0.0
+magnitude = 0.5
+icon_glyph = "☠️"
+accent_color = Color(0.76, 0.34, 1, 1)
+
+[resource]
+script = ExtResource("2_wp2ns")
+id = "assassin_r_crimson_fan"
+skill_name = "Phi Tiêu Huyết Ảnh"
+description = "Phóng quạt phi tiêu hình nón 7.5m gây 165% STR, gây CHẢY MÁU & NGUYỀN RỦA giảm 50% hồi máu."
+icon_glyph = "✴️"
+accent_color = Color(0.86, 0.22, 0.62, 1)
+job_branch = 3
+slot_index = 2
+unlock_level = 20
+mana_cost = 18.0
+cooldown = 7.0
+multiplier = 1.65
+hitbox_shape = 0
+applied_status_effect = SubResource("Resource_cxeip")
+secondary_status_effect = SubResource("Resource_tqdv3")
+range_m = 7.5
+cone_angle_deg = 75.0

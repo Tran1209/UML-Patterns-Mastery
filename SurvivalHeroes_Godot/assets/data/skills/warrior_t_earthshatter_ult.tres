@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_w6du7"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_rlq3r"]
+
+[sub_resource type="Resource" id="Resource_fxhlk"]
+script = ExtResource("1_w6du7")
+id = "status_stun"
+effect_type = 3
+display_name = "Choáng"
+duration = 2.0
+tick_interval = 0.0
+magnitude = 1.0
+icon_glyph = "💫"
+accent_color = Color(1, 0.9, 0.24, 1)
+
+[sub_resource type="Resource" id="Resource_xr2li"]
+script = ExtResource("1_w6du7")
+id = "status_armor_break"
+effect_type = 4
+display_name = "Phá Giáp"
+duration = 6.0
+tick_interval = 0.0
+magnitude = 0.3
+icon_glyph = "💔"
+accent_color = Color(1, 0.56, 0.26, 1)
+
+[resource]
+script = ExtResource("2_rlq3r")
+id = "warrior_t_earthshatter_ult"
+skill_name = "Cuồng Phong Phá Địa"
+description = "[ULTIMATE LV.50] Nện chấn động hủy diệt phạm vi 8.5m gây 390% STR, gây CHOÁNG 2.0s & PHÁ GIÁP -30% trong 6s!"
+icon_glyph = "💥"
+accent_color = Color(1, 0.26, 0.12, 1)
+job_branch = 1
+slot_index = 3
+unlock_level = 50
+mana_cost = 42.0
+cooldown = 18.0
+multiplier = 3.9
+applied_status_effect = SubResource("Resource_fxhlk")
+secondary_status_effect = SubResource("Resource_xr2li")
+range_m = 0.0
+radius_m = 8.5
+knockback_force = 3.8

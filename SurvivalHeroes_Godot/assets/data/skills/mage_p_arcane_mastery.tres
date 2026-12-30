@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_m63kr"]
+
+[resource]
+script = ExtResource("1_m63kr")
+id = "mage_p_arcane_mastery"
+skill_name = "Tinh Thông Cổ Ngữ"
+description = "Nội tại Pháp Sư: Tăng +12% Sát thương Phép tổng (INT) qua BonusStats."
+icon_glyph = "📘"
+accent_color = Color(0.38, 0.76, 1, 1)
+job_branch = 2
+slot_index = 4
+is_passive = true
+unlock_level = 20
+mana_cost = 0.0
+cooldown = 0.0
+passive_stat_field = "magic_dmg"
+passive_stat_pct_bonus = 0.12

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/StatusEffect.gd" id="1_4r2ac"]
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="2_2eo6w"]
+
+[sub_resource type="Resource" id="Resource_hls8c"]
+script = ExtResource("1_4r2ac")
+id = "status_bleed"
+effect_type = 1
+display_name = "Chảy Máu"
+duration = 4.5
+magnitude = 0.04
+icon_glyph = "🩸"
+accent_color = Color(0.92, 0.14, 0.22, 1)
+
+[sub_resource type="Resource" id="Resource_4r37o"]
+script = ExtResource("1_4r2ac")
+id = "status_armor_break"
+effect_type = 4
+display_name = "Phá Giáp"
+duration = 5.0
+tick_interval = 0.0
+magnitude = 0.3
+icon_glyph = "💔"
+accent_color = Color(1, 0.56, 0.26, 1)
+
+[resource]
+script = ExtResource("2_2eo6w")
+id = "assassin_e_piercing_stab"
+skill_name = "Đâm Xuyên Giáp"
+description = "Đâm xuyên tuyến tính 5.6m gây 180% STR, gây CHẢY MÁU (4% MaxHP/s) & PHÁ GIÁP -30% trong 5s."
+icon_glyph = "🩸"
+accent_color = Color(0.96, 0.18, 0.34, 1)
+job_branch = 3
+slot_index = 1
+unlock_level = 20
+mana_cost = 16.0
+cooldown = 5.5
+multiplier = 1.8
+hitbox_shape = 2
+applied_status_effect = SubResource("Resource_hls8c")
+secondary_status_effect = SubResource("Resource_4r37o")
+range_m = 5.6
+line_width_m = 2.2

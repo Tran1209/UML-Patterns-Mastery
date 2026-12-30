@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_82ci3"]
+
+[resource]
+script = ExtResource("1_82ci3")
+id = "guardian_p_thorns_aegis"
+skill_name = "Giáp Gai Phản Đòn"
+description = "Nội tại Hộ Vệ: Phản lại vĩnh viễn 20% sát thương nhận vào cho kẻ tấn công và +10% Giáp tổng."
+icon_glyph = "🌵"
+accent_color = Color(0.54, 0.94, 0.56, 1)
+job_branch = 4
+slot_index = 4
+is_passive = true
+unlock_level = 20
+mana_cost = 0.0
+cooldown = 0.0
+passive_reflect_bonus = 0.2
+passive_stat_field = "armor"
+passive_stat_pct_bonus = 0.1

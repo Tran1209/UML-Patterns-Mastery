@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_w5mmr"]
+
+[resource]
+script = ExtResource("1_w5mmr")
+id = "novice_q_power_slash"
+skill_name = "Trảm Kích Tân Thủ"
+description = "Vung vũ khí chém hình nón trước mặt gây 140% ST Vật lý (STR) và đẩy lùi nhẹ."
+accent_color = Color(0.95, 0.85, 0.45, 1)
+mana_cost = 8.0
+cooldown = 3.0
+multiplier = 1.4
+hitbox_shape = 0
+range_m = 4.8
+cone_angle_deg = 95.0
+knockback_force = 1.4

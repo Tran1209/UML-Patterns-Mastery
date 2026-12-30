@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_b241i"]
+
+[resource]
+script = ExtResource("1_b241i")
+id = "novice_t_locked_awakening"
+skill_name = "Thức Tỉnh [Chờ Lv.50]"
+description = "Đạt Cấp 20 để chọn nhánh nghề [U], sau đó đạt Cấp 50 để mở khóa Kỹ năng Tối thượng [T]!"
+icon_glyph = "🔒"
+accent_color = Color(0.55, 0.58, 0.66, 1)
+slot_index = 3
+unlock_level = 50
+mana_cost = 35.0
+cooldown = 18.0
+multiplier = 3.0
+radius_m = 7.0

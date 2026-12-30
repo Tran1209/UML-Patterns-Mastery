@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_jbwlk"]
+
+[resource]
+script = ExtResource("1_jbwlk")
+id = "guardian_r_iron_retribution"
+skill_name = "Phản Đòn Thánh Khiên"
+description = "Kích hoạt Giáp Phản Đòn (+35% sát thương nhận vào phản lại kẻ địch trong 7s) & nổ 180% DEF xung quanh."
+icon_glyph = "⚖️"
+accent_color = Color(0.95, 0.68, 0.22, 1)
+job_branch = 4
+slot_index = 2
+unlock_level = 20
+mana_cost = 20.0
+cooldown = 9.5
+scaling_stat = 3
+multiplier = 1.8
+hitbox_shape = 4
+radius_m = 5.0
+self_reflect_bonus = 0.35
+self_reflect_duration = 7.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_3cg8o"]
+
+[resource]
+script = ExtResource("1_3cg8o")
+id = "mage_r_arcane_shield"
+skill_name = "Khiên Ma Pháp"
+description = "Dựng Khiên Chắn hấp thụ bằng 220% INT + 15% MaxMana trong 8s và tỏa sóng đẩy lùi kẻ địch áp sát."
+icon_glyph = "🔮"
+accent_color = Color(0.42, 0.9, 1, 1)
+job_branch = 2
+slot_index = 2
+unlock_level = 20
+mana_cost = 24.0
+cooldown = 9.5
+damage_type = 1
+scaling_stat = 1
+multiplier = 0.95
+hitbox_shape = 4
+radius_m = 4.6
+knockback_force = 2.8
+self_shield_stat_ratio = 2.2
+self_shield_duration = 8.0

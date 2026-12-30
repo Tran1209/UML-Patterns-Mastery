@@ -328,7 +328,7 @@ func _build_npc_outpost(zone_cfg: Dictionary, npc_cfg: Dictionary, world_pos: Ve
 	lbl.outline_size = 8
 	lbl.outline_modulate = Color(0.03, 0.05, 0.04, 0.95)
 	lbl.modulate = Color(0.52, 1.0, 0.72)
-	lbl.text = "📜 %s\n[%s | Bấm T nhận NV]" % [str(npc_cfg["name"]), str(zone_cfg["level_range"])]
+	lbl.text = "📜 %s\n[%s | Bấm J nhận NV]" % [str(npc_cfg["name"]), str(zone_cfg["level_range"])]
 	root.add_child(lbl)
 
 	return {
@@ -789,13 +789,17 @@ func _physics_process(delta: float) -> void:
 			var cur_hp: float = float(playtest_controller.get("hero_hp"))
 			var max_hp: float = float(playtest_controller.get("hero_max_hp"))
 			if cur_hp < max_hp:
-				playtest_controller.set("hero_hp", minf(max_hp, cur_hp + max_hp * 0.12 * delta))
+				var next_hp: float = minf(max_hp, cur_hp + max_hp * 0.12 * delta)
+				if playtest_controller.has_method("_set_hero_hp_synced"):
+					playtest_controller.call("_set_hero_hp_synced", next_hp)
+				else:
+					playtest_controller.set("hero_hp", next_hp)
 
 	if _interact_prompt_btn != null:
 		if _nearest_npc_idx >= 0 and not is_board_open():
 			var npc_c: Dictionary = npcs[_nearest_npc_idx]["npc_cfg"]
 			var z_c: Dictionary = npcs[_nearest_npc_idx]["zone"]
-			_interact_prompt_btn.text = "📜 %s (%s) — Bấm [T] mở Bảng Nhiệm Vụ" % [str(npc_c["name"]), str(z_c["level_range"])]
+			_interact_prompt_btn.text = "📜 %s (%s) — Bấm [J] mở Bảng Nhiệm Vụ" % [str(npc_c["name"]), str(z_c["level_range"])]
 			_interact_prompt_btn.visible = true
 		else:
 			_interact_prompt_btn.visible = false

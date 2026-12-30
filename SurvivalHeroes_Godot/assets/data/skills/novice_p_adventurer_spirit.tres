@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_5ok65"]
+
+[resource]
+script = ExtResource("1_5ok65")
+id = "novice_p_adventurer_spirit"
+skill_name = "Ý Chí Tân Thủ"
+description = "Nội tại: Tăng +5% MaxHP cơ bản giúp sống sót tốt trong giai đoạn đầu ở Solmourne."
+icon_glyph = "🌿"
+accent_color = Color(0.45, 0.95, 0.65, 1)
+slot_index = 4
+is_passive = true
+mana_cost = 0.0
+cooldown = 0.0
+passive_stat_field = "max_hp"
+passive_stat_pct_bonus = 0.05

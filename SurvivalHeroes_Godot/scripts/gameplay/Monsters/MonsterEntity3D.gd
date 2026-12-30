@@ -2,6 +2,8 @@ extends CharacterBody3D
 class_name MonsterEntity3D
 
 const VisualBuilderScript = preload("res://scripts/gameplay/Monsters/MonsterVisualBuilder.gd")
+const CombatCompScript = preload("res://scripts/gameplay/Combat/CombatComponent.gd")
+const StatusEffectScript = preload("res://scripts/gameplay/Combat/StatusEffect.gd")
 
 ## Survival-RPG Monster & Region Boss Entity for 720m Map Solmourne.
 ## Features:
@@ -126,7 +128,8 @@ var _windup_timer: float = 0.0
 var _windup_total: float = 0.95
 var _windup_zones: Array[Dictionary] = [] # [{ "center": Vector3, "radius": float, "outer": MeshInstance3D, "inner": MeshInstance3D }]
 
-# Debuffs applied by Hero
+# Debuffs applied by Hero & Unified CombatComponent
+var combat_component: CombatCompScript = null
 var _slow_timer: float = 0.0
 var _burn_timer: float = 0.0
 var _burn_dps: float = 0.0
@@ -242,10 +245,72 @@ func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_
 	add_child(_visual_root)
 
 	_build_overhead_bar()
+	combat_component = CombatCompScript.new()
+	combat_component.name = "CombatComponent"
+	add_child(combat_component)
+	var mob_armor: float = float(zone_tier) * 12.0 * (1.25 if is_boss else 1.0)
+	combat_component.setup_for_enemy(self, display_name, max_hp, mob_armor, attack_damage, is_boss, manager as Node3D)
+	combat_component.damage_taken.connect(_on_combat_damage_taken)
+	combat_component.stun_state_changed.connect(_on_combat_stun_changed)
+	combat_component.died.connect(_on_combat_died)
 	_patrol_target = home_pos
 	_anim_phase = randf() * TAU
 	_breath_phase = randf() * TAU
 	_skill_timer = 4.5 if is_boss else 999.0
+
+
+func get_combat_component() -> CombatCompScript:
+	return combat_component
+
+
+func apply_knockback_impulse(kb_vec: Vector3) -> void:
+	if not is_alive() or is_boss or kb_vec.length_squared() < 0.01:
+		return
+	var capped: Vector3 = kb_vec.limit_length(2.4) * 0.32
+	move_and_collide(Vector3(capped.x, 0.0, capped.z))
+	global_position.y = home_pos.y
+
+
+func _on_combat_damage_taken(_amount: float, _dtype: int, _is_crit: bool, _attacker: Node, _shielded: float) -> void:
+	if not is_alive() or state == AIState.LEASH_RETURN:
+		return
+	current_hp = combat_component.get_current_hp()
+	_hit_flash_timer = 0.14
+	_recoil_timer = 0.24 if not is_boss else 0.15
+	_set_hit_flash(true)
+	if state == AIState.IDLE_PATROL:
+		state = AIState.AGGRO_CHASE
+		if _camp_manager != null and _camp_manager.has_method("alert_pack"):
+			_camp_manager.call("alert_pack", self, 13.0)
+	if is_boss and not phase2_enraged and current_hp > 0.0 and current_hp <= max_hp * 0.40:
+		phase2_enraged = true
+		_roar_timer = 0.82
+		_update_boss_ring_color(Color(1.0, 0.14, 0.12))
+		if _camp_manager != null and _camp_manager.has_method("spawn_aoe_burst"):
+			_camp_manager.call("spawn_aoe_burst", global_position + Vector3(0.0, 0.14, 0.0), 6.2, Color(1.0, 0.18, 0.12))
+		if _camp_manager != null and _camp_manager.has_method("spawn_floating_text"):
+			_camp_manager.call("spawn_floating_text", global_position + Vector3(0.0, 3.6 * visual_scale, 0.0), "🔥 CUỒNG NỘ GIAI ĐOẠN 2!", Color(1.0, 0.22, 0.18))
+		if _camp_manager != null and _camp_manager.has_method("notify_announcement"):
+			_camp_manager.call("notify_announcement", "🔥 %s ĐÃ HÓA CUỒNG NỘ (<40%% HP)!" % display_name)
+	_refresh_hp_bar()
+
+
+func _on_combat_stun_changed(stunned: bool) -> void:
+	if stunned and state == AIState.WINDUP_SKILL:
+		# Choáng ngắt ngay chiêu đang gồng của Boss/Quái!
+		_clear_telegraph()
+		_clear_charge_orb()
+		_set_boss_red_eyes(false)
+		_active_skill_name = ""
+		_last_label_hp = -1
+		state = AIState.AGGRO_CHASE
+		_refresh_hp_bar()
+
+
+func _on_combat_died(_killer: Node) -> void:
+	if state != AIState.DEAD_RESPAWN:
+		current_hp = 0.0
+		_die()
 
 
 func _ready() -> void:
@@ -343,9 +408,13 @@ func apply_debuff(kind: String, duration: float, dps: float = 0.0) -> void:
 		return
 	if kind == "slow":
 		_slow_timer = maxf(_slow_timer, duration)
+		if combat_component != null:
+			combat_component.apply_status_effect(StatusEffectScript.create_slow(0.35, duration))
 	elif kind == "burn":
 		_burn_timer = maxf(_burn_timer, duration)
 		_burn_dps = maxf(_burn_dps, dps)
+		if combat_component != null:
+			combat_component.apply_status_effect(StatusEffectScript.create_burn(maxf(8.0, dps), duration))
 
 
 func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = Vector3.ZERO) -> void:
@@ -353,6 +422,8 @@ func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = 
 		return
 	var dmg: float = maxf(1.0, amount)
 	current_hp = maxf(0.0, current_hp - dmg)
+	if combat_component != null:
+		combat_component.set_current_hp(current_hp)
 	_hit_flash_timer = 0.14
 	_recoil_timer = 0.24 if not is_boss else 0.15
 	_set_hit_flash(true)
@@ -395,6 +466,12 @@ func heal_amount(amount: float) -> void:
 	if not is_alive() or amount <= 0.0:
 		return
 	var prev: float = current_hp
+	if combat_component != null:
+		var actual_c: float = combat_component.receive_heal(amount, true)
+		current_hp = combat_component.get_current_hp()
+		if actual_c >= 0.5:
+			_refresh_hp_bar()
+		return
 	current_hp = minf(max_hp, current_hp + amount)
 	var actual: float = current_hp - prev
 	if actual >= 2.0:
@@ -424,6 +501,9 @@ func _respawn() -> void:
 	state = AIState.IDLE_PATROL
 	phase2_enraged = false
 	current_hp = max_hp
+	if combat_component != null:
+		combat_component.set_current_hp(max_hp)
+		combat_component.status_manager.clear_all_effects()
 	_slow_timer = 0.0
 	_burn_timer = 0.0
 	_attack_timer = 0.4
@@ -617,6 +697,11 @@ func _physics_process(delta: float) -> void:
 	# Animate articulated skeletal rig smoothly
 	_animate_rig(delta, hero_node)
 
+	# Nếu đang bị CHOÁNG (Stun): khóa hoàn toàn di chuyển & hành động trong duration
+	if combat_component != null and combat_component.is_stunned():
+		velocity = Vector3.ZERO
+		return
+
 	var hero_stealthed: bool = bool(_camp_manager.call("is_hero_stealthed"))
 	var hero_alive: bool = bool(_camp_manager.call("is_hero_alive"))
 	var can_see_hero: bool = hero_alive and (not hero_stealthed or dist_to_hero <= 3.2 or (reveals_stealth and dist_to_hero <= 8.0))
@@ -696,7 +781,8 @@ func _physics_process(delta: float) -> void:
 				_begin_telegraphed_skill(hero_node.global_position)
 				return
 
-			var spd_mult: float = (0.55 if _slow_timer > 0.0 else 1.0) * (1.22 if phase2_enraged else 1.0)
+			var cc_spd: float = combat_component.status_manager.get_speed_multiplier() if (combat_component != null and combat_component.status_manager != null) else 1.0
+			var spd_mult: float = minf(cc_spd, 0.55 if _slow_timer > 0.0 else 1.0) * (1.22 if phase2_enraged else 1.0)
 			if dist_to_hero > attack_range * 0.92:
 				_move_toward_xz(hero_node.global_position, move_speed * spd_mult, delta)
 			else:
@@ -761,7 +847,7 @@ func _perform_basic_attack(hero_pos: Vector3) -> void:
 			var fwd := Vector3(sin(_visual_root.rotation.y), 0.0, cos(_visual_root.rotation.y))
 			_camp_manager.call("spawn_slash_arc", global_position + fwd * (1.15 * visual_scale) + Vector3(0, 1.15 * visual_scale, 0), _visual_root.rotation.y, 1.55 * visual_scale, theme_color)
 		if _camp_manager.has_method("damage_hero"):
-			var dealt: float = float(_camp_manager.call("damage_hero", dmg, status_effect, display_name))
+			var dealt: float = float(_camp_manager.call("damage_hero", dmg, status_effect, display_name, self))
 			if dealt > 0.0 and lifesteal_ratio > 0.0:
 				heal_amount(dealt * lifesteal_ratio)
 
@@ -920,7 +1006,7 @@ func _execute_telegraphed_skill() -> void:
 			var d: float = Vector2(hero_node.global_position.x - c.x, hero_node.global_position.z - c.z).length()
 			if d <= r + 0.50:
 				hit_hero = true
-				var dealt: float = float(_camp_manager.call("damage_hero", skill_dmg, status_effect, display_name))
+				var dealt: float = float(_camp_manager.call("damage_hero", skill_dmg, status_effect, display_name, self))
 				if dealt > 0.0 and lifesteal_ratio > 0.0:
 					heal_amount(dealt * lifesteal_ratio)
 

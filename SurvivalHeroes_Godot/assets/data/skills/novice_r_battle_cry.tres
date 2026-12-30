@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_i1m16"]
+
+[resource]
+script = ExtResource("1_i1m16")
+id = "novice_r_battle_cry"
+skill_name = "Hơi Thở Sinh Tồn"
+description = "Tạo Khiên Chắn bằng 18% MaxHP trong 5s và đẩy sóng chấn động gây 115% STR xung quanh."
+icon_glyph = "🛡️"
+accent_color = Color(0.38, 0.96, 0.62, 1)
+slot_index = 2
+mana_cost = 16.0
+cooldown = 7.5
+scaling_stat = 2
+multiplier = 0.18
+hitbox_shape = 4
+radius_m = 4.2
+knockback_force = 1.6
+self_shield_stat_ratio = 0.18
+self_shield_duration = 5.0

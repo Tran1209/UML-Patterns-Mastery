@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Combat/SkillData.gd" id="1_jtwle"]
+
+[resource]
+script = ExtResource("1_jtwle")
+id = "guardian_e_taunt_roar"
+skill_name = "Hò Hét Khiêu Khích"
+description = "Khiêu khích toàn bộ quái trong 7.8m, tăng +35% Giáp trong 7s và tạo Khiên Chắn 22% MaxHP!"
+icon_glyph = "📯"
+accent_color = Color(1, 0.84, 0.3, 1)
+job_branch = 4
+slot_index = 1
+unlock_level = 20
+mana_cost = 18.0
+cooldown = 8.5
+scaling_stat = 2
+multiplier = 0.0
+hitbox_shape = 4
+radius_m = 7.8
+self_shield_stat_ratio = 0.22
+self_shield_duration = 7.0
+self_armor_pct_bonus = 0.35
+self_armor_duration = 7.0
+taunt_enemies = true
