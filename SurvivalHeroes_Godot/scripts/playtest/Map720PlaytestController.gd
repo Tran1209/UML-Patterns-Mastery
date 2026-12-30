@@ -112,6 +112,62 @@ func _ensure_map_loaded() -> void:
 		var poi_lbls := map_root.get_node_or_null("POILabels") as Node3D
 		if poi_lbls != null:
 			poi_lbls.visible = poi_labels_visible
+		_unlock_grass_bush_colliders()
+
+
+func _unlock_grass_bush_colliders() -> void:
+	if map_root == null:
+		return
+
+	# 1. Loai bo 3.442 box collider vo hinh bao quanh cac mang co xanh dam (LargeClusterColliders)
+	#    de nhan vat va bot di chuyen & an than tu do trong toan bo vung co xanh dam.
+	var removed_cluster_shapes := 0
+	var cluster_bodies := map_root.find_children("LargeClusterColliders", "StaticBody3D", true, false)
+	for cb in cluster_bodies:
+		var body := cb as StaticBody3D
+		if body == null:
+			continue
+		body.collision_layer = 0
+		body.collision_mask = 0
+		for ch in body.get_children():
+			if ch is CollisionShape3D:
+				(ch as CollisionShape3D).disabled = true
+				removed_cluster_shapes += 1
+		body.queue_free()
+
+	# 2. Loai bo 711 collider vo hinh "neg_z_occluder" (style == "natural") nam tren co xanh dam,
+	#    nhung GIU NGUYEN 159 tuong da/hang rao co hinh that ("tight_barrier") + nui bien + tuong ngan.
+	var natural_neg_z_indices := {}
+	var obs_json_path := "res://assets/maps/map720/obstacle_colliders.json"
+	if FileAccess.file_exists(obs_json_path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(obs_json_path))
+		if parsed is Dictionary:
+			var col_list = (parsed as Dictionary).get("colliders", [])
+			if col_list is Array:
+				for i in range(col_list.size()):
+					var entry = col_list[i]
+					if entry is Dictionary:
+						var kind := str((entry as Dictionary).get("kind", ""))
+						var style := str((entry as Dictionary).get("style", ""))
+						if kind == "neg_z_occluder" and style != "tight_barrier":
+							natural_neg_z_indices[i] = true
+
+	var removed_neg_z := 0
+	if not natural_neg_z_indices.is_empty():
+		var obs_bodies := map_root.find_children("ObstacleColliders", "StaticBody3D", true, false)
+		for ob in obs_bodies:
+			for ch in ob.get_children():
+				if not (ch is CollisionShape3D):
+					continue
+				var cname := ch.name
+				if cname.begins_with("Obstacle_neg_z_occluder_"):
+					var idx_str := cname.trim_prefix("Obstacle_neg_z_occluder_")
+					if idx_str.is_valid_int() and natural_neg_z_indices.has(int(idx_str)):
+						(ch as CollisionShape3D).disabled = true
+						ch.queue_free()
+						removed_neg_z += 1
+
+	print("[Map720Playtest] Unlocked dark-green grass stealth zones: removed %d LargeCluster shapes + %d natural neg_z shapes (kept cliffs, walls, tight_barriers, buildings)." % [removed_cluster_shapes, removed_neg_z])
 
 
 func _load_manifest_data() -> void:
