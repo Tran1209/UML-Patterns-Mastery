@@ -608,6 +608,12 @@ func _physics_process(delta: float) -> void:
 	tick_cooldowns(delta)
 
 
+func reset_all_cooldowns() -> void:
+	for i in range(cooldowns.size()):
+		cooldowns[i] = 0.0
+	cooldowns_updated.emit(cooldowns, max_cooldowns)
+
+
 func tick_cooldowns(delta: float) -> void:
 	var any_active: bool = false
 	for i in range(4):

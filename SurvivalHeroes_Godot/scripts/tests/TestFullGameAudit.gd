@@ -142,6 +142,13 @@ func _run_full_audit() -> void:
 	ctrl.call("_on_hero_damaged", 500.0, "burn", "Boss Test", test_mob)
 	_assert_near(float(ctrl.get("hero_hp")), hp_before_hit, 0.01, "Đang trong 0.35s I-Frame của Dash né trọn 500 sát thương & không dính Burn")
 
+	# Kiểm tra DEV panel 0s Cooldown & reset_all_cooldowns() tương thích Array[float]
+	ctrl.call("toggle_no_cooldown_mode")
+	ctrl.call("cast_skill_slot", 0)
+	var cds_after: Array = skill_mgr.get("cooldowns")
+	_assert_true(float(cds_after[0]) == 0.0 and float(ctrl.get("dash_cd_timer")) == 0.0, "DEV 0s Hồi Chiêu reset sạch Array[float] cooldowns mà không lỗi kiểu dữ liệu")
+	ctrl.call("toggle_no_cooldown_mode")
+
 	# ------------------------------------------------------------------------
 	# 4. KIỂM TRA LƯU GAME / NẠP GAME / TẠO MỚI / CHỐNG SỬA FILE SAVE (ANTI-HACK)
 	# ------------------------------------------------------------------------

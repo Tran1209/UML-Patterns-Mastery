@@ -398,8 +398,7 @@ func cast_skill_slot(slot_idx: int) -> void:
 	var aim: Dictionary = _get_aim_dir_and_point()
 	skill_manager.call("try_cast_skill", slot_idx, aim["dir"] as Vector3, aim["point"] as Vector3, _get_cdr_mult())
 	if no_cooldown_mode:
-		skill_manager.set("cooldowns", [0.0, 0.0, 0.0, 0.0])
-		skill_manager.cooldowns_updated.emit(skill_manager.get("cooldowns"), skill_manager.get("max_cooldowns"))
+		skill_manager.call("reset_all_cooldowns")
 	_sync_from_stat_system()
 
 
@@ -1400,9 +1399,10 @@ func toggle_no_cooldown_mode() -> void:
 	if no_cooldown_mode:
 		dash_cd_timer = 0.0
 		cd_f = 0.0
+		if combat_skill_hud != null:
+			combat_skill_hud.call("update_dash_cooldown", 0.0, DASH_COOLDOWN)
 		if skill_manager != null:
-			skill_manager.set("cooldowns", [0.0, 0.0, 0.0, 0.0])
-			skill_manager.cooldowns_updated.emit(skill_manager.get("cooldowns"), skill_manager.get("max_cooldowns"))
+			skill_manager.call("reset_all_cooldowns")
 		_show_announcement("⚡ [DEV] BẬT CHẾ ĐỘ KHÔNG HỒI CHIÊU (0s COOLDOWN)!")
 	else:
 		_show_announcement("⏱️ [DEV] TẮT CHẾ ĐỘ 0s COOLDOWN")
@@ -2014,6 +2014,10 @@ func load_game_progress(announce_on_missing: bool = true) -> bool:
 		teleport_hero_to(Vector2(float(prog["pos_x"]), float(prog["pos_z"])))
 
 	_is_loading_save = false
+	hero_slow_timer = 0.0
+	hero_dot_timer = 0.0
+	if dev_panel_hud != null and dev_panel_hud.has_method("refresh_state"):
+		dev_panel_hud.call("refresh_state")
 	_show_announcement("💾 ĐÃ NẠP TIẾN TRÌNH: Cấp %d/80 · %d Vàng! ([F5] Lưu · [F10] Tạo Mới)" % [hero_level, hero_gold])
 	return true
 
@@ -2038,6 +2042,13 @@ func reset_new_game_progress() -> void:
 	hero_gold = 0
 	hero_kills = 0
 	hero_dead = false
+	dash_cd_timer = 0.0
+	cd_f = 0.0
+	hero_slow_timer = 0.0
+	hero_dot_timer = 0.0
+	hero_iframe_timer = 0.0
+	if combat_skill_hud != null:
+		combat_skill_hud.call("update_dash_cooldown", 0.0, DASH_COOLDOWN)
 	_sync_from_stat_system()
 	_set_hero_hp_synced(hero_max_hp)
 	hero_mp = hero_max_mp
@@ -2047,6 +2058,8 @@ func reset_new_game_progress() -> void:
 		quest_manager.call("load_from_dict", {})
 	teleport_hero_to(PRESET_POIS[0]["pos"])
 	_is_loading_save = false
+	if dev_panel_hud != null and dev_panel_hud.has_method("refresh_state"):
+		dev_panel_hud.call("refresh_state")
 	_show_announcement("🌱 ĐÃ TẠO MỚI NHÂN VẬT VỀ CẤP 1 (TÂN THỦ)!")
 
 
