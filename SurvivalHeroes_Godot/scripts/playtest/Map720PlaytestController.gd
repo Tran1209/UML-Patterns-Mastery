@@ -49,6 +49,7 @@ var dash_timer: float = 0.0
 var dash_cd_timer: float = 0.0
 var dash_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var walk_bob_phase: float = 0.0
+var _hero_cast_anim_timer: float = 0.0
 var is_in_stealth_bush: bool = false
 var grayscale_enabled: bool = false
 var hud_visible: bool = true
@@ -173,12 +174,192 @@ func _ensure_map_loaded() -> void:
 				add_child(inst)
 				map_root = inst as Node3D
 	if map_root != null:
-		var static_cam := map_root.get_node_or_null("Environment/Camera3D") as Camera3D
-		if static_cam != null:
-			static_cam.current = false
-		var poi_lbls := map_root.get_node_or_null("POILabels") as Node3D
-		if poi_lbls != null:
-			poi_lbls.visible = poi_labels_visible
+		for cam_node in map_root.find_children("*", "Camera3D", true, false):
+			if cam_node is Camera3D:
+				(cam_node as Camera3D).current = false
+		for lbl_node in map_root.find_children("POILabels", "Node3D", true, false):
+			if lbl_node is Node3D:
+				(lbl_node as Node3D).visible = poi_labels_visible
+		_unlock_grass_bush_colliders()
+		_optimize_runtime_map_rendering()
+
+
+func _unlock_grass_bush_colliders() -> void:
+	if map_root == null:
+		return
+	# 1. Remove 3,442 invisible box colliders covering dark-green stealth grass (LargeClusterColliders)
+	for cb in map_root.find_children("LargeClusterColliders", "StaticBody3D", true, false):
+		var body := cb as StaticBody3D
+		if body == null:
+			continue
+		body.collision_layer = 0
+		body.collision_mask = 0
+		for ch in body.get_children():
+			if ch is CollisionShape3D:
+				(ch as CollisionShape3D).disabled = true
+		body.queue_free()
+
+	# 2. Remove 711 invisible natural neg_z grass occluders while keeping all cliffs, walls, buildings & tight_barriers
+	var natural_neg_z_indices: Dictionary = {}
+	var obs_json_path: String = "res://assets/maps/map720/obstacle_colliders.json"
+	if FileAccess.file_exists(obs_json_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(obs_json_path))
+		if parsed is Dictionary:
+			var col_list: Variant = (parsed as Dictionary).get("colliders", [])
+			if col_list is Array:
+				var arr: Array = col_list as Array
+				for i in range(arr.size()):
+					var entry: Variant = arr[i]
+					if entry is Dictionary:
+						var ed: Dictionary = entry as Dictionary
+						var kind: String = str(ed.get("kind", ""))
+						var style: String = str(ed.get("style", ""))
+						if kind == "neg_z_occluder" and style != "tight_barrier":
+							natural_neg_z_indices[i] = true
+
+	if not natural_neg_z_indices.is_empty():
+		for ob in map_root.find_children("ObstacleColliders", "StaticBody3D", true, false):
+			for ch in ob.get_children():
+				if not (ch is CollisionShape3D):
+					continue
+				var cname: String = String(ch.name)
+				if cname.begins_with("Obstacle_neg_z_occluder_"):
+					var idx_str: String = cname.trim_prefix("Obstacle_neg_z_occluder_")
+					if idx_str.is_valid_int() and natural_neg_z_indices.has(int(idx_str)):
+						(ch as CollisionShape3D).disabled = true
+						ch.queue_free()
+
+
+func _optimize_runtime_map_rendering() -> void:
+	if map_root == null:
+		return
+	# 0. Fix Terrain720 shader if use_*_pbr flags were left true without bound PBR textures
+	#    (eliminates 30 wasted textureGrad calls/pixel on 1x1 dummy textures AND restores procedural flagstones/cobbles!)
+	for tnode in map_root.find_children("Terrain720", "StaticBody3D", true, false):
+		for tch in tnode.get_children():
+			if tch is MeshInstance3D:
+				var tmi := tch as MeshInstance3D
+				var tmat: Material = tmi.material_override
+				if tmat == null and tmi.mesh != null and tmi.mesh.get_surface_count() > 0:
+					tmat = tmi.get_active_material(0)
+				if tmat is ShaderMaterial:
+					var sm := tmat as ShaderMaterial
+					if sm.get_shader_parameter("ground_albedo_tex") == null:
+						sm.set_shader_parameter("use_ground_pbr", false)
+					if sm.get_shader_parameter("grass_albedo_tex") == null:
+						sm.set_shader_parameter("use_grass_pbr", false)
+					if sm.get_shader_parameter("road_albedo_tex") == null:
+						sm.set_shader_parameter("use_road_pbr", false)
+					if sm.get_shader_parameter("cliff_albedo_tex") == null:
+						sm.set_shader_parameter("use_cliff_pbr", false)
+
+	# 1. Tune DirectionalLight3D for crisp single-pass MOBA isometric shadows instead of 4 full-map cascades
+	for lnode in map_root.find_children("*", "DirectionalLight3D", true, false):
+		var dl := lnode as DirectionalLight3D
+		if dl != null and dl.shadow_enabled:
+			dl.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			dl.directional_shadow_max_distance = 64.0
+
+	# 2. Spatially chunk visible 720x720m MultiMeshInstance3Ds into an 8x8 grid (90x90m tight centered AABBs)
+	#    so hardware frustum culling skips >90% of off-screen trees/rocks/props with 100% identical visuals!
+	const GRID_N: int = 8
+	const CELL_SIZE: float = WORLD_SIZE_M / float(GRID_N)
+	var mm_nodes: Array[Node] = map_root.find_children("*", "MultiMeshInstance3D", true, false)
+	for n in mm_nodes:
+		var mmi := n as MultiMeshInstance3D
+		if mmi == null or not mmi.visible or not mmi.is_visible_in_tree():
+			continue
+		var src_mm: MultiMesh = mmi.multimesh
+		if src_mm == null or src_mm.mesh == null:
+			continue
+		var total_cnt: int = src_mm.instance_count
+		if total_cnt <= 24:
+			if String(mmi.name) == "RocksMultiMesh":
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+
+		var is_tiny_pebbles: bool = (String(mmi.name) == "RocksMultiMesh")
+		var shadow_mode: GeometryInstance3D.ShadowCastingSetting = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_tiny_pebbles else mmi.cast_shadow
+		)
+		var use_cols: bool = src_mm.use_colors
+		var use_cdata: bool = src_mm.use_custom_data
+		var buckets: Dictionary = {}
+		var mmi_xform: Transform3D = mmi.transform
+
+		for idx in range(total_cnt):
+			var xf: Transform3D = src_mm.get_instance_transform(idx)
+			var wpos: Vector3 = mmi_xform * xf.origin
+			var gx: int = clampi(int(floor((wpos.x + HALF_WORLD_M) / CELL_SIZE)), 0, GRID_N - 1)
+			var gz: int = clampi(int(floor((wpos.z + HALF_WORLD_M) / CELL_SIZE)), 0, GRID_N - 1)
+			var key: int = gz * GRID_N + gx
+			if not buckets.has(key):
+				buckets[key] = PackedInt32Array()
+			var arr_idx: PackedInt32Array = buckets[key]
+			arr_idx.append(idx)
+			buckets[key] = arr_idx
+
+		if buckets.size() <= 1:
+			mmi.cast_shadow = shadow_mode
+			continue
+
+		var parent_n: Node = mmi.get_parent()
+		var chunk_holder := Node3D.new()
+		chunk_holder.name = String(mmi.name) + "_SpatialChunks"
+		chunk_holder.transform = mmi_xform
+		parent_n.add_child(chunk_holder)
+
+		for bkey in buckets.keys():
+			var indices: PackedInt32Array = buckets[bkey]
+			var c_cnt: int = indices.size()
+			var centroid := Vector3.ZERO
+			for k in range(c_cnt):
+				centroid += src_mm.get_instance_transform(indices[k]).origin
+			centroid /= float(c_cnt)
+
+			var sub_mm := MultiMesh.new()
+			sub_mm.transform_format = MultiMesh.TRANSFORM_3D
+			sub_mm.use_colors = use_cols
+			sub_mm.use_custom_data = use_cdata
+			sub_mm.mesh = src_mm.mesh
+			sub_mm.instance_count = c_cnt
+			for k in range(c_cnt):
+				var orig_i: int = indices[k]
+				var inst_xf: Transform3D = src_mm.get_instance_transform(orig_i)
+				inst_xf.origin -= centroid
+				sub_mm.set_instance_transform(k, inst_xf)
+				if use_cols:
+					sub_mm.set_instance_color(k, src_mm.get_instance_color(orig_i))
+				if use_cdata:
+					sub_mm.set_instance_custom_data(k, src_mm.get_instance_custom_data(orig_i))
+
+			var sub_mmi := MultiMeshInstance3D.new()
+			sub_mmi.name = "Chunk_%d" % int(bkey)
+			sub_mmi.position = centroid
+			sub_mmi.multimesh = sub_mm
+			sub_mmi.material_override = mmi.material_override
+			sub_mmi.cast_shadow = shadow_mode
+			sub_mmi.layers = mmi.layers
+			sub_mmi.visibility_range_end = 155.0
+			sub_mmi.visibility_range_end_margin = 10.0
+			chunk_holder.add_child(sub_mmi)
+
+		mmi.visible = false
+		mmi.queue_free()
+
+	# 3. Distance-cull small/medium individual props & buildings (>105m outside -55 deg MOBA camera view)
+	for mnode in map_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := mnode as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var p_node: Node = mi.get_parent()
+		if p_node != null and String(p_node.name) == "Terrain720":
+			continue
+		var aabb: AABB = mi.mesh.get_aabb()
+		if aabb.size.x > 65.0 or aabb.size.z > 65.0:
+			continue
+		mi.visibility_range_end = 105.0
+		mi.visibility_range_end_margin = 8.0
 
 
 func _load_manifest_data() -> void:
@@ -212,54 +393,65 @@ func _collect_building_roofs() -> void:
 	building_roof_entries.clear()
 	if map_root == null:
 		return
+	var candidate_buildings: Array[Node3D] = []
 	var pois_node := map_root.get_node_or_null("POIs")
-	if pois_node == null:
-		return
-	for region_node in pois_node.get_children():
-		for b_node in region_node.get_children():
-			if not (b_node is Node3D):
-				continue
-			var bn := b_node as Node3D
-			var roofs: Array[Node3D] = []
-			var controller: BuildingPrefabController = null
-			var bw: float = float(bn.get_meta("width_m", 6.0))
-			var bd: float = float(bn.get_meta("depth_m", 6.0))
-			var shape_cat := str(bn.get_meta("shape_category", ""))
-			var is_round := (shape_cat in ["round_hut_cluster", "circular_temple"])
-			var prefab_slot := bn.get_node_or_null("PrefabSlot") as Node3D
-			if prefab_slot != null and prefab_slot.get_child_count() > 0:
-				var first_prefab := prefab_slot.get_child(0) as Node3D
-				if first_prefab != null:
-					controller = _find_building_controller_recursive(first_prefab)
-					if first_prefab.has_meta("source_footprint_xz"):
-						var fp: Vector2 = first_prefab.get_meta("source_footprint_xz")
-						bw = fp.x * absf(first_prefab.scale.x)
-						bd = fp.y * absf(first_prefab.scale.z)
-				if controller != null:
-					for rf in controller.get_roof_nodes():
-						if is_instance_valid(rf) and not roofs.has(rf):
-							roofs.append(rf)
-				_find_prefab_roofs_recursive(prefab_slot, roofs)
-			else:
-				_find_roofs_recursive(bn, roofs)
-			if controller == null and roofs.is_empty():
-				continue
-			var interior_shapes: Array[Dictionary] = []
+	if pois_node != null:
+		for region_node in pois_node.get_children():
+			for b_node in region_node.get_children():
+				if b_node is Node3D:
+					candidate_buildings.append(b_node as Node3D)
+	for nha_container in map_root.find_children("Nha_CongTrinh", "Node3D", true, false):
+		for b_node in nha_container.get_children():
+			if b_node is Node3D and not candidate_buildings.has(b_node as Node3D):
+				candidate_buildings.append(b_node as Node3D)
+
+	for bn in candidate_buildings:
+		var roofs: Array[Node3D] = []
+		var controller: BuildingPrefabController = null
+		var bw: float = float(bn.get_meta("width_m", 6.0))
+		var bd: float = float(bn.get_meta("depth_m", 6.0))
+		var shape_cat := str(bn.get_meta("shape_category", ""))
+		var is_round := (shape_cat in ["round_hut_cluster", "circular_temple"])
+		var prefab_slot := bn.get_node_or_null("PrefabSlot") as Node3D
+		if prefab_slot != null and prefab_slot.get_child_count() > 0:
+			var first_prefab := prefab_slot.get_child(0) as Node3D
+			if first_prefab != null:
+				controller = _find_building_controller_recursive(first_prefab)
+				if first_prefab.has_meta("source_footprint_xz"):
+					var fp: Vector2 = first_prefab.get_meta("source_footprint_xz")
+					bw = fp.x * absf(first_prefab.scale.x)
+					bd = fp.y * absf(first_prefab.scale.z)
 			if controller != null:
-				interior_shapes = _collect_interior_shapes(bn, controller)
-			var entry := {
-				"pos": Vector2(bn.global_position.x, bn.global_position.z),
-				"hw": bw * 0.5 + 0.35,
-				"hd": bd * 0.5 + 0.35,
-				"is_round": is_round,
-				"rot_y": bn.rotation.y,
-				"roofs": roofs,
-				"interior_shapes": interior_shapes,
-				"hidden": false,
-			}
+				for rf in controller.get_roof_nodes():
+					if is_instance_valid(rf) and not roofs.has(rf):
+						roofs.append(rf)
+			_find_prefab_roofs_recursive(prefab_slot, roofs)
+		else:
+			controller = _find_building_controller_recursive(bn)
 			if controller != null:
-				entry["controller"] = controller
-			building_roof_entries.append(entry)
+				for rf in controller.get_roof_nodes():
+					if is_instance_valid(rf) and not roofs.has(rf):
+						roofs.append(rf)
+			_find_prefab_roofs_recursive(bn, roofs)
+			_find_roofs_recursive(bn, roofs)
+		if controller == null and roofs.is_empty():
+			continue
+		var interior_shapes: Array[Dictionary] = []
+		if controller != null:
+			interior_shapes = _collect_interior_shapes(bn, controller)
+		var entry := {
+			"pos": Vector2(bn.global_position.x, bn.global_position.z),
+			"hw": bw * 0.5 + 0.35,
+			"hd": bd * 0.5 + 0.35,
+			"is_round": is_round,
+			"rot_y": bn.rotation.y,
+			"roofs": roofs,
+			"interior_shapes": interior_shapes,
+			"hidden": false,
+		}
+		if controller != null:
+			entry["controller"] = controller
+		building_roof_entries.append(entry)
 
 
 func _collect_interior_shapes(bn: Node3D, controller: BuildingPrefabController) -> Array[Dictionary]:
@@ -452,8 +644,8 @@ func _spawn_moba_camera() -> void:
 	moba_cam = Camera3D.new()
 	moba_cam.name = "MobaPlaytestCamera"
 	moba_cam.fov = 50.0
-	moba_cam.near = 0.5
-	moba_cam.far = 450.0
+	moba_cam.near = 0.6
+	moba_cam.far = 135.0
 	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
 	add_child(moba_cam)
 	moba_cam.current = true
@@ -712,6 +904,7 @@ void fragment() {
 		var btn := Button.new()
 		btn.text = "[%s] %s" % [str(item["key"]), str(item["label"])]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.focus_mode = Control.FOCUS_NONE
 		btn.add_theme_font_size_override("font_size", 12)
 		var target_pos: Vector2 = item["pos"]
 		btn.pressed.connect(func() -> void: teleport_hero_to(target_pos))
@@ -801,9 +994,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_L:
 					poi_labels_visible = not poi_labels_visible
 					if map_root != null:
-						var poi_lbls := map_root.get_node_or_null("POILabels") as Node3D
-						if poi_lbls != null:
-							poi_lbls.visible = poi_labels_visible
+						for lbl_node in map_root.find_children("POILabels", "Node3D", true, false):
+							if lbl_node is Node3D:
+								(lbl_node as Node3D).visible = poi_labels_visible
 				KEY_H:
 					hud_visible = not hud_visible
 					if hud_root != null:
@@ -906,6 +1099,7 @@ func cast_basic_bolt() -> void:
 	if hero_dead or camp_manager == null or cd_lmb > 0.0:
 		return
 	cd_lmb = 0.38 * _get_cdr_mult()
+	_hero_cast_anim_timer = 0.22
 	var aim: Dictionary = _get_aim_dir_and_point()
 	var dir: Vector3 = aim["dir"] as Vector3
 	var dmg: float = _get_hero_attack()
@@ -917,6 +1111,7 @@ func cast_skill_q() -> void:
 	if hero_dead or camp_manager == null or cd_q > 0.0:
 		return
 	cd_q = 3.2 * _get_cdr_mult()
+	_hero_cast_anim_timer = 0.28
 	var aim: Dictionary = _get_aim_dir_and_point()
 	var dir: Vector3 = aim["dir"] as Vector3
 	var skill_mult: float = 2.2 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
@@ -929,6 +1124,7 @@ func cast_skill_e() -> void:
 	if hero_dead or camp_manager == null or cd_e > 0.0:
 		return
 	cd_e = 5.0 * _get_cdr_mult()
+	_hero_cast_anim_timer = 0.30
 	var skill_mult: float = 1.9 * (1.25 if active_boss_buffs.has("gilded_greed") else 1.0)
 	var dmg: float = _get_hero_attack() * skill_mult
 	var hits: int = camp_manager.apply_hero_damage_in_radius(hero.global_position, 5.8, dmg, 0.20, "slow", Color(0.22, 0.86, 1.0))
@@ -940,6 +1136,7 @@ func cast_skill_r() -> void:
 	if hero_dead or camp_manager == null or cd_r > 0.0:
 		return
 	cd_r = 9.0 * _get_cdr_mult()
+	_hero_cast_anim_timer = 0.34
 	var aim: Dictionary = _get_aim_dir_and_point()
 	var target_pt: Vector3 = aim["point"] as Vector3
 	var offset := Vector3(target_pt.x - hero.global_position.x, 0.0, target_pt.z - hero.global_position.z)
@@ -1124,7 +1321,6 @@ func _physics_process(delta: float) -> void:
 			hero_dot_timer = 0.0
 			teleport_hero_to(Vector2(-36.0, 26.0))
 			_show_announcement("✨ Đã hồi sinh tại Thành Cổ Tro Tàn!")
-		_update_camera(delta)
 		_hud_tick_acc += delta
 		if _hud_tick_acc >= 0.10:
 			_hud_tick_acc = 0.0
@@ -1179,18 +1375,24 @@ func _physics_process(delta: float) -> void:
 	if hero.global_position.y < -2.0:
 		hero.global_position.y = 0.05
 
-	# Rotate hero smoothly toward movement velocity + subtle walking bob
+	# Rotate hero smoothly toward movement velocity + fluid walking stride / dash / cast lean
 	var flat_speed := Vector2(horiz_vel.x, horiz_vel.z).length()
+	if _hero_cast_anim_timer > 0.0:
+		_hero_cast_anim_timer = maxf(0.0, _hero_cast_anim_timer - delta)
 	if hero_visual_root != null:
-		if flat_speed > 0.25:
+		if flat_speed > 0.25 and _hero_cast_anim_timer <= 0.05:
 			var target_yaw := atan2(horiz_vel.x, horiz_vel.z)
-			hero_visual_root.rotation.y = lerp_angle(hero_visual_root.rotation.y, target_yaw, clampf(delta * 14.0, 0.0, 1.0))
-			walk_bob_phase += delta * (14.0 if flat_speed > 10.0 else 10.0)
-			hero_visual_root.position.y = absf(sin(walk_bob_phase)) * 0.12
+			hero_visual_root.rotation.y = lerp_angle(hero_visual_root.rotation.y, target_yaw, clampf(delta * 15.0, 0.0, 1.0))
+		if flat_speed > 0.25:
+			walk_bob_phase += delta * (13.5 if flat_speed > 10.0 else 9.5)
+			hero_visual_root.position.y = absf(sin(walk_bob_phase)) * 0.085
+			hero_visual_root.rotation_degrees.z = sin(walk_bob_phase) * 3.2
 		else:
 			hero_visual_root.position.y = lerpf(hero_visual_root.position.y, 0.0, clampf(delta * 12.0, 0.0, 1.0))
+			hero_visual_root.rotation_degrees.z = lerpf(hero_visual_root.rotation_degrees.z, 0.0, clampf(delta * 12.0, 0.0, 1.0))
+		var target_pitch: float = 18.0 if dash_timer > 0.0 else (14.0 * sin((_hero_cast_anim_timer / 0.30) * PI) if _hero_cast_anim_timer > 0.0 else clampf(flat_speed * 0.45, 0.0, 7.5))
+		hero_visual_root.rotation_degrees.x = lerpf(hero_visual_root.rotation_degrees.x, target_pitch, clampf(delta * 16.0, 0.0, 1.0))
 
-	_update_camera(delta)
 	_update_stealth_state()
 	_update_building_roof_cutaway()
 	_update_click_marker(delta)
@@ -1200,11 +1402,15 @@ func _physics_process(delta: float) -> void:
 		_update_hud()
 
 
+func _process(delta: float) -> void:
+	_update_camera(delta)
+
+
 func _update_camera(delta: float) -> void:
 	if moba_cam == null or hero == null:
 		return
 	var desired := hero.global_position + Vector3(0.0, cam_height, cam_height * CAM_Z_RATIO)
-	var t := 1.0 - exp(-9.5 * delta)
+	var t := 1.0 - exp(-14.0 * delta)
 	moba_cam.global_position = moba_cam.global_position.lerp(desired, t)
 	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
 
@@ -1330,8 +1536,9 @@ func _update_hud() -> void:
 	if status_label != null:
 		var dash_txt := "Sẵn sàng" if dash_cd_timer <= 0.0 else ("Hồi %.1fs" % dash_cd_timer)
 		var mode_txt := " | 🎞 THANG XÁM" if grayscale_enabled else ""
-		status_label.text = "Khu vực: %s (%s) | Tọa độ: (%.1f, %.1f, %.1f) | Cam: %.0fm | Lướt: %s%s" % [
-			nearest_name, nearest_style, hx, hy, hz, cam_height, dash_txt, mode_txt
+		var fps_now: int = Engine.get_frames_per_second()
+		status_label.text = "Khu vực: %s (%s) | FPS: %d\nTọa độ: (%.1f, %.1f) | Cam: %.0fm | Lướt: %s%s" % [
+			nearest_name, nearest_style, fps_now, hx, hz, cam_height, dash_txt, mode_txt
 		]
 	if minimap_rect != null and minimap_hero_dot != null:
 		var u := clampf((hx + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 1.0)

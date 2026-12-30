@@ -196,6 +196,27 @@ func alert_pack(source: Node3D, radius: float) -> void:
 				m.alert_to_hero()
 
 
+func compute_pack_separation(self_mob: Node3D, min_dist: float) -> Vector3:
+	var push := Vector3.ZERO
+	var sx: float = self_mob.global_position.x
+	var sz: float = self_mob.global_position.z
+	var min_d2: float = min_dist * min_dist
+	for m in all_monsters:
+		if not is_instance_valid(m) or m == self_mob or not m.is_alive():
+			continue
+		var dx: float = sx - m.global_position.x
+		var dz: float = sz - m.global_position.z
+		var d2: float = dx * dx + dz * dz
+		if d2 > 0.0001 and d2 < min_d2:
+			var d: float = sqrt(d2)
+			var w: float = (min_dist - d) / min_dist
+			push.x += (dx / d) * w
+			push.z += (dz / d) * w
+		elif d2 <= 0.0001:
+			push.x += 0.35
+	return push
+
+
 func heal_weakest_packmate(healer: Node3D, radius: float) -> void:
 	var best: Node3D = null
 	var lowest_ratio: float = 0.88
@@ -331,6 +352,11 @@ func _make_unshaded_mat(col: Color, alpha: float, em_e: float = 2.0) -> Standard
 	return m
 
 
+func _set_prop_vis_range(mi: GeometryInstance3D) -> void:
+	mi.visibility_range_end = 92.0
+	mi.visibility_range_end_margin = 6.0
+
+
 func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	var prop_root := Node3D.new()
 	prop_root.name = "CampLandmark_T%d" % tier
@@ -348,6 +374,7 @@ func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	ring.material_override = _make_unshaded_mat(theme_col, 0.30, 1.2)
 	ring.position = Vector3(0.0, 0.06, 0.0)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_prop_vis_range(ring)
 	prop_root.add_child(ring)
 
 	# Central biome brazier / war banner totem (visual landmark only, zero collision)
@@ -365,6 +392,7 @@ func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	base.material_override = stone_m
 	base.position = Vector3(0.0, 0.24, 0.0)
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_prop_vis_range(base)
 	prop_root.add_child(base)
 
 	var pole := MeshInstance3D.new()
@@ -377,6 +405,7 @@ func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	pole.material_override = stone_m
 	pole.position = Vector3(0.0, 1.48, 0.0)
 	pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_prop_vis_range(pole)
 	prop_root.add_child(pole)
 
 	var banner := MeshInstance3D.new()
@@ -389,6 +418,7 @@ func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	banner.material_override = bmat
 	banner.position = Vector3(0.46, 2.08, 0.0)
 	banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_prop_vis_range(banner)
 	prop_root.add_child(banner)
 
 	var gem := MeshInstance3D.new()
@@ -398,6 +428,7 @@ func _spawn_camp_props(center: Vector3, tier: int, theme_col: Color) -> void:
 	gem.material_override = _make_unshaded_mat(theme_col, 0.92, 2.8)
 	gem.position = Vector3(0.0, 3.04, 0.0)
 	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_prop_vis_range(gem)
 	prop_root.add_child(gem)
 	_arena_crystals.append(gem)
 
@@ -420,6 +451,7 @@ func _spawn_boss_arena_props(center: Vector3, tier: int, theme_col: Color) -> vo
 		ring.material_override = _make_unshaded_mat(theme_col, float(r_pair[2]), float(r_pair[3]))
 		ring.position = Vector3(0.0, 0.07, 0.0)
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_set_prop_vis_range(ring)
 		arena.add_child(ring)
 
 	# 4 Ritual Obelisk Braziers framing the Boss Arena perimeter
@@ -444,6 +476,7 @@ func _spawn_boss_arena_props(center: Vector3, tier: int, theme_col: Color) -> vo
 		pillar.material_override = obs_m
 		pillar.position = Vector3(px, 1.22, pz)
 		pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_set_prop_vis_range(pillar)
 		arena.add_child(pillar)
 
 		var crystal := MeshInstance3D.new()
@@ -453,6 +486,7 @@ func _spawn_boss_arena_props(center: Vector3, tier: int, theme_col: Color) -> vo
 		crystal.material_override = cry_m
 		crystal.position = Vector3(px, 2.95, pz)
 		crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_set_prop_vis_range(crystal)
 		arena.add_child(crystal)
 		_arena_crystals.append(crystal)
 
@@ -584,7 +618,9 @@ func get_minimap_markers() -> Array[Dictionary]:
 
 
 func _physics_process(delta: float) -> void:
-	# 1. Tick Projectiles
+	# 1. Tick Projectiles (with Jolt wall obstacle block check)
+	var w3d := get_world_3d()
+	var space := w3d.direct_space_state if w3d != null else null
 	var i: int = _projectiles.size() - 1
 	while i >= 0:
 		var p: Dictionary = _projectiles[i]
@@ -593,11 +629,24 @@ func _physics_process(delta: float) -> void:
 			_projectiles.remove_at(i)
 			i -= 1
 			continue
+		var prev_pos: Vector3 = node.global_position
 		var step: float = float(p["speed"]) * delta
 		var dir: Vector3 = p["dir"] as Vector3
-		node.global_position += dir * step
+		var next_pos: Vector3 = prev_pos + dir * step
+		var hit_wall: bool = false
+		if space != null:
+			var q := PhysicsRayQueryParameters3D.create(prev_pos, next_pos, 1)
+			q.collide_with_areas = false
+			q.collide_with_bodies = true
+			var rh: Dictionary = space.intersect_ray(q)
+			if not rh.is_empty():
+				var col_obj = rh["collider"]
+				if col_obj != _terrain_body and col_obj != _hero_ref:
+					next_pos = rh["position"] as Vector3
+					hit_wall = true
+		node.global_position = next_pos
 		p["remaining"] = float(p["remaining"]) - step
-		var remove_me: bool = float(p["remaining"]) <= 0.0
+		var remove_me: bool = hit_wall or (float(p["remaining"]) <= 0.0)
 
 		if bool(p["from_hero"]):
 			var pos: Vector3 = node.global_position
@@ -617,7 +666,7 @@ func _physics_process(delta: float) -> void:
 							m.apply_debuff("burn", 3.0, float(p["damage"]) * 0.2)
 					remove_me = true
 					break
-			if remove_me and float(p["remaining"]) <= 0.0 and float(p["explode_radius"]) > 0.1:
+			if remove_me and float(p["explode_radius"]) > 0.1 and (hit_wall or float(p["remaining"]) <= 0.0):
 				apply_hero_damage_in_radius(node.global_position, float(p["explode_radius"]), float(p["damage"]), float(p["crit_chance"]), str(p["debuff"]), p["color"] as Color)
 		else:
 			if _hero_ref != null and is_hero_alive():
@@ -681,12 +730,18 @@ func _physics_process(delta: float) -> void:
 			_slash_arcs.remove_at(s_idx)
 		s_idx -= 1
 
-	# 2c. Gentle floating spin on Camp & Boss Arena Crystals
+	# 2c. Gentle floating spin on nearby Camp & Boss Arena Crystals (< 75m from hero)
 	var t_now: float = float(Time.get_ticks_msec()) * 0.0025
+	var hx: float = _hero_ref.global_position.x if _hero_ref != null else 0.0
+	var hz: float = _hero_ref.global_position.z if _hero_ref != null else 0.0
 	for cr in _arena_crystals:
 		if is_instance_valid(cr):
-			cr.rotation.y = t_now * 0.9
-			cr.position.y = (3.04 if cr.get_parent().name.begins_with("Camp") else 2.95) + sin(t_now * 1.4 + cr.position.x) * 0.14
+			var gp: Vector3 = cr.global_position
+			var dx_c: float = gp.x - hx
+			var dz_c: float = gp.z - hz
+			if dx_c * dx_c + dz_c * dz_c <= 5625.0:
+				cr.rotation.y = t_now * 0.9
+				cr.position.y = (3.04 if cr.get_parent().name.begins_with("Camp") else 2.95) + sin(t_now * 1.4 + cr.position.x) * 0.14
 
 	# 3. Tick Floating Texts
 	var f_idx: int = _floating_texts.size() - 1

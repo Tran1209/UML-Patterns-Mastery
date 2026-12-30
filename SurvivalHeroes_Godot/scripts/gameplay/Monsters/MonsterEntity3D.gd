@@ -124,6 +124,7 @@ var _slow_timer: float = 0.0
 var _burn_timer: float = 0.0
 var _burn_dps: float = 0.0
 var _burn_tick_acc: float = 0.0
+var _hero_exception_added: bool = false
 
 
 func setup(zone_cfg: Dictionary, unit_cfg: Dictionary, spawn_pos: Vector3, p_is_boss: bool, p_camp_id: int, manager: Node) -> void:
@@ -238,7 +239,7 @@ func _ready() -> void:
 func _build_overhead_bar() -> void:
 	_hp_bar_root = Node3D.new()
 	_hp_bar_root.name = "OverheadUI"
-	var bar_y: float = (2.82 if is_boss else 2.28) * visual_scale + 0.48
+	var bar_y: float = (2.42 if is_boss else 2.18) * visual_scale + 0.32
 	_hp_bar_root.position = Vector3(0.0, bar_y, 0.0)
 	add_child(_hp_bar_root)
 
@@ -346,10 +347,11 @@ func take_damage(amount: float, is_crit: bool = false, knockback_dir: Vector3 = 
 		if _camp_manager != null and _camp_manager.has_method("alert_pack"):
 			_camp_manager.call("alert_pack", self, 13.0)
 
-	# Light knockback on non-boss mobs
+	# Jolt-safe knockback on non-boss mobs (never clips into walls/buildings/rocks)
 	if not is_boss and knockback_dir.length_squared() > 0.01:
 		var kb := knockback_dir.normalized() * 0.42
-		global_position += Vector3(kb.x, 0.0, kb.z)
+		move_and_collide(Vector3(kb.x, 0.0, kb.z))
+		global_position.y = home_pos.y
 
 	# Boss Phase 2 Enrage at <= 40% HP
 	if is_boss and not phase2_enraged and current_hp > 0.0 and current_hp <= max_hp * 0.40:
@@ -475,11 +477,27 @@ func _physics_process(delta: float) -> void:
 	var hero_node: Node3D = _camp_manager.call("get_hero_node") as Node3D
 	if hero_node == null:
 		return
+	if not _hero_exception_added and hero_node is PhysicsBody3D:
+		add_collision_exception_with(hero_node)
+		_hero_exception_added = true
 
 	var dist_to_hero: float = Vector2(global_position.x - hero_node.global_position.x, global_position.z - hero_node.global_position.z).length()
-	# Performance Sleep when far away (>85m)
-	if dist_to_hero > 85.0 and state == AIState.IDLE_PATROL:
-		return
+	# Distance visibility & overhead UI culling outside MOBA camera view
+	if state == AIState.IDLE_PATROL:
+		var vis_near: bool = dist_to_hero <= 75.0
+		if _visual_root != null and _visual_root.visible != vis_near:
+			_visual_root.visible = vis_near
+		if _hp_bar_root != null:
+			var bar_near: bool = dist_to_hero <= (46.0 if is_boss else 32.0)
+			if _hp_bar_root.visible != bar_near:
+				_hp_bar_root.visible = bar_near
+		if dist_to_hero > 78.0:
+			return
+	else:
+		if _visual_root != null and not _visual_root.visible:
+			_visual_root.visible = true
+		if _hp_bar_root != null and not _hp_bar_root.visible:
+			_hp_bar_root.visible = true
 
 	# Tick timers & status DoTs
 	if _attack_timer > 0.0:
@@ -607,6 +625,10 @@ func _move_toward_xz(target: Vector3, spd: float, delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 	var dir := diff.normalized()
+	# Soft lateral pack separation so melee monsters fan out around hero instead of stacking on 1 pixel
+	if not is_boss and _camp_manager != null and _camp_manager.has_method("compute_pack_separation"):
+		var sep: Vector3 = _camp_manager.call("compute_pack_separation", self, 1.85) as Vector3
+		dir = (dir + sep * 0.75).normalized()
 	velocity = dir * spd
 	move_and_slide()
 	global_position.y = home_pos.y
@@ -714,19 +736,19 @@ func _begin_telegraphed_skill(hero_pos: Vector3) -> void:
 		_windup_zones.append(_spawn_telegraph_circle(main_center, main_radius, tele_col))
 	_skill_pattern_idx += 1
 
-	# Spawn pulsing Charge Energy Orb at Boss hands / maw
+	# Spawn pulsing translucent Charge Energy Orb at Boss hands / maw
 	_clear_charge_orb()
 	if _charge_anchor != null:
 		_charge_orb = MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = 0.42
-		sm.height = 0.84
+		sm.radius = 0.24
+		sm.height = 0.48
 		_charge_orb.mesh = sm
 		var cm := StandardMaterial3D.new()
-		cm.albedo_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.88)
+		cm.albedo_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.56)
 		cm.emission_enabled = true
 		cm.emission = Color(1.0, 0.25, 0.15) if phase2_enraged else theme_color
-		cm.emission_energy_multiplier = 4.2
+		cm.emission_energy_multiplier = 2.8
 		cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_charge_orb.material_override = cm
