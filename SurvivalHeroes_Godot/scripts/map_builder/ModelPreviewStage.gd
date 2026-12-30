@@ -273,6 +273,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				hide_roof_preview = not hide_roof_preview
 			KEY_G:
 				show_modular_grid = not show_modular_grid
+			KEY_V:
+				_cycle_character_animation()
 			KEY_Q:
 				_rotate_turntable(-PI * 0.25)
 			KEY_E:
@@ -725,6 +727,25 @@ func _compute_visible_aabb(root_node: Node) -> AABB:
 		for child in n.get_children():
 			queue.append({"node": child, "xform": xform})
 	return combined if has_aabb else AABB()
+
+
+var _preview_anim_idx: int = 0
+
+
+func _cycle_character_animation() -> void:
+	var slot := get_node_or_null("Turntable/ModelSlot")
+	if slot == null:
+		return
+	for ch in slot.get_children():
+		if ch.has_method("get_animation_names") and ch.has_method("play_animation"):
+			var names: PackedStringArray = ch.call("get_animation_names")
+			if not names.is_empty():
+				_preview_anim_idx = (_preview_anim_idx + 1) % names.size()
+				var anim_name: String = names[_preview_anim_idx]
+				ch.call("play_animation", anim_name, 0.20, true)
+				if _hud_detail_label != null:
+					_hud_detail_label.text = "Animation [V]: %s (%d/%d)" % [anim_name, _preview_anim_idx + 1, names.size()]
+				return
 
 
 func get_visible_mesh_count() -> int:

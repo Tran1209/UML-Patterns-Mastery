@@ -89,6 +89,10 @@ public partial class ArenaHud : CanvasLayer
 	private MatchStatisticsOverlay _matchStats;
 	private InGameInventoryOverlay _inventoryOverlay;
 	private HybridZeroStopOverlay _zeroStopOverlay;
+	private float _hudRefreshAccum = 1f;
+	private readonly int[] _skillCdStateCache = { -1, -1, -1 };
+	private int _dashCdStateCache = -1;
+	private static readonly string[] SkillKeyNames = { "[Q]", "[E]", "[R]" };
 
 	public void Initialize(Node3D trackedHero, Node playtestController = null, float worldHalfExtent = 360f)
 	{
@@ -135,9 +139,9 @@ public partial class ArenaHud : CanvasLayer
 		BuildTopCenterBanner();
 		BuildTopRightUtilityBar();
 		BuildBottomDragonActionBar();
+		BuildOverlays();
 		BuildToastBanner();
 		BuildGameOverOverlay();
-		BuildOverlays();
 
 		RefreshHotbarUi();
 	}
@@ -268,23 +272,32 @@ public partial class ArenaHud : CanvasLayer
 			if (_toastTimer <= 0f && _toastPanel != null) _toastPanel.Visible = false;
 		}
 
+		// Cap nhat text & thanh HUD o tan suat 10Hz thay vi moi khung hinh de tiet kiem CPU
+		_hudRefreshAccum += dt;
+		if (_hudRefreshAccum < 0.10f)
+			return;
+		_hudRefreshAccum = 0f;
+
 		int fps = (int)Engine.GetFramesPerSecond();
 		_perfLabel.Text = $"24 ms  |  [{fps:000} FPS]";
 
 		bool showSquadPanel = _telemetry.SquadMembers.Count > 1;
-		if (_squadRoot != null) _squadRoot.Visible = showSquadPanel;
-		for (int i = 0; i < 4; i++)
+		if (_squadRoot != null && _squadRoot.Visible != showSquadPanel) _squadRoot.Visible = showSquadPanel;
+		if (showSquadPanel)
 		{
-			bool hasMember = showSquadPanel && i < _telemetry.SquadMembers.Count;
-			if (_squadCards[i] != null) _squadCards[i].Visible = hasMember;
-			if (_squadHpBars[i] != null) _squadHpBars[i].Visible = hasMember;
-			if (_squadNameBadges[i] != null) _squadNameBadges[i].Visible = hasMember;
-			if (!hasMember) continue;
+			for (int i = 0; i < 4; i++)
+			{
+				bool hasMember = i < _telemetry.SquadMembers.Count;
+				if (_squadCards[i] != null && _squadCards[i].Visible != hasMember) _squadCards[i].Visible = hasMember;
+				if (_squadHpBars[i] != null && _squadHpBars[i].Visible != hasMember) _squadHpBars[i].Visible = hasMember;
+				if (_squadNameBadges[i] != null && _squadNameBadges[i].Visible != hasMember) _squadNameBadges[i].Visible = hasMember;
+				if (!hasMember) continue;
 
-			SquadMemberSnapshot m = _telemetry.SquadMembers[i];
-			_squadHpBars[i].MaxValue = Math.Max(1, m.MaxHp);
-			_squadHpBars[i].Value = m.CurrentHp;
-			_squadNameBadges[i].Text = $"{m.Name} Lv.{m.Level}";
+				SquadMemberSnapshot m = _telemetry.SquadMembers[i];
+				_squadHpBars[i].MaxValue = Math.Max(1, m.MaxHp);
+				_squadHpBars[i].Value = m.CurrentHp;
+				_squadNameBadges[i].Text = $"{m.Name} Lv.{m.Level}";
+			}
 		}
 
 		_bannerTier1Lbl.Text = $"{(_telemetry.IsZoneShrinking ? "Zone shrinking" : "Safe area shrinks in")} [{_telemetry.FormatShrinkTime()}]     |     [{_telemetry.PlayersAlive:00}] Players Remaining";
@@ -304,22 +317,29 @@ public partial class ArenaHud : CanvasLayer
 		for (int i = 0; i < MatchTelemetryState.HotbarSlotCount; i++)
 		{
 			float cd = _telemetry.HotbarCooldowns[i];
-			_hotbarCdLabels[i].Visible = cd > 0.05f;
-			if (cd > 0.05f) _hotbarCdLabels[i].Text = $"{cd:F1}s";
+			bool onCd = cd > 0.05f;
+			if (_hotbarCdLabels[i].Visible != onCd) _hotbarCdLabels[i].Visible = onCd;
+			if (onCd) _hotbarCdLabels[i].Text = $"{cd:F1}s";
 		}
 
-		string[] skillKeys = { "Q", "E", "R" };
 		for (int i = 0; i < 3; i++)
 		{
-			_skillTitleLabels[i].Text = $"[{skillKeys[i]}]";
+			if (_skillTitleLabels[i].Text != SkillKeyNames[i])
+				_skillTitleLabels[i].Text = SkillKeyNames[i];
 			float scd = _telemetry.SkillCooldowns[i];
-			if (scd > 0.05f)
+			int state = scd > 0.05f ? 1 : 0;
+			if (state == 1)
 			{
 				_skillCdLabels[i].Text = $"{scd:F1}s";
-				_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(1f, 0.62f, 0.30f));
+				if (_skillCdStateCache[i] != 1)
+				{
+					_skillCdStateCache[i] = 1;
+					_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(1f, 0.62f, 0.30f));
+				}
 			}
-			else
+			else if (_skillCdStateCache[i] != 0)
 			{
+				_skillCdStateCache[i] = 0;
 				_skillCdLabels[i].Text = "Ready";
 				_skillCdLabels[i].AddThemeColorOverride("font_color", new Color(0.46f, 0.94f, 0.62f));
 			}
@@ -337,17 +357,30 @@ public partial class ArenaHud : CanvasLayer
 					dashCd = (float)cdVar.AsDouble();
 				}
 			}
-			_dashStatusLbl.Text = dashCd > 0.05f ? $"{dashCd:F1}s" : "DASH";
-			_dashStatusLbl.AddThemeColorOverride("font_color",
-				dashCd > 0.05f ? new Color(1f, 0.62f, 0.30f) : new Color(0.84f, 0.78f, 0.62f));
+			int dashState = dashCd > 0.05f ? 1 : 0;
+			if (dashState == 1)
+			{
+				_dashStatusLbl.Text = $"{dashCd:F1}s";
+				if (_dashCdStateCache != 1)
+				{
+					_dashCdStateCache = 1;
+					_dashStatusLbl.AddThemeColorOverride("font_color", new Color(1f, 0.62f, 0.30f));
+				}
+			}
+			else if (_dashCdStateCache != 0)
+			{
+				_dashCdStateCache = 0;
+				_dashStatusLbl.Text = "DASH";
+				_dashStatusLbl.AddThemeColorOverride("font_color", new Color(0.84f, 0.78f, 0.62f));
+			}
 		}
 
-		_tacticalMap?.RefreshLive();
-		_matchStats?.RefreshLive();
-		_inventoryOverlay?.RefreshLiveStats();
+		if (_tacticalMap != null && _tacticalMap.Visible) _tacticalMap.RefreshLive();
+		if (_matchStats != null && _matchStats.Visible) _matchStats.RefreshLive();
+		if (_inventoryOverlay != null && _inventoryOverlay.Visible) _inventoryOverlay.RefreshLiveStats();
 
 		bool showEnd = !_telemetry.IsHeroAlive || _telemetry.IsMatchEnded;
-		_gameOverPanel.Visible = showEnd;
+		if (_gameOverPanel.Visible != showEnd) _gameOverPanel.Visible = showEnd;
 		if (showEnd && _gameOverTitleLbl != null && _gameOverSubLbl != null)
 		{
 			if (_telemetry.IsVictory)
@@ -848,7 +881,12 @@ public partial class ArenaHud : CanvasLayer
 		_toastPanel.OffsetTop = -126f;
 		_toastPanel.OffsetBottom = -94f;
 
-		_toastLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+		_toastLabel = new Label
+		{
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
 		_toastLabel.AddThemeFontSizeOverride("font_size", 12);
 		_toastLabel.AddThemeColorOverride("font_color", UiStyleFactory.ToastTextColor);
 		_toastPanel.AddChild(_toastLabel);

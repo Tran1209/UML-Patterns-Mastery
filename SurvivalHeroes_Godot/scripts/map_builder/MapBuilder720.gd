@@ -786,6 +786,32 @@ func _build_static_scatter(owner_root: Node, scatter_data: Dictionary, colliders
 		rocks_mmi.material_override = rock_mat
 	_attach_node(scatter_root, rocks_mmi, owner_root)
 
+	# 1B. RockColliders (StaticBody3D matching every individual rock instance tightly)
+	var rock_cols_body := StaticBody3D.new()
+	rock_cols_body.name = "RockColliders"
+	_attach_node(scatter_root, rock_cols_body, owner_root)
+	if rocks_mm.mesh != null and rocks_mm.instance_count > 0:
+		var rock_aabb := rocks_mm.mesh.get_aabb()
+		var rock_center := rock_aabb.get_center()
+		for ri in range(rocks_mm.instance_count):
+			var rxf := rocks_mm.get_instance_transform(ri)
+			var rsx := rxf.basis.x.length()
+			var rsy := rxf.basis.y.length()
+			var rsz := rxf.basis.z.length()
+			if rsx < 0.05 or rsy < 0.05 or rsz < 0.05:
+				continue
+			var rcol := CollisionShape3D.new()
+			rcol.name = "RockCol_%d" % ri
+			var rbox := BoxShape3D.new()
+			var rw := maxf(0.45, rock_aabb.size.x * rsx * 0.86)
+			var rd := maxf(0.45, rock_aabb.size.z * rsz * 0.86)
+			var rh := maxf(1.85, rock_aabb.size.y * rsy)
+			rbox.size = Vector3(rw, rh, rd)
+			rcol.shape = rbox
+			var rc_xz := rxf * Vector3(rock_center.x, 0.0, rock_center.z)
+			rcol.transform = Transform3D(rxf.basis.orthonormalized(), Vector3(rc_xz.x, rxf.origin.y + rh * 0.5, rc_xz.z))
+			_attach_node(rock_cols_body, rcol, owner_root)
+
 	# 2. TreeTrunksMultiMesh & TreeCanopiesMultiMesh (supports combined Scatter/tree*.glb fallback)
 	var trunks_mmi := MultiMeshInstance3D.new()
 	trunks_mmi.name = "TreeTrunksMultiMesh"

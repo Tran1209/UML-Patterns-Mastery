@@ -54,6 +54,8 @@ public partial class InGameInventoryOverlay : Control
 	private GridContainer _backpackGrid;
 	private StyleBox _backpackSlotStyle;
 	private StyleBox _groundRowStyle;
+	private StyleBox _groundRowHoverStyle;
+	private StyleBox _groundRowPressedStyle;
 
 	private HiddenItemTag _activeFilterTag = HiddenItemTag.None;
 	private Button _btnFilterAll;
@@ -112,9 +114,26 @@ public partial class InGameInventoryOverlay : Control
 			: UiStyleFactory.CreateFlatBox(new Color(0.08f, 0.11f, 0.17f), new Color(0.32f, 0.38f, 0.48f), 1, 4);
 
 		Texture2D rowTex = UiIconHelper.Load(GroundRowPath);
-		_groundRowStyle = rowTex != null
-			? new StyleBoxTexture { Texture = rowTex }
-			: UiStyleFactory.CreateFlatBox(new Color(0.09f, 0.13f, 0.20f), new Color(0.32f, 0.40f, 0.54f), 1, 4);
+		if (rowTex != null)
+		{
+			_groundRowStyle = new StyleBoxTexture { Texture = rowTex };
+			_groundRowHoverStyle = new StyleBoxTexture
+			{
+				Texture = rowTex,
+				ModulateColor = new Color(1.22f, 1.18f, 1.05f, 1f)
+			};
+			_groundRowPressedStyle = new StyleBoxTexture
+			{
+				Texture = rowTex,
+				ModulateColor = new Color(0.84f, 0.88f, 0.94f, 1f)
+			};
+		}
+		else
+		{
+			_groundRowStyle = UiStyleFactory.CreateFlatBox(new Color(0.09f, 0.13f, 0.20f), new Color(0.32f, 0.40f, 0.54f), 1, 4);
+			_groundRowHoverStyle = UiStyleFactory.CreateFlatBox(new Color(0.16f, 0.21f, 0.30f), UiStyleFactory.GoldTextColor, 1, 4);
+			_groundRowPressedStyle = UiStyleFactory.CreateFlatBox(new Color(0.06f, 0.09f, 0.15f), UiStyleFactory.GoldTextColor, 1, 4);
+		}
 
 		_filterActiveStyle = UiStyleFactory.CreateFlatBox(
 			new Color(0.24f, 0.27f, 0.34f, 0.96f),
@@ -553,7 +572,7 @@ public partial class InGameInventoryOverlay : Control
 
 		var hint = new Label
 		{
-			Text = "[LMB] Use / Equip  |  [1-6] Hotbar\n[RMB] Drop  |  [F] Quick Loot",
+			Text = "[LMB] Use / Equip / Loot  |  [1-6] Hotbar\n[RMB] Drop  |  [Click / F] Quick Loot",
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
@@ -584,18 +603,19 @@ public partial class InGameInventoryOverlay : Control
 
 		for (int i = 0; i < _telemetry.GroundLoot.Count; i++)
 		{
-			int idx = i;
 			MatchItemStack item = _telemetry.GroundLoot[i];
 
 			var btn = new Button
 			{
 				Name = $"GroundLootBtn_{i}",
 				CustomMinimumSize = new Vector2(154f, 40f),
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 				FocusMode = FocusModeEnum.None,
 				MouseDefaultCursorShape = CursorShape.PointingHand
 			};
 			btn.AddThemeStyleboxOverride("normal", _groundRowStyle);
-			btn.AddThemeStyleboxOverride("hover", _groundRowStyle);
+			btn.AddThemeStyleboxOverride("hover", _groundRowHoverStyle ?? _groundRowStyle);
+			btn.AddThemeStyleboxOverride("pressed", _groundRowPressedStyle ?? _groundRowStyle);
 			btn.MouseEntered += () =>
 			{
 				_hoveredStack = item;
@@ -612,7 +632,18 @@ public partial class InGameInventoryOverlay : Control
 			btn.Pressed += () =>
 			{
 				if (_hoveredStack == item) _hoveredStack = null;
-				if (_telemetry.TryLootGroundItem(idx, out string msg)) StatusToastRequested?.Invoke(msg);
+				if (_telemetry.TryLootGroundItem(item, out string msg) || !string.IsNullOrEmpty(msg))
+					StatusToastRequested?.Invoke(msg);
+			};
+			btn.GuiInput += ev =>
+			{
+				if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Right)
+				{
+					if (_hoveredStack == item) _hoveredStack = null;
+					if (_telemetry.TryLootGroundItem(item, out string msg) || !string.IsNullOrEmpty(msg))
+						StatusToastRequested?.Invoke(msg);
+					btn.AcceptEvent();
+				}
 			};
 			_groundListBox.AddChild(btn);
 

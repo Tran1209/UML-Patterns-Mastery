@@ -17,6 +17,10 @@ const WALK_SPEED := 7.6
 const SPRINT_SPEED := 15.0
 const DASH_SPEED := 42.0
 const DASH_DURATION := 0.16
+const DASH_DISTANCE := 6.8
+const DASH_OVERFLOW_MAX := 3.6
+const DASH_STEP_M := 0.35
+const DASH_CLIFF_HEIGHT_MAX := 0.14
 const DASH_COOLDOWN := 0.90
 const CAM_PITCH_DEG := -55.0
 const CAM_Z_RATIO := 15.0 / 22.0 # Exact ArenaGameManager offset ratio (0, +22, +15)
@@ -49,6 +53,9 @@ var rmb_held: bool = false
 var dash_timer: float = 0.0
 var dash_cd_timer: float = 0.0
 var dash_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
+var dash_start_pos: Vector3 = Vector3.ZERO
+var dash_end_pos: Vector3 = Vector3.ZERO
+var _dash_probe_cap: CapsuleShape3D = null
 var walk_bob_phase: float = 0.0
 var is_in_stealth_bush: bool = false
 var is_stealth_concealed: bool = false
@@ -65,8 +72,10 @@ var debug_panels: Array[Control] = []
 var stealth_zones: Array[Dictionary] = []
 var _layout_mask_img: Image = null
 var _road_mask_img: Image = null
+var _heightmap_img: Image = null
 var pois_22: Array[Dictionary] = []
 var building_roof_entries: Array[Dictionary] = []
+var _perf_tick_counter: int = 0
 
 # HUD widgets
 var hud_layer: CanvasLayer = null
@@ -113,6 +122,123 @@ func _ensure_map_loaded() -> void:
 		if poi_lbls != null:
 			poi_lbls.visible = poi_labels_visible
 		_unlock_grass_bush_colliders()
+		_optimize_map_for_performance()
+
+
+func _optimize_map_for_performance() -> void:
+	if map_root == null:
+		return
+
+	# 1. DirectionalLight3D: chuyen 4-cascade -> 1 orthogonal shadow pass phu vua tam nhin MOBA (~58m)
+	for dl in map_root.find_children("", "DirectionalLight3D", true, false):
+		var light := dl as DirectionalLight3D
+		if light != null:
+			light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			light.directional_shadow_blend_splits = false
+			light.shadow_blur = 0.0
+			light.directional_shadow_max_distance = 48.0
+
+	# 2. Tat cast_shadow tren cac TerrainChunk phang (mat dat chi nhan bong, khong can do bong)
+	var terrain_chunks := map_root.get_node_or_null("Terrain720/TerrainChunks")
+	if terrain_chunks != null:
+		for ch in terrain_chunks.get_children():
+			if ch is GeometryInstance3D:
+				(ch as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	# 3. Chia nho cac MultiMeshInstance3D toan map (720x720m) thanh cac o khong gian 60x60m
+	#    de Godot frustum culling loai bo >95% cay/da/tuong nam ngoai man hinh moi khung hinh.
+	_chunk_large_multimeshes(60.0)
+
+
+func _chunk_large_multimeshes(cell_size: float) -> void:
+	if map_root == null or cell_size <= 1.0:
+		return
+	var all_mmis := map_root.find_children("", "MultiMeshInstance3D", true, false)
+	var chunked_sources := 0
+	var total_chunks := 0
+
+	for node in all_mmis:
+		var mmi := node as MultiMeshInstance3D
+		if mmi == null or not is_instance_valid(mmi):
+			continue
+		var src_mm := mmi.multimesh
+		if src_mm == null or src_mm.mesh == null or src_mm.instance_count <= 16:
+			continue
+		if src_mm.transform_format != MultiMesh.TRANSFORM_3D:
+			continue
+
+		var name_low := mmi.name.to_lower()
+		var disable_shadow := (
+			name_low.contains("rocksmultimesh")
+			or name_low.contains("stealthbush")
+			or name_low.contains("bush")
+			or name_low.contains("tombstone")
+			or name_low.contains("hangingcage")
+		)
+
+		var count := src_mm.instance_count
+		var use_colors := src_mm.use_colors
+		var use_custom := src_mm.use_custom_data
+		var g_xform := mmi.global_transform
+		var buckets := {}
+
+		for i in range(count):
+			var xf := src_mm.get_instance_transform(i)
+			var wp := g_xform * xf.origin
+			var key := Vector2i(int(floor(wp.x / cell_size)), int(floor(wp.z / cell_size)))
+			if not buckets.has(key):
+				buckets[key] = []
+			(buckets[key] as Array).append(i)
+
+		if buckets.size() <= 1:
+			if disable_shadow:
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+
+		var parent := mmi.get_parent()
+		if parent == null:
+			continue
+
+		var container := Node3D.new()
+		container.name = "%s_Chunks" % mmi.name
+		container.transform = mmi.transform
+		container.visible = mmi.visible
+		parent.add_child(container)
+
+		var target_shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if disable_shadow else mmi.cast_shadow
+
+		for key in buckets.keys():
+			var idxs: Array = buckets[key]
+			var chunk_mm := MultiMesh.new()
+			chunk_mm.transform_format = MultiMesh.TRANSFORM_3D
+			chunk_mm.use_colors = use_colors
+			chunk_mm.use_custom_data = use_custom
+			chunk_mm.mesh = src_mm.mesh
+			chunk_mm.instance_count = idxs.size()
+
+			for j in range(idxs.size()):
+				var src_i: int = int(idxs[j])
+				chunk_mm.set_instance_transform(j, src_mm.get_instance_transform(src_i))
+				if use_colors:
+					chunk_mm.set_instance_color(j, src_mm.get_instance_color(src_i))
+				if use_custom:
+					chunk_mm.set_instance_custom_data(j, src_mm.get_instance_custom_data(src_i))
+
+			var chunk_mmi := MultiMeshInstance3D.new()
+			chunk_mmi.name = "C_%d_%d" % [key.x, key.y]
+			chunk_mmi.multimesh = chunk_mm
+			chunk_mmi.material_override = mmi.material_override
+			chunk_mmi.layers = mmi.layers
+			chunk_mmi.gi_mode = mmi.gi_mode
+			chunk_mmi.cast_shadow = target_shadow
+			container.add_child(chunk_mmi)
+			total_chunks += 1
+
+		mmi.visible = false
+		mmi.queue_free()
+		chunked_sources += 1
+
+	print("[Map720Playtest] Spatial chunked %d map-wide MultiMeshes into %d culled %.0fm chunks." % [chunked_sources, total_chunks, cell_size])
 
 
 func _unlock_grass_bush_colliders() -> void:
@@ -168,6 +294,86 @@ func _unlock_grass_bush_colliders() -> void:
 						removed_neg_z += 1
 
 	print("[Map720Playtest] Unlocked dark-green grass stealth zones: removed %d LargeCluster shapes + %d natural neg_z shapes (kept cliffs, walls, tight_barriers, buildings)." % [removed_cluster_shapes, removed_neg_z])
+	_ensure_rock_and_tree_colliders()
+
+
+func _ensure_rock_and_tree_colliders() -> void:
+	if map_root == null:
+		return
+	var scatter_root := map_root.get_node_or_null("StaticScatter") as Node3D
+	if scatter_root == null:
+		return
+
+	# 1. Tao collider vat ly (StaticBody3D) khop sat tung tang da trong RocksMultiMesh
+	#    de nguoi choi, AI Bot va dan deu bi tang da can duong (lam vat can chien thuat that)
+	var rock_cols_added := 0
+	if scatter_root.get_node_or_null("RockColliders") == null:
+		var rocks_mmi := scatter_root.get_node_or_null("RocksMultiMesh") as MultiMeshInstance3D
+		if rocks_mmi != null and rocks_mmi.multimesh != null and rocks_mmi.multimesh.mesh != null:
+			var mm := rocks_mmi.multimesh
+			var mesh_aabb := mm.mesh.get_aabb()
+			var rock_body := StaticBody3D.new()
+			rock_body.name = "RockColliders"
+			rock_body.transform = rocks_mmi.transform
+			rock_body.collision_layer = 1
+			rock_body.collision_mask = 0
+
+			var aabb_center := mesh_aabb.get_center()
+			for i in range(mm.instance_count):
+				var xf := mm.get_instance_transform(i)
+				var sx := xf.basis.x.length()
+				var sy := xf.basis.y.length()
+				var sz := xf.basis.z.length()
+				if sx < 0.05 or sy < 0.05 or sz < 0.05:
+					continue
+
+				var rot_basis := xf.basis.orthonormalized()
+				var w := maxf(0.45, mesh_aabb.size.x * sx * 0.86)
+				var d := maxf(0.45, mesh_aabb.size.z * sz * 0.86)
+				var h := maxf(1.85, mesh_aabb.size.y * sy)
+
+				var col := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3(w, h, d)
+				col.shape = box
+				var center_xz := xf * Vector3(aabb_center.x, 0.0, aabb_center.z)
+				col.transform = Transform3D(rot_basis, Vector3(center_xz.x, xf.origin.y + h * 0.5, center_xz.z))
+				rock_body.add_child(col)
+				rock_cols_added += 1
+			scatter_root.add_child(rock_body)
+
+	# 2. Tao collider goc cay (hinh tru gon) cho cac cay trong TreeVariants de khong di xuyen than cay
+	var tree_cols_added := 0
+	if scatter_root.get_node_or_null("TreeTrunkColliders") == null:
+		var variants_root := scatter_root.get_node_or_null("TreeVariants") as Node3D
+		if variants_root != null:
+			var tree_body := StaticBody3D.new()
+			tree_body.name = "TreeTrunkColliders"
+			tree_body.collision_layer = 1
+			tree_body.collision_mask = 0
+
+			var shared_cyl := CylinderShape3D.new()
+			shared_cyl.radius = 0.52
+			shared_cyl.height = 3.2
+
+			for ch in variants_root.get_children():
+				if not (ch is MultiMeshInstance3D):
+					continue
+				var tmmi := ch as MultiMeshInstance3D
+				if tmmi.multimesh == null:
+					continue
+				var tmm := tmmi.multimesh
+				for i in range(tmm.instance_count):
+					var txf := tmm.get_instance_transform(i)
+					var col := CollisionShape3D.new()
+					col.shape = shared_cyl
+					col.position = Vector3(txf.origin.x, txf.origin.y + 1.6, txf.origin.z)
+					tree_body.add_child(col)
+					tree_cols_added += 1
+			scatter_root.add_child(tree_body)
+
+	if rock_cols_added > 0 or tree_cols_added > 0:
+		print("[Map720Playtest] Built solid obstacles: %d RockColliders + %d TreeTrunkColliders (grass remains walkable for stealth)." % [rock_cols_added, tree_cols_added])
 
 
 func _load_manifest_data() -> void:
@@ -197,6 +403,7 @@ func _collect_stealth_bushes() -> void:
 			})
 	_layout_mask_img = _load_mask_image_safe("res://assets/maps/map720/ground_layout_mask.png")
 	_road_mask_img = _load_mask_image_safe("res://assets/maps/map720/road_mask.png")
+	_heightmap_img = _load_mask_image_safe("res://assets/maps/map720/heightmap.png")
 
 
 func _load_mask_image_safe(res_path: String) -> Image:
@@ -460,7 +667,7 @@ func _spawn_moba_camera() -> void:
 	moba_cam.name = "MobaPlaytestCamera"
 	moba_cam.fov = 50.0
 	moba_cam.near = 0.5
-	moba_cam.far = 450.0
+	moba_cam.far = 92.0
 	moba_cam.rotation_degrees = Vector3(CAM_PITCH_DEG, 0.0, 0.0)
 	add_child(moba_cam)
 	moba_cam.current = true
@@ -755,9 +962,138 @@ func trigger_dash() -> void:
 	if dir_vec.length_squared() < 0.01:
 		dir_vec = Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
 	dash_dir = dir_vec.normalized()
+	dash_start_pos = hero.global_position
+	dash_end_pos = resolve_phase_dash_destination(dash_start_pos, dash_dir, DASH_DISTANCE)
+	if hero_visual_root != null:
+		hero_visual_root.rotation.y = atan2(dash_dir.x, dash_dir.z)
 	dash_timer = DASH_DURATION
 	dash_cd_timer = DASH_COOLDOWN
 	has_move_target = false
+
+
+func _is_heightmap_flat_walkable(wx: float, wz: float) -> bool:
+	if _heightmap_img == null:
+		return true
+	var hw := _heightmap_img.get_width()
+	var hh := _heightmap_img.get_height()
+	if hw <= 0 or hh <= 0:
+		return true
+	var offsets := [
+		Vector2.ZERO,
+		Vector2(0.45, 0.0),
+		Vector2(-0.45, 0.0),
+		Vector2(0.0, 0.45),
+		Vector2(0.0, -0.45),
+	]
+	for off: Vector2 in offsets:
+		var u := clampf((wx + off.x + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 0.9999)
+		var v := clampf((wz + off.y + HALF_WORLD_M) / WORLD_SIZE_M, 0.0, 0.9999)
+		var px := clampi(int(u * hw), 0, hw - 1)
+		var py := clampi(int(v * hh), 0, hh - 1)
+		if _heightmap_img.get_pixel(px, py).r >= DASH_CLIFF_HEIGHT_MAX:
+			return false
+	return true
+
+
+func is_dash_landing_safe(wx: float, wz: float, out_y: Array = []) -> bool:
+	if wx < -346.0 or wx > 346.0 or wz < -346.0 or wz > 346.0:
+		return false
+	if not _is_heightmap_flat_walkable(wx, wz):
+		return false
+	var w3d := get_world_3d()
+	if w3d == null or hero == null:
+		if out_y.size() > 0:
+			out_y[0] = 0.05
+		return true
+
+	var space := w3d.direct_space_state
+	var hero_rids: Array[RID] = [hero.get_rid()]
+
+	# Ray tu Y=2.55 (duoi mai nha) xuong mat dat/san nha de cho phep luot xuyen tuong vao trong nha
+	var q_ground := PhysicsRayQueryParameters3D.create(Vector3(wx, 2.55, wz), Vector3(wx, -2.5, wz))
+	q_ground.collision_mask = 1
+	q_ground.collide_with_areas = false
+	q_ground.collide_with_bodies = true
+	q_ground.hit_from_inside = false
+	q_ground.exclude = hero_rids
+	var ghit: Dictionary = space.intersect_ray(q_ground)
+	if ghit.is_empty():
+		return false
+	var hy: float = (ghit["position"] as Vector3).y
+	if hy < -0.15 or hy > 0.45:
+		return false
+
+	# Kiem tra khong nam ben trong bat ky tuong, da, goc cay, hang rao hay vat can ran nao
+	if _dash_probe_cap == null:
+		_dash_probe_cap = CapsuleShape3D.new()
+		_dash_probe_cap.radius = 0.52
+		_dash_probe_cap.height = 1.62
+	var q_shape := PhysicsShapeQueryParameters3D.new()
+	q_shape.shape = _dash_probe_cap
+	q_shape.transform = Transform3D(Basis.IDENTITY, Vector3(wx, hy + 0.98, wz))
+	q_shape.collision_mask = 1
+	q_shape.collide_with_areas = false
+	q_shape.collide_with_bodies = true
+	q_shape.exclude = hero_rids
+	if not space.intersect_shape(q_shape, 4).is_empty():
+		return false
+
+	# Kiem tra chong ket trong mesh rong (hit_from_inside) ngay tai than nhan vat
+	var q_inside := PhysicsRayQueryParameters3D.create(Vector3(wx, hy + 1.72, wz), Vector3(wx, hy + 0.22, wz))
+	q_inside.collision_mask = 1
+	q_inside.collide_with_areas = false
+	q_inside.collide_with_bodies = true
+	q_inside.hit_from_inside = true
+	q_inside.exclude = hero_rids
+	if not space.intersect_ray(q_inside).is_empty():
+		return false
+
+	if out_y.size() > 0:
+		out_y[0] = hy + 0.05
+	return true
+
+
+func _try_dash_spot_with_lateral(start_pos: Vector3, dir: Vector3, perp: Vector3, dist_m: float, laterals: Array[float], out_pos: Array) -> bool:
+	var y_holder := [0.05]
+	for lat: float in laterals:
+		var cx := start_pos.x + dir.x * dist_m + perp.x * lat
+		var cz := start_pos.z + dir.z * dist_m + perp.z * lat
+		if is_dash_landing_safe(cx, cz, y_holder):
+			out_pos[0] = Vector3(cx, float(y_holder[0]), cz)
+			return true
+	return false
+
+
+func resolve_phase_dash_destination(start_pos: Vector3, dir_xz: Vector3, dash_dist: float) -> Vector3:
+	var flat := Vector3(dir_xz.x, 0.0, dir_xz.z)
+	if flat.length_squared() < 0.0001 or dash_dist <= 0.05:
+		return start_pos
+	var dir := flat.normalized()
+	var perp := Vector3(-dir.z, 0.0, dir.x)
+	var found := [start_pos]
+
+	# 1. Thu dap dung cu ly mong muon (cho phep luot xuyen qua moi tuong/da/cay nam giua duong di)
+	var tight_lats: Array[float] = [0.0, 0.55, -0.55]
+	if _try_dash_spot_with_lateral(start_pos, dir, perp, dash_dist, tight_lats, found):
+		return found[0] as Vector3
+
+	# 2. Neu diem dap roi dung vao giua tuong/da/cay -> day them toi da +3.6m de luot thoat han sang ben kia
+	var hop_lats: Array[float] = [0.0, 0.65, -0.65, 1.25, -1.25]
+	var d_fwd := dash_dist + DASH_STEP_M
+	while d_fwd <= dash_dist + DASH_OVERFLOW_MAX + 0.01:
+		if _try_dash_spot_with_lateral(start_pos, dir, perp, d_fwd, hop_lats, found):
+			return found[0] as Vector3
+		d_fwd += DASH_STEP_M
+
+	# 3. Neu phia truoc la nui bien / vat can qua day khong the xuyen het -> lui ve diem an toan xa nhat tren tia luot
+	var back_lats: Array[float] = [0.0, 0.65, -0.65]
+	var d_back := dash_dist - DASH_STEP_M
+	while d_back >= 0.45:
+		if _try_dash_spot_with_lateral(start_pos, dir, perp, d_back, back_lats, found):
+			return found[0] as Vector3
+		d_back -= DASH_STEP_M
+
+	return start_pos
 
 
 func teleport_hero_to(target_xz: Vector2) -> void:
@@ -830,6 +1166,8 @@ func _physics_process(delta: float) -> void:
 		rmb_held = false
 		has_move_target = false
 		hero.velocity = Vector3.ZERO
+		if hero_visual_root != null and hero_visual_root.has_method("set_locomotion_state"):
+			hero_visual_root.call("set_locomotion_state", 0.0, false, false)
 		_update_camera(delta)
 		return
 	if dash_cd_timer > 0.0:
@@ -842,29 +1180,42 @@ func _physics_process(delta: float) -> void:
 		has_move_target = false
 
 	var horiz_vel := Vector3.ZERO
-	if dash_timer > 0.0:
+	var is_dashing_now := dash_timer > 0.0
+	if is_dashing_now:
 		dash_timer = maxf(0.0, dash_timer - delta)
+		var raw_t := clampf(1.0 - (dash_timer / DASH_DURATION), 0.0, 1.0)
+		var ease_t := 1.0 - pow(1.0 - raw_t, 2.0)
+		hero.global_position = dash_start_pos.lerp(dash_end_pos, ease_t)
+		hero.velocity = Vector3.ZERO
 		horiz_vel = dash_dir * DASH_SPEED
-	elif wasd.length_squared() > 0.01:
-		var spd := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
-		horiz_vel = wasd * spd
-	elif has_move_target:
-		var diff := Vector3(move_target.x - hero.global_position.x, 0.0, move_target.z - hero.global_position.z)
-		var dist := diff.length()
-		if dist <= 0.35:
-			has_move_target = false
-		else:
-			var spd_m := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
-			horiz_vel = (diff / dist) * minf(spd_m, dist / maxf(delta, 0.016))
-
-	var vy := hero.velocity.y
-	if hero.is_on_floor():
-		vy = -0.5
+		if dash_timer <= 0.0:
+			var final_y := [dash_end_pos.y]
+			if is_dash_landing_safe(dash_end_pos.x, dash_end_pos.z, final_y):
+				hero.global_position = Vector3(dash_end_pos.x, float(final_y[0]), dash_end_pos.z)
+			else:
+				hero.global_position = _find_safe_teleport_pos(dash_end_pos.x, dash_end_pos.z)
+			_update_building_roof_cutaway()
 	else:
-		vy = maxf(-28.0, vy - 32.0 * delta)
+		if wasd.length_squared() > 0.01:
+			var spd := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
+			horiz_vel = wasd * spd
+		elif has_move_target:
+			var diff := Vector3(move_target.x - hero.global_position.x, 0.0, move_target.z - hero.global_position.z)
+			var dist := diff.length()
+			if dist <= 0.35:
+				has_move_target = false
+			else:
+				var spd_m := dynamic_sprint_speed if Input.is_key_pressed(KEY_SHIFT) else dynamic_walk_speed
+				horiz_vel = (diff / dist) * minf(spd_m, dist / maxf(delta, 0.016))
 
-	hero.velocity = Vector3(horiz_vel.x, vy, horiz_vel.z)
-	hero.move_and_slide()
+		var vy := hero.velocity.y
+		if hero.is_on_floor():
+			vy = -0.5
+		else:
+			vy = maxf(-28.0, vy - 32.0 * delta)
+
+		hero.velocity = Vector3(horiz_vel.x, vy, horiz_vel.z)
+		hero.move_and_slide()
 
 	# Keep hero within walkable map interior bounds
 	hero.global_position.x = clampf(hero.global_position.x, -352.0, 352.0)
@@ -872,22 +1223,31 @@ func _physics_process(delta: float) -> void:
 	if hero.global_position.y < -2.0:
 		hero.global_position.y = 0.05
 
-	# Rotate hero smoothly toward movement velocity + subtle walking bob
+	# Rotate hero smoothly toward movement velocity + drive MaleRoverMage animations (idle_breathe / idle_arcane / run / sprint)
 	var flat_speed := Vector2(horiz_vel.x, horiz_vel.z).length()
 	if hero_visual_root != null:
 		if flat_speed > 0.25:
 			var target_yaw := atan2(horiz_vel.x, horiz_vel.z)
 			hero_visual_root.rotation.y = lerp_angle(hero_visual_root.rotation.y, target_yaw, clampf(delta * 14.0, 0.0, 1.0))
+
+		if hero_visual_root.has_method("set_locomotion_state"):
+			hero_visual_root.position.y = 0.0
+			var sprinting := Input.is_key_pressed(KEY_SHIFT) or flat_speed > 10.5
+			hero_visual_root.call("set_locomotion_state", flat_speed, sprinting, is_dashing_now)
+		elif flat_speed > 0.25:
 			walk_bob_phase += delta * (14.0 if flat_speed > 10.0 else 10.0)
 			hero_visual_root.position.y = absf(sin(walk_bob_phase)) * 0.12
 		else:
 			hero_visual_root.position.y = lerpf(hero_visual_root.position.y, 0.0, clampf(delta * 12.0, 0.0, 1.0))
 
 	_update_camera(delta)
-	_update_stealth_state()
-	_update_building_roof_cutaway()
+	_perf_tick_counter += 1
+	if (_perf_tick_counter & 3) == 0:
+		_update_stealth_state()
+		_update_building_roof_cutaway()
 	_update_click_marker(delta)
-	_update_hud()
+	if hud_visible and (_perf_tick_counter % 6) == 0:
+		_update_hud()
 
 
 func _update_camera(delta: float) -> void:

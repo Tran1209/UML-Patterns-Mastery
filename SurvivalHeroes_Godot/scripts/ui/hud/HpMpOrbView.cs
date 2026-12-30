@@ -13,14 +13,31 @@ public partial class HpMpOrbView : Control
 	private float _shieldRatio;
 	private int _shieldAmt;
 	private string _text = "120 | 100";
+	private int _lastHp = -1;
+	private int _lastMaxHp = -1;
+	private int _lastMpInt = -1;
+	private int _lastMaxMpInt = -1;
+	private int _lastShield = -1;
 
 	public void SetValues(int hp, int maxHp, float mp, float maxMp, int shield = 0)
 	{
+		int mpInt = (int)mp;
+		int maxMpInt = (int)maxMp;
+		int clampedShield = shield > 0 ? shield : 0;
+		if (hp == _lastHp && maxHp == _lastMaxHp && mpInt == _lastMpInt && maxMpInt == _lastMaxMpInt && clampedShield == _lastShield)
+			return;
+
+		_lastHp = hp;
+		_lastMaxHp = maxHp;
+		_lastMpInt = mpInt;
+		_lastMaxMpInt = maxMpInt;
+		_lastShield = clampedShield;
+
 		_hpRatio = maxHp > 0 ? Mathf.Clamp((float)hp / maxHp, 0f, 1f) : 0f;
 		_mpRatio = maxMp > 0 ? Mathf.Clamp(mp / maxMp, 0f, 1f) : 0f;
-		_shieldAmt = shield > 0 ? shield : 0;
-		_shieldRatio = maxHp > 0 && shield > 0 ? Mathf.Clamp((float)shield / maxHp, 0f, 1f) : 0f;
-		_text = $"{hp} | {(int)mp}";
+		_shieldAmt = clampedShield;
+		_shieldRatio = maxHp > 0 && clampedShield > 0 ? Mathf.Clamp((float)clampedShield / maxHp, 0f, 1f) : 0f;
+		_text = $"{hp} | {mpInt}";
 		QueueRedraw();
 	}
 

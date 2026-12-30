@@ -48,66 +48,66 @@ void vertex() {
 
 void fragment() {
 	vec2 xz = v_local_pos.xz;
-	float grain = value_noise(xz * 4.2) * 0.6 + value_noise(xz * 12.5) * 0.4;
-
 	vec3 col = primary_color;
 	float rough = 0.80;
-	float relief = 0.5;
-
-	if (floor_style == 0) {
-		// 0: Weathered Timber Planks (0.35m wide x 2.2m staggered boards)
-		float row = floor(xz.y / 0.36);
-		vec2 p_uv = vec2(xz.x / 2.2 + mod(row, 2.0) * 0.5, xz.y / 0.36);
-		vec2 cell_id = floor(p_uv);
-		vec2 f = fract(p_uv);
-		float seam = smoothstep(0.015, 0.05, f.x) * smoothstep(0.015, 0.05, 1.0 - f.x)
-			* smoothstep(0.04, 0.11, f.y) * smoothstep(0.04, 0.11, 1.0 - f.y);
-		float wood_grain = value_noise(vec2(xz.x * 2.4, xz.y * 18.0 + hash21(cell_id) * 10.0));
-		float board_tint = mix(0.86, 1.12, hash21(cell_id));
-		vec3 plank_col = mix(accent_color, primary_color * board_tint, 0.65 + wood_grain * 0.35);
-		col = mix(accent_color * 0.45, plank_col, seam);
-		rough = mix(0.94, 0.76, seam);
-		relief = seam * 0.75 + wood_grain * 0.25;
-	} else if (floor_style == 1) {
-		// 1: Carved Ashlar Stone Flagstones (1.0m x 0.65m staggered slabs aligned to 4m grid)
-		float row = floor(xz.y / 0.65);
-		vec2 s_uv = vec2(xz.x / 1.0 + mod(row, 2.0) * 0.5, xz.y / 0.65);
-		vec2 cell_id = floor(s_uv);
-		vec2 f = fract(s_uv);
-		float bevel = smoothstep(0.03, 0.085, f.x) * smoothstep(0.03, 0.085, 1.0 - f.x)
-			* smoothstep(0.04, 0.10, f.y) * smoothstep(0.04, 0.10, 1.0 - f.y);
-		float slab_var = hash21(cell_id);
-		vec3 slab_col = mix(primary_color, accent_color, slab_var * 0.45) * mix(0.92, 1.08, grain);
-		col = mix(accent_color * 0.48, slab_col, bevel);
-		rough = mix(0.93, 0.72, bevel);
-		relief = bevel * 0.80 + grain * 0.20;
-	} else {
-		// 2: Sanctuary / Citadel Ceremonial Diamond Stone Tiles (1.333m = 4.0m / 3 modular tiles)
-		vec2 rot_xz = vec2(xz.x + xz.y, xz.y - xz.x) * 0.70710678 / 1.3333;
-		vec2 cell_id = floor(rot_xz);
-		vec2 f = fract(rot_xz);
-		float bevel = smoothstep(0.025, 0.075, f.x) * smoothstep(0.025, 0.075, 1.0 - f.x)
-			* smoothstep(0.025, 0.075, f.y) * smoothstep(0.025, 0.075, 1.0 - f.y);
-		float checker = mod(cell_id.x + cell_id.y, 2.0);
-		vec3 tile_base = mix(primary_color, accent_color, checker * 0.55) * mix(0.94, 1.06, grain);
-		// Subtle inner trim line on ceremonial tiles
-		vec2 d_center = abs(f - 0.5);
-		float trim = smoothstep(0.36, 0.39, max(d_center.x, d_center.y)) * (1.0 - smoothstep(0.41, 0.44, max(d_center.x, d_center.y)));
-		tile_base = mix(tile_base, primary_color * 1.18, trim * 0.45);
-		col = mix(accent_color * 0.42, tile_base, bevel);
-		rough = mix(0.90, 0.60, bevel);
-		relief = bevel * 0.85 + trim * 0.10 + grain * 0.12;
-	}
-
-	float dr_dx = dFdx(relief);
-	float dr_dy = dFdy(relief);
-	vec3 nmap = normalize(vec3(-dr_dx * 2.2, -dr_dy * 2.2, 1.0)) * 0.5 + 0.5;
+	vec3 nmap = vec3(0.5, 0.5, 1.0);
 
 	if (use_floor_pbr) {
 		vec2 p_uv = xz * floor_uv_scale;
 		col = texture(floor_albedo_tex, p_uv).rgb * mix(vec3(1.0), primary_color * 2.8, 0.55);
 		nmap = texture(floor_normal_tex, p_uv).rgb;
 		rough = clamp(texture(floor_roughness_tex, p_uv).r, 0.25, 0.95);
+	} else {
+		float grain = value_noise(xz * 4.2) * 0.6 + value_noise(xz * 12.5) * 0.4;
+		float relief = 0.5;
+
+		if (floor_style == 0) {
+			// 0: Weathered Timber Planks (0.35m wide x 2.2m staggered boards)
+			float row = floor(xz.y / 0.36);
+			vec2 p_uv = vec2(xz.x / 2.2 + mod(row, 2.0) * 0.5, xz.y / 0.36);
+			vec2 cell_id = floor(p_uv);
+			vec2 f = fract(p_uv);
+			float seam = smoothstep(0.015, 0.05, f.x) * smoothstep(0.015, 0.05, 1.0 - f.x)
+				* smoothstep(0.04, 0.11, f.y) * smoothstep(0.04, 0.11, 1.0 - f.y);
+			float wood_grain = value_noise(vec2(xz.x * 2.4, xz.y * 18.0 + hash21(cell_id) * 10.0));
+			float board_tint = mix(0.86, 1.12, hash21(cell_id));
+			vec3 plank_col = mix(accent_color, primary_color * board_tint, 0.65 + wood_grain * 0.35);
+			col = mix(accent_color * 0.45, plank_col, seam);
+			rough = mix(0.94, 0.76, seam);
+			relief = seam * 0.75 + wood_grain * 0.25;
+		} else if (floor_style == 1) {
+			// 1: Carved Ashlar Stone Flagstones (1.0m x 0.65m staggered slabs aligned to 4m grid)
+			float row = floor(xz.y / 0.65);
+			vec2 s_uv = vec2(xz.x / 1.0 + mod(row, 2.0) * 0.5, xz.y / 0.65);
+			vec2 cell_id = floor(s_uv);
+			vec2 f = fract(s_uv);
+			float bevel = smoothstep(0.03, 0.085, f.x) * smoothstep(0.03, 0.085, 1.0 - f.x)
+				* smoothstep(0.04, 0.10, f.y) * smoothstep(0.04, 0.10, 1.0 - f.y);
+			float slab_var = hash21(cell_id);
+			vec3 slab_col = mix(primary_color, accent_color, slab_var * 0.45) * mix(0.92, 1.08, grain);
+			col = mix(accent_color * 0.48, slab_col, bevel);
+			rough = mix(0.93, 0.72, bevel);
+			relief = bevel * 0.80 + grain * 0.20;
+		} else {
+			// 2: Sanctuary / Citadel Ceremonial Diamond Stone Tiles (1.333m = 4.0m / 3 modular tiles)
+			vec2 rot_xz = vec2(xz.x + xz.y, xz.y - xz.x) * 0.70710678 / 1.3333;
+			vec2 cell_id = floor(rot_xz);
+			vec2 f = fract(rot_xz);
+			float bevel = smoothstep(0.025, 0.075, f.x) * smoothstep(0.025, 0.075, 1.0 - f.x)
+				* smoothstep(0.025, 0.075, f.y) * smoothstep(0.025, 0.075, 1.0 - f.y);
+			float checker = mod(cell_id.x + cell_id.y, 2.0);
+			vec3 tile_base = mix(primary_color, accent_color, checker * 0.55) * mix(0.94, 1.06, grain);
+			vec2 d_center = abs(f - 0.5);
+			float trim = smoothstep(0.36, 0.39, max(d_center.x, d_center.y)) * (1.0 - smoothstep(0.41, 0.44, max(d_center.x, d_center.y)));
+			tile_base = mix(tile_base, primary_color * 1.18, trim * 0.45);
+			col = mix(accent_color * 0.42, tile_base, bevel);
+			rough = mix(0.90, 0.60, bevel);
+			relief = bevel * 0.85 + trim * 0.10 + grain * 0.12;
+		}
+
+		float dr_dx = dFdx(relief);
+		float dr_dy = dFdy(relief);
+		nmap = normalize(vec3(-dr_dx * 2.2, -dr_dy * 2.2, 1.0)) * 0.5 + 0.5;
 	}
 
 	// Interior wall-floor seam AO + luminance clamping [0.16, 0.36] so heroes & chests pop indoors

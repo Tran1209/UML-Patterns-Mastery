@@ -138,6 +138,20 @@ public partial class HybridLootContainer3D : Node3D
 		return def.Tier > looter.GetEquippedTier(def.Category);
 	}
 
+	public bool HasAutoLootableContent(bool collectConsumables = true)
+	{
+		if (StoredGold > 0) return true;
+		if (collectConsumables)
+		{
+			for (int i = 0; i < LootItems.Count; i++)
+			{
+				if (LootItems[i]?.GetData()?.Category == "CONSUMABLE")
+					return true;
+			}
+		}
+		return false;
+	}
+
 	public (int GoldGained, List<HybridItemInstance> ConsumablesGained) AutoLootFor(HybridInventory looter, bool collectConsumables = true)
 	{
 		int gainedGold = 0;
@@ -164,7 +178,8 @@ public partial class HybridLootContainer3D : Node3D
 			}
 		}
 
-		EmitAndCheckEmpty();
+		if (gainedGold > 0 || gainedCons.Count > 0 || (StoredGold <= 0 && LootItems.Count == 0))
+			EmitAndCheckEmpty();
 		return (gainedGold, gainedCons);
 	}
 

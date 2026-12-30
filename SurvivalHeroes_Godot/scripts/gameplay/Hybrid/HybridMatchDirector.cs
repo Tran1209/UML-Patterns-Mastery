@@ -381,6 +381,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 		Vector3 aimDir = GetPlayerAimDirection3D();
 		FacePlayerToward(aimDir);
+		TriggerPlayerAttackAnimation();
 
 		bool isMagic = Inventory.IsMagicProfile();
 		float atk = Inventory.GetStat("ATTACK", 55f);
@@ -435,6 +436,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 		Vector3 aimDir = GetPlayerAimDirection3D();
 		FacePlayerToward(aimDir);
+		TriggerPlayerAttackAnimation();
 
 		bool isMagic = Inventory.IsMagicProfile();
 		float scale = Inventory.GetStat(isMagic ? "MAGIC_POWER" : "ATTACK", 58f);
@@ -853,7 +855,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	public Node3D CreatePropHpBar(Vector3 worldPos, DestructiblePropKind kind, out MeshInstance3D fillMesh)
 	{
-		var root = new Node3D { GlobalPosition = worldPos };
+		var root = new Node3D();
 		float barW = kind == DestructiblePropKind.GoldenChest ? 1.45f : 1.05f;
 
 		var bg = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -881,6 +883,7 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		root.AddChild(fillMesh);
 
 		_vfxRoot?.AddChild(root);
+		root.GlobalPosition = worldPos;
 		return root;
 	}
 
@@ -889,8 +892,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		float speed, float rangeDist, float dmg, bool isMagic, Color color,
 		bool piercing, float pctPen, bool applyAntiHeal, float slowPct, bool isSkillHit)
 	{
-		var proj = new HybridProjectile3D { GlobalPosition = origin };
+		var proj = new HybridProjectile3D();
 		_projectilesRoot.AddChild(proj);
+		proj.GlobalPosition = origin;
 		proj.SetupBolt(GetAllTargets, attacker, teamId, dir, speed, rangeDist, dmg, isMagic, color, piercing, pctPen, applyAntiHeal, slowPct, isSkillHit, GetDestructibleProps, LookupDestructibleByColliderId);
 	}
 
@@ -899,24 +903,26 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 		float delay, float dmg, bool isMagic, Color color, float slowPct,
 		float pctPen, bool applyAntiHeal, bool isSkillHit)
 	{
-		var proj = new HybridProjectile3D { GlobalPosition = new Vector3(center.X, MathF.Max(0.05f, center.Y + 0.05f), center.Z) };
+		var proj = new HybridProjectile3D();
 		_projectilesRoot.AddChild(proj);
+		proj.GlobalPosition = new Vector3(center.X, MathF.Max(0.05f, center.Y + 0.05f), center.Z);
 		proj.SetupAoe(GetAllTargets, attacker, teamId, radius, delay, dmg, isMagic, color, slowPct, pctPen, applyAntiHeal, isSkillHit, GetDestructibleProps);
 	}
 
 	public void SpawnFloatingText(Vector3 pos, string txt, Color col)
 	{
 		if (_vfxRoot == null || !IsInstanceValid(_vfxRoot)) return;
+		if (pos.DistanceSquaredTo(WorldPosition) > 48f * 48f) return;
 		var lbl = new Label3D
 		{
 			Text = txt,
 			Modulate = col,
 			Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 			FontSize = 28,
-			OutlineSize = 8,
-			GlobalPosition = pos
+			OutlineSize = 8
 		};
 		_vfxRoot.AddChild(lbl);
+		lbl.GlobalPosition = pos;
 		Tween tw = lbl.CreateTween();
 		tw.TweenProperty(lbl, "global_position", pos + new Vector3(0f, 1.35f, 0f), 0.75);
 		tw.Parallel().TweenProperty(lbl, "modulate:a", 0.0f, 0.75);
@@ -1339,9 +1345,9 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 
 	private void RegisterContainer(HybridLootContainer3D container, Vector3 pos)
 	{
-		container.GlobalPosition = ClampWorldPos(new Vector3(pos.X, MathF.Max(0f, pos.Y), pos.Z));
 		container.ContainerDepleted += OnContainerDepleted;
 		_containersRoot.AddChild(container);
+		container.GlobalPosition = ClampWorldPos(new Vector3(pos.X, MathF.Max(0f, pos.Y), pos.Z));
 		_containers.Add(container);
 	}
 
@@ -1368,28 +1374,31 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			float dist = new Vector2(pPos.X - c.GlobalPosition.X, pPos.Z - c.GlobalPosition.Z).Length();
 			if (dist > c.InteractRadius) continue;
 
-			// Auto-loot Vang & Vat pham phu tro khi buoc vao vung 2.8m
-			var res = c.AutoLootFor(Inventory, true);
-			if (res.GoldGained > 0)
+			// Auto-loot Vang & Vat pham phu tro khi buoc vao vung 2.8m (chi goi khi thuc su con Vang / Tieu hao)
+			if (c.HasAutoLootableContent(true))
 			{
-				SpawnFloatingText(pPos + new Vector3(0f, 2.5f, 0f), $"+{res.GoldGained} VÀNG", new Color(1f, 0.86f, 0.25f));
-				_telemetry?.RecordLootPicked(1);
-			}
-			for (int ci = 0; ci < res.ConsumablesGained.Count; ci++)
-			{
-				HybridItemInstance con = res.ConsumablesGained[ci];
-				string conName = con.GetData()?.Name ?? "Vật Phẩm";
-				_telemetry?.AddHybridConsumableToBackpack(con.ItemId, conName, con.StackCount);
-				Color conCol = con.ItemId.ToLowerInvariant() switch
+				var res = c.AutoLootFor(Inventory, true);
+				if (res.GoldGained > 0)
 				{
-					"con_mana_potion" => new Color(0.36f, 0.78f, 1.0f),
-					"con_speed_scroll" => new Color(0.32f, 0.96f, 0.96f),
-					"con_shield_ward" => new Color(0.76f, 0.92f, 1.0f),
-					"con_tactical_scroll" => new Color(1.0f, 0.86f, 0.36f),
-					"con_stealth_pot" => new Color(0.78f, 0.56f, 1.0f),
-					_ => new Color(0.42f, 0.96f, 0.58f)
-				};
-				SpawnFloatingText(pPos + new Vector3(0f, 2.85f + ci * 0.42f, 0f), $"+{con.StackCount} {conName}", conCol);
+					SpawnFloatingText(pPos + new Vector3(0f, 2.5f, 0f), $"+{res.GoldGained} VÀNG", new Color(1f, 0.86f, 0.25f));
+					_telemetry?.RecordLootPicked(1);
+				}
+				for (int ci = 0; ci < res.ConsumablesGained.Count; ci++)
+				{
+					HybridItemInstance con = res.ConsumablesGained[ci];
+					string conName = con.GetData()?.Name ?? "Vật Phẩm";
+					_telemetry?.AddHybridConsumableToBackpack(con.ItemId, conName, con.StackCount);
+					Color conCol = con.ItemId.ToLowerInvariant() switch
+					{
+						"con_mana_potion" => new Color(0.36f, 0.78f, 1.0f),
+						"con_speed_scroll" => new Color(0.32f, 0.96f, 0.96f),
+						"con_shield_ward" => new Color(0.76f, 0.92f, 1.0f),
+						"con_tactical_scroll" => new Color(1.0f, 0.86f, 0.36f),
+						"con_stealth_pot" => new Color(0.78f, 0.56f, 1.0f),
+						_ => new Color(0.42f, 0.96f, 0.58f)
+					};
+					SpawnFloatingText(pPos + new Vector3(0f, 2.85f + ci * 0.42f, 0f), $"+{con.StackCount} {conName}", conCol);
+				}
 			}
 
 			if (!IsInstanceValid(c) || c.IsQueuedForDeletion() || c.LootItems.Count == 0)
@@ -1854,11 +1863,39 @@ public partial class HybridMatchDirector : Node3D, IHybridCombatTarget
 			visual.Rotation = new Vector3(0f, Mathf.Atan2(dir.X, dir.Z), 0f);
 	}
 
+	private void TriggerPlayerAttackAnimation()
+	{
+		if (_playerNode == null || !IsInstanceValid(_playerNode)) return;
+		Node3D visual = _playerNode.GetNodeOrNull<Node3D>("HeroVisuals");
+		if (visual != null && visual.HasMethod("play_attack"))
+			visual.Call("play_attack");
+	}
+
 	private void MovePlayerBy(Vector3 delta)
 	{
 		if (_playerNode == null || !IsInstanceValid(_playerNode)) return;
-		Vector3 target = ClampWorldPos(_playerNode.GlobalPosition + new Vector3(delta.X, 0f, delta.Z));
-		_playerNode.GlobalPosition = target;
+		Vector3 flat = new(delta.X, 0f, delta.Z);
+		float dist = flat.Length();
+		if (dist < 0.05f) return;
+
+		if (_playtestController != null && IsInstanceValid(_playtestController) &&
+			_playtestController.HasMethod("resolve_phase_dash_destination"))
+		{
+			Variant resolvedVar = _playtestController.Call("resolve_phase_dash_destination", _playerNode.GlobalPosition, flat / dist, dist);
+			if (resolvedVar.VariantType == Variant.Type.Vector3)
+			{
+				_playerNode.GlobalPosition = ClampWorldPos(resolvedVar.AsVector3());
+				return;
+			}
+		}
+
+		if (_playerNode is CharacterBody3D cb)
+		{
+			cb.MoveAndCollide(flat);
+			cb.GlobalPosition = ClampWorldPos(cb.GlobalPosition);
+			return;
+		}
+		_playerNode.GlobalPosition = ClampWorldPos(_playerNode.GlobalPosition + flat);
 	}
 
 	private bool IsMouseOverBlockingUi()

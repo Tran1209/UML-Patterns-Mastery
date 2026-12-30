@@ -72,6 +72,11 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	private MeshInstance3D _hpBar3d;
 	private MeshInstance3D _shieldBar3d;
 	private readonly Random _rng = new();
+	private string _lastOverheadText;
+	private float _lastHpScale = -1f;
+	private float _lastShieldScale = -1f;
+	private int _lastStealthAlphaState = -1;
+	private int _distantPhysicsSkip;
 
 	public void Initialize(HybridMatchDirector director, int fighterId, int teamId, string name, HeroClassType heroClass, bool isMonster, Vector3 spawnPos)
 	{
@@ -83,7 +88,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		IsMonster = isMonster;
 		HomePosition = spawnPos;
 		_aiWanderTarget = spawnPos;
-		GlobalPosition = spawnPos;
+		Position = spawnPos;
 
 		Inventory = new HybridInventory(fighterId, teamId, heroClass, false);
 		Inventory.StatsRecalculated += OnStatsRecalculated;
@@ -131,6 +136,19 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 	{
 		if (IsDead || _director == null) return;
 		float dt = (float)delta;
+
+		// Giam tan suat physics/AI cho bot & quai o rat xa (>75m ngoai man hinh) xuong 20Hz
+		if (GlobalPosition.DistanceSquaredTo(_director.WorldPosition) > 75f * 75f)
+		{
+			_distantPhysicsSkip = (_distantPhysicsSkip + 1) % 3;
+			if (_distantPhysicsSkip != 0)
+				return;
+			dt *= 3f;
+		}
+		else
+		{
+			_distantPhysicsSkip = 0;
+		}
 
 		TickTimersAndPassives(dt);
 
@@ -239,9 +257,14 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		if (_visibleToLocalPlayer)
 		{
 			bool semi = mode == CombatantVisibilityMode.SemiTransparent;
-			ApplyMaterialStealthAlpha(_bodyMat, semi);
-			ApplyMaterialStealthAlpha(_visorMat, semi);
-			ApplyMaterialStealthAlpha(_weaponMat, semi);
+			int stealthState = semi ? 1 : 0;
+			if (stealthState != _lastStealthAlphaState)
+			{
+				_lastStealthAlphaState = stealthState;
+				ApplyMaterialStealthAlpha(_bodyMat, semi);
+				ApplyMaterialStealthAlpha(_visorMat, semi);
+				ApplyMaterialStealthAlpha(_weaponMat, semi);
+			}
 		}
 	}
 
@@ -523,7 +546,7 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 		{
 			if (HeroClass is HeroClassType.Warrior or HeroClassType.Assassin)
 			{
-				GlobalPosition += _facingDir * 4.2f;
+				MoveAndCollide(new Vector3(_facingDir.X, 0f, _facingDir.Z) * 4.2f);
 				_director.SpawnAoe(this, TeamId, GlobalPosition, 3.1f, 0.03f, dmg, isMagic, accent, 0f, pen, antiHeal, true);
 			}
 			else
@@ -541,11 +564,11 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 			else if (HeroClass == HeroClassType.Assassin)
 			{
 				_stealthTimer = 2.2f;
-				GlobalPosition += _facingDir * 4.5f;
+				MoveAndCollide(new Vector3(_facingDir.X, 0f, _facingDir.Z) * 4.5f);
 			}
 			else if (HeroClass == HeroClassType.Archer)
 			{
-				GlobalPosition -= _facingDir * 3.5f;
+				MoveAndCollide(new Vector3(-_facingDir.X, 0f, -_facingDir.Z) * 3.5f);
 				Inventory.AddTimedBuff("MOVE_SPEED", "PERCENT_ADD", 0.25f, 3.0f);
 			}
 			else
@@ -811,27 +834,53 @@ public partial class HybridCombatant3D : CharacterBody3D, IHybridCombatTarget
 
 	private void UpdateOverheadUi()
 	{
+		bool inUiRange = _visibleToLocalPlayer &&
+			(_director == null || GlobalPosition.DistanceSquaredTo(_director.WorldPosition) <= 50f * 50f);
+
 		if (_hpBar3d != null && IsInstanceValid(_hpBar3d))
 		{
-			_hpBar3d.Visible = _visibleToLocalPlayer;
-			if (_visibleToLocalPlayer)
-				_hpBar3d.Scale = new Vector3(Mathf.Clamp(CurrentHp / MathF.Max(1f, MaxHp), 0.01f, 1f), 1f, 1f);
+			if (_hpBar3d.Visible != inUiRange)
+				_hpBar3d.Visible = inUiRange;
+			if (inUiRange)
+			{
+				float hpScale = Mathf.Clamp(CurrentHp / MathF.Max(1f, MaxHp), 0.01f, 1f);
+				if (MathF.Abs(hpScale - _lastHpScale) > 0.005f)
+				{
+					_lastHpScale = hpScale;
+					_hpBar3d.Scale = new Vector3(hpScale, 1f, 1f);
+				}
+			}
 		}
 		if (_shieldBar3d != null && IsInstanceValid(_shieldBar3d))
 		{
-			_shieldBar3d.Visible = _visibleToLocalPlayer && Shield > 1f;
-			if (_shieldBar3d.Visible)
-				_shieldBar3d.Scale = new Vector3(Mathf.Clamp(Shield / MathF.Max(1f, MaxHp), 0.05f, 1f), 1f, 1f);
+			bool showShield = inUiRange && Shield > 1f;
+			if (_shieldBar3d.Visible != showShield)
+				_shieldBar3d.Visible = showShield;
+			if (showShield)
+			{
+				float shScale = Mathf.Clamp(Shield / MathF.Max(1f, MaxHp), 0.05f, 1f);
+				if (MathF.Abs(shScale - _lastShieldScale) > 0.005f)
+				{
+					_lastShieldScale = shScale;
+					_shieldBar3d.Scale = new Vector3(shScale, 1f, 1f);
+				}
+			}
 		}
 		if (_overheadLabel != null && IsInstanceValid(_overheadLabel))
 		{
-			_overheadLabel.Visible = _visibleToLocalPlayer;
-			if (_visibleToLocalPlayer)
+			if (_overheadLabel.Visible != inUiRange)
+				_overheadLabel.Visible = inUiRange;
+			if (inUiRange)
 			{
 				string role = IsMonster ? "QUÁI" : Inventory.GetRoleCode();
 				string streak = KillStreak >= 2 ? $" [🔥{KillStreak}]" : "";
 				string ah = _antiHealTimer > 0f ? " [💔]" : "";
-				_overheadLabel.Text = $"[{role}] {DisplayName}{streak}{ah}";
+				string nextText = $"[{role}] {DisplayName}{streak}{ah}";
+				if (!string.Equals(nextText, _lastOverheadText, StringComparison.Ordinal))
+				{
+					_lastOverheadText = nextText;
+					_overheadLabel.Text = nextText;
+				}
 			}
 		}
 	}

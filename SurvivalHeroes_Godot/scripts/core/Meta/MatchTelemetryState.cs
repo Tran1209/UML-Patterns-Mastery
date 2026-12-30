@@ -638,6 +638,33 @@ public sealed class MatchTelemetryState
 		TelemetryChanged?.Invoke();
 	}
 
+	public bool TryLootGroundItem(MatchItemStack targetStack, out string feedback)
+	{
+		feedback = string.Empty;
+		if (targetStack == null)
+		{
+			feedback = "Không có vật phẩm hoặc rương nào gần đây để nhặt.";
+			return false;
+		}
+
+		int idx = GroundLoot.IndexOf(targetStack);
+		if (idx < 0 && !string.IsNullOrWhiteSpace(targetStack.ExternalUid))
+		{
+			idx = GroundLoot.FindIndex(x => string.Equals(x.ExternalUid, targetStack.ExternalUid, StringComparison.OrdinalIgnoreCase));
+		}
+		if (idx < 0)
+		{
+			idx = GroundLoot.FindIndex(x => string.Equals(x.ItemId, targetStack.ItemId, StringComparison.OrdinalIgnoreCase));
+		}
+		if (idx < 0)
+		{
+			feedback = "Vật phẩm này không còn ở gần bạn nữa.";
+			return false;
+		}
+
+		return TryLootGroundItem(idx, out feedback);
+	}
+
 	public bool TryLootGroundItem(int index, out string feedback)
 	{
 		feedback = string.Empty;

@@ -26,6 +26,7 @@ public partial class ArenaMapView : Control
 	private float _zoom = 1.0f;
 	private Vector2 _panWorldOffset = Vector2.Zero;
 	private bool _isDragging;
+	private float _redrawAccum;
 
 	public void Bind(Node3D trackedHero, MatchTelemetryState telemetry)
 	{
@@ -43,7 +44,12 @@ public partial class ArenaMapView : Control
 	public override void _Process(double delta)
 	{
 		if (!IsVisibleInTree()) return;
-		QueueRedraw();
+		_redrawAccum += (float)delta;
+		if (_redrawAccum >= 0.10f)
+		{
+			_redrawAccum = 0f;
+			QueueRedraw();
+		}
 	}
 
 	public void ZoomIn()

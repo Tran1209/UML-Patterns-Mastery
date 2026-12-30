@@ -628,9 +628,11 @@ public partial class HybridZeroStopOverlay : Control
 			HybridItemDefinition d = inst.GetData();
 			if (d == null) continue;
 			bool isRec = _activeContainer.IsRecommendedUpgrade(inst, _inv);
+			Color tierCol = HybridItemDatabase.GetTierColor(d.Tier);
+			Color textCol = isRec ? new Color(0.42f, 0.98f, 0.62f) : tierCol.Lightened(0.25f);
 
 			var row = new PanelContainer();
-			row.AddThemeStyleboxOverride("panel", UiStyleFactory.CreateFlatBox(new Color(0.11f, 0.15f, 0.22f, 0.95f), HybridItemDatabase.GetTierColor(d.Tier), 1, 6, 6, 4));
+			row.AddThemeStyleboxOverride("panel", UiStyleFactory.CreateFlatBox(new Color(0.10f, 0.14f, 0.21f, 0.95f), tierCol, 1, 6, 4, 3));
 			var hb = new HBoxContainer();
 			hb.AddThemeConstantOverride("separation", 6);
 			row.AddChild(hb);
@@ -639,47 +641,70 @@ public partial class HybridZeroStopOverlay : Control
 				? HybridItemDatabase.GetPassiveDescription(d.PassiveId)
 				: HybridItemDatabase.SummarizeStats(d.Stats);
 			string stackPart = inst.StackCount > 1 ? $" x{inst.StackCount}" : "";
+			string uid = inst.Uid;
+			string itemName = d.Name;
+			bool isConsumable = d.Category == "CONSUMABLE";
 
-			var lbl = new Label
+			// Bam truc tiep vao o vat pham de Doi / Trang bi (hoac Nhat neu la do tieu hao) — bo nut "Doi" thua
+			var itemBtn = new Button
 			{
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+				Alignment = HorizontalAlignment.Left,
+				FocusMode = FocusModeEnum.None,
+				MouseDefaultCursorShape = CursorShape.PointingHand,
 				Text = $"{(isRec ? "▲ ĐỀ CỬ " : "")}[T{d.Tier}] {d.Name}{stackPart}\n{detailLine}",
-				Modulate = isRec ? new Color(0.42f, 0.98f, 0.62f) : HybridItemDatabase.GetTierColor(d.Tier).Lightened(0.25f)
+				TooltipText = isConsumable ? "Bấm để nhặt vật phẩm vào Ba lô" : "Bấm trực tiếp vào ô để trang bị / đổi đồ"
 			};
-			lbl.AddThemeFontSizeOverride("font_size", 11);
-			hb.AddChild(lbl);
-
-			string uid = inst.Uid;
-			if (d.Category != "CONSUMABLE")
+			itemBtn.AddThemeFontSizeOverride("font_size", 11);
+			itemBtn.AddThemeColorOverride("font_color", textCol);
+			itemBtn.AddThemeColorOverride("font_hover_color", textCol.Lightened(0.18f));
+			itemBtn.AddThemeColorOverride("font_pressed_color", Colors.White);
+			itemBtn.AddThemeStyleboxOverride("normal", UiStyleFactory.CreateFlatBox(new Color(0.11f, 0.15f, 0.22f, 0.01f), Colors.Transparent, 0, 5, 6, 4));
+			itemBtn.AddThemeStyleboxOverride("hover", UiStyleFactory.CreateFlatBox(new Color(0.18f, 0.27f, 0.39f, 0.92f), textCol, 1, 5, 6, 4));
+			itemBtn.AddThemeStyleboxOverride("pressed", UiStyleFactory.CreateFlatBox(new Color(0.24f, 0.36f, 0.50f, 0.98f), Colors.White, 1, 5, 6, 4));
+			itemBtn.Pressed += () =>
 			{
-				var btnSwap = new Button { Text = "Đổi", FocusMode = FocusModeEnum.None };
-				btnSwap.AddThemeFontSizeOverride("font_size", 11);
-				btnSwap.Pressed += () =>
-				{
-					if (_activeContainer != null && IsInstanceValid(_activeContainer))
-						_activeContainer.SwapItem(uid, _inv);
-				};
-				hb.AddChild(btnSwap);
-			}
-			else
-			{
-				var btnPick = new Button { Text = "Nhặt", FocusMode = FocusModeEnum.None };
-				btnPick.AddThemeFontSizeOverride("font_size", 11);
-				btnPick.Pressed += () =>
+				if (_activeContainer == null || !IsInstanceValid(_activeContainer)) return;
+				if (isConsumable)
 				{
 					_director?.PickConsumablesFromActiveContainer();
-				};
-				hb.AddChild(btnPick);
-			}
+					PlayForgeChime();
+				}
+				else if (_inv != null && _activeContainer.SwapItem(uid, _inv))
+				{
+					PlayForgeChime();
+					if (_director != null)
+						_director.SpawnFloatingText(_director.WorldPosition + new Vector3(0f, 2.6f, 0f), $"⇄ {itemName}", textCol);
+				}
+			};
+			hb.AddChild(itemBtn);
 
 			if (_activeContainer.CanSalvageItem(inst, _inv))
 			{
-				var btnSalv = new Button { Text = $"Rã +{d.SalvageGold * inst.StackCount}G", FocusMode = FocusModeEnum.None };
+				int salvageAmt = d.SalvageGold * inst.StackCount;
+				var btnSalv = new Button
+				{
+					Text = $"Rã +{salvageAmt}G",
+					FocusMode = FocusModeEnum.None,
+					MouseDefaultCursorShape = CursorShape.PointingHand,
+					TooltipText = $"Phân rã {d.Name} để lấy +{salvageAmt} Vàng"
+				};
 				btnSalv.AddThemeFontSizeOverride("font_size", 11);
+				btnSalv.AddThemeColorOverride("font_color", new Color(1.0f, 0.88f, 0.42f));
+				btnSalv.AddThemeColorOverride("font_hover_color", Colors.White);
+				btnSalv.AddThemeStyleboxOverride("normal", UiStyleFactory.CreateFlatBox(new Color(0.22f, 0.16f, 0.08f, 0.95f), new Color(0.88f, 0.68f, 0.24f), 1, 5, 8, 4));
+				btnSalv.AddThemeStyleboxOverride("hover", UiStyleFactory.CreateFlatBox(new Color(0.34f, 0.24f, 0.10f, 0.98f), new Color(1.0f, 0.86f, 0.36f), 1, 5, 8, 4));
+				btnSalv.AddThemeStyleboxOverride("pressed", UiStyleFactory.CreateFlatBox(new Color(0.45f, 0.32f, 0.12f, 1.0f), Colors.White, 1, 5, 8, 4));
 				btnSalv.Pressed += () =>
 				{
-					if (_activeContainer != null && IsInstanceValid(_activeContainer))
-						_activeContainer.TrySalvage(uid, _inv);
+					if (_activeContainer == null || !IsInstanceValid(_activeContainer) || _inv == null) return;
+					int gained = _activeContainer.TrySalvage(uid, _inv);
+					if (gained > 0)
+					{
+						PlayForgeChime();
+						if (_director != null)
+							_director.SpawnFloatingText(_director.WorldPosition + new Vector3(0f, 2.6f, 0f), $"+{gained}G (Rã đồ)", new Color(1.0f, 0.86f, 0.25f));
+					}
 				};
 				hb.AddChild(btnSalv);
 			}
@@ -787,12 +812,28 @@ public partial class HybridZeroStopOverlay : Control
 		_lootTitleLbl.AddThemeFontSizeOverride("font_size", 13);
 		lootHead.AddChild(_lootTitleLbl);
 
-		_btnQuickSalvage = new Button { Text = "⚡ Rã đồ yếu", FocusMode = FocusModeEnum.None };
+		_btnQuickSalvage = new Button
+		{
+			Text = "⚡ Rã đồ yếu",
+			FocusMode = FocusModeEnum.None,
+			MouseDefaultCursorShape = CursorShape.PointingHand
+		};
 		_btnQuickSalvage.AddThemeFontSizeOverride("font_size", 11);
+		_btnQuickSalvage.AddThemeColorOverride("font_color", new Color(1.0f, 0.88f, 0.42f));
+		_btnQuickSalvage.AddThemeStyleboxOverride("normal", UiStyleFactory.CreateFlatBox(new Color(0.22f, 0.16f, 0.08f, 0.95f), new Color(0.88f, 0.68f, 0.24f), 1, 5, 8, 3));
+		_btnQuickSalvage.AddThemeStyleboxOverride("hover", UiStyleFactory.CreateFlatBox(new Color(0.36f, 0.26f, 0.10f, 0.98f), new Color(1.0f, 0.88f, 0.36f), 1, 5, 8, 3));
 		_btnQuickSalvage.Pressed += () =>
 		{
 			if (_activeContainer != null && IsInstanceValid(_activeContainer) && _inv != null)
-				_activeContainer.SalvageAllInferior(_inv);
+			{
+				int gained = _activeContainer.SalvageAllInferior(_inv);
+				if (gained > 0)
+				{
+					PlayForgeChime();
+					if (_director != null)
+						_director.SpawnFloatingText(_director.WorldPosition + new Vector3(0f, 2.6f, 0f), $"+{gained}G (Rã nhanh)", new Color(1.0f, 0.86f, 0.25f));
+				}
+			}
 		};
 		lootHead.AddChild(_btnQuickSalvage);
 
