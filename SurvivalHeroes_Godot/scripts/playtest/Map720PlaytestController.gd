@@ -18,6 +18,7 @@ const STATUS_EFFECT_SCRIPT = preload("res://scripts/gameplay/Combat/StatusEffect
 const CLASS_SKILL_MGR_SCRIPT = preload("res://scripts/gameplay/Combat/ClassSkillManager.gd")
 const COMBAT_SKILL_HUD_SCRIPT = preload("res://scripts/gameplay/Combat/CombatSkillHUD.gd")
 const GAME_SAVE_MGR_SCRIPT = preload("res://scripts/gameplay/Save/GameSaveManager.gd")
+const DEV_PANEL_HUD_SCRIPT = preload("res://scripts/gameplay/Dev/DevToolsPanelHUD.gd")
 const ROVER_SCENE_PATH := "res://assets/models/characters/MaleRoverMage.tscn"
 const MANIFEST_PATH := "res://assets/maps/map720/poi_manifest.json"
 const MINIMAP_TEX_PATH := "res://assets/maps/map720/debug_preview.png"
@@ -79,6 +80,7 @@ var stat_hud: Control = null
 var hero_combat: Node = null
 var skill_manager: Node = null
 var combat_skill_hud: Control = null
+var dev_panel_hud: Control = null
 var _hitstop_timer: float = 0.0
 var _hitstop_cd_timer: float = 0.0
 var auto_save_enabled: bool = true
@@ -103,6 +105,7 @@ var hero_dot_timer: float = 0.0
 var hero_dot_dps: float = 0.0
 var hero_dot_acc: float = 0.0
 var god_mode: bool = false
+var no_cooldown_mode: bool = false
 var active_boss_buffs: Array[String] = []
 
 var cd_lmb: float = 0.0
@@ -275,6 +278,10 @@ func _init_combat_and_skills() -> void:
 		combat_skill_hud.skill_slot_clicked.connect(cast_skill_slot)
 		combat_skill_hud.dash_slot_clicked.connect(trigger_dash)
 
+		dev_panel_hud = DEV_PANEL_HUD_SCRIPT.new()
+		dev_panel_hud.name = "DevToolsPanelHUD"
+		dev_panel_hud.call("setup", self, hud_root)
+
 
 func _on_hit_feedback_requested(hitstop_sec: float, shake_strength: float, shake_duration: float) -> void:
 	if hitstop_sec > 0.001 and _hitstop_cd_timer <= 0.0:
@@ -390,6 +397,9 @@ func cast_skill_slot(slot_idx: int) -> void:
 		return
 	var aim: Dictionary = _get_aim_dir_and_point()
 	skill_manager.call("try_cast_skill", slot_idx, aim["dir"] as Vector3, aim["point"] as Vector3, _get_cdr_mult())
+	if no_cooldown_mode:
+		skill_manager.set("cooldowns", [0.0, 0.0, 0.0, 0.0])
+		skill_manager.cooldowns_updated.emit(skill_manager.get("cooldowns"), skill_manager.get("max_cooldowns"))
 	_sync_from_stat_system()
 
 
@@ -1019,7 +1029,7 @@ void fragment() {
 	top_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "MAP 720 — PLAYTEST MOBA (-55°)"
+	title.text = "SOLMOURNE 3D — BẢN ĐỒ CHIẾN ĐẤU"
 	title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color(0.45, 0.92, 1.0))
 	vbox.add_child(title)
@@ -1039,7 +1049,7 @@ void fragment() {
 	vbox.add_child(zoom_label)
 
 	var sub_hint := Label.new()
-	sub_hint.text = "[K] Chỉ Số | [U] Nghề | [J] NV | [`] Bất Tử | [F5] Lưu"
+	sub_hint.text = "[K] Chỉ Số | [U] Nghề | [J] Nhiệm Vụ | [F] Bình Máu | [`] Bảng DEV"
 	sub_hint.add_theme_font_size_override("font_size", 11)
 	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.85, 0.74))
 	vbox.add_child(sub_hint)
@@ -1220,50 +1230,6 @@ void fragment() {
 	combat_skills_label.add_theme_color_override("font_color", Color(0.72, 0.90, 1.0))
 	cvb.add_child(combat_skills_label)
 
-	# Top-right Quick POI Teleport Buttons
-	var poi_panel := PanelContainer.new()
-	poi_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	poi_panel.offset_left = -255.0
-	poi_panel.offset_right = -14.0
-	poi_panel.offset_top = 14.0
-	poi_panel.offset_bottom = 245.0
-	poi_panel.add_theme_stylebox_override("panel", style_box)
-	hud_root.add_child(poi_panel)
-
-	var poi_box := VBoxContainer.new()
-	poi_box.add_theme_constant_override("separation", 4)
-	poi_panel.add_child(poi_box)
-
-	var poi_title := Label.new()
-	poi_title.text = "Dịch chuyển nhanh (Phím 1–6)"
-	poi_title.add_theme_font_size_override("font_size", 13)
-	poi_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
-	poi_box.add_child(poi_title)
-
-	for z_i in range(PRESET_POIS.size()):
-		var item: Dictionary = PRESET_POIS[z_i]
-		var btn := Button.new()
-		btn.text = "[%s] %s" % [str(item["key"]), str(item["label"])]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 12)
-		var captured_zi: int = z_i
-		btn.pressed.connect(func() -> void: teleport_to_zone_outpost(captured_zi))
-		poi_box.add_child(btn)
-
-	# Nút bật/tắt nhanh Chế Độ Test Boss (Bất tử + 10x Dame) để không bị vướng phím Fn trên Laptop!
-	var god_btn := Button.new()
-	god_btn.name = "GodModeToggleBtn"
-	god_btn.position = Vector2(14.0, 372.0)
-	god_btn.custom_minimum_size = Vector2(235.0, 32.0)
-	god_btn.focus_mode = Control.FOCUS_NONE
-	god_btn.text = "🛡️ Bật Bất Tử + 10x Dame [` / F9]"
-	god_btn.add_theme_font_size_override("font_size", 11)
-	god_btn.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
-	god_btn.add_theme_stylebox_override("normal", style_box)
-	god_btn.pressed.connect(toggle_god_mode)
-	hud_root.add_child(god_btn)
-
 	# Bottom-right Interactive 720m Minimap (click to teleport anywhere!)
 	var mm_panel := PanelContainer.new()
 	mm_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -1324,6 +1290,8 @@ func _close_all_modals(except_name: String = "") -> void:
 		stat_hud.call("close_panel")
 	if except_name != "class" and combat_skill_hud != null and bool(combat_skill_hud.call("is_class_modal_open")):
 		combat_skill_hud.call("close_class_modal")
+	if except_name.is_empty() and dev_panel_hud != null and bool(dev_panel_hud.call("is_drawer_open")):
+		dev_panel_hud.call("close_drawer")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1379,18 +1347,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					reset_new_game_progress()
 				KEY_ESCAPE:
 					_close_all_modals("")
-				KEY_F9, KEY_QUOTELEFT:
+				KEY_F12, KEY_QUOTELEFT:
+					if dev_panel_hud != null and dev_panel_hud.has_method("toggle_drawer"):
+						dev_panel_hud.call("toggle_drawer")
+				KEY_F9:
 					toggle_god_mode()
 				KEY_G:
-					grayscale_enabled = not grayscale_enabled
-					if grayscale_rect != null:
-						grayscale_rect.visible = grayscale_enabled
+					dev_toggle_grayscale()
 				KEY_L:
-					poi_labels_visible = not poi_labels_visible
-					if map_root != null:
-						for lbl_node in map_root.find_children("POILabels", "Node3D", true, false):
-							if lbl_node is Node3D:
-								(lbl_node as Node3D).visible = poi_labels_visible
+					dev_toggle_poi_labels()
 				KEY_H:
 					hud_visible = not hud_visible
 					if hud_root != null:
@@ -1418,21 +1383,117 @@ func toggle_god_mode() -> void:
 	god_mode = not god_mode
 	if hero_combat != null:
 		hero_combat.set("god_mode", god_mode)
-	var gbtn := hud_root.get_node_or_null("GodModeToggleBtn") as Button if hud_root != null else null
 	if god_mode:
 		_set_hero_hp_synced(hero_max_hp)
 		hero_mp = hero_max_mp
 		if stat_system != null:
 			stat_system.current_mp = hero_mp
-		if gbtn != null:
-			gbtn.text = "🛡️ ĐANG BẤT TỬ + 10x DAME [` / F9]"
-			gbtn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
-		_show_announcement("🛡️ BẬT CHẾ ĐỘ TEST BOSS (Bất tử + 10x Sát thương + Không tốn Mana!)")
+		_show_announcement("🛡️ [DEV] BẬT BẤT TỬ + 10x SÁT THƯƠNG + MIỄN PHÍ MANA!")
 	else:
-		if gbtn != null:
-			gbtn.text = "🛡️ Bật Bất Tử + 10x Dame [` / F9]"
-			gbtn.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
-		_show_announcement("⚔️ TẮT CHẾ ĐỘ TEST BOSS (Về chỉ số sinh tồn chuẩn)")
+		_show_announcement("⚔️ [DEV] TẮT CHẾ ĐỘ BẤT TỬ (Về chỉ số chuẩn)")
+	if dev_panel_hud != null and dev_panel_hud.has_method("refresh_state"):
+		dev_panel_hud.call("refresh_state")
+
+
+func toggle_no_cooldown_mode() -> void:
+	no_cooldown_mode = not no_cooldown_mode
+	if no_cooldown_mode:
+		dash_cd_timer = 0.0
+		cd_f = 0.0
+		if skill_manager != null:
+			skill_manager.set("cooldowns", [0.0, 0.0, 0.0, 0.0])
+			skill_manager.cooldowns_updated.emit(skill_manager.get("cooldowns"), skill_manager.get("max_cooldowns"))
+		_show_announcement("⚡ [DEV] BẬT CHẾ ĐỘ KHÔNG HỒI CHIÊU (0s COOLDOWN)!")
+	else:
+		_show_announcement("⏱️ [DEV] TẮT CHẾ ĐỘ 0s COOLDOWN")
+	if dev_panel_hud != null and dev_panel_hud.has_method("refresh_state"):
+		dev_panel_hud.call("refresh_state")
+
+
+func dev_full_restore() -> void:
+	hero_dead = false
+	if hero_combat != null and hero_combat.get("status_manager") != null:
+		hero_combat.get("status_manager").call("clear_all_effects")
+	_set_hero_hp_synced(hero_max_hp)
+	hero_mp = hero_max_mp
+	if stat_system != null:
+		stat_system.current_mp = hero_mp
+	_show_announcement("💚 [DEV] Đã hồi đầy 100% Máu, Mana và xóa hiệu ứng bất lợi!")
+
+
+func dev_add_gold(amount: int) -> void:
+	hero_gold += maxi(0, amount)
+	_auto_save_now()
+	_show_announcement("💰 [DEV] Đã cộng +%d Vàng (Tổng: %d Vàng)" % [amount, hero_gold])
+
+
+func dev_grant_all_boss_buffs() -> void:
+	for bid in GAME_SAVE_MGR_SCRIPT.VALID_BOSS_BUFFS:
+		_apply_boss_buff_effect_once(bid)
+	_auto_save_now()
+	_show_announcement("🏆 [DEV] Đã kích hoạt đủ 6 Bùa Boss mạnh nhất Solmourne!")
+
+
+func dev_set_exact_level(target_lv: int) -> void:
+	if stat_system == null:
+		return
+	var clamped: int = clampi(target_lv, STAT_CONFIG_SCRIPT.MIN_LEVEL, STAT_CONFIG_SCRIPT.MAX_LEVEL)
+	var cur_branch: int = int(skill_manager.get("current_branch")) if skill_manager != null else 0
+	if clamped > hero_level:
+		stat_system.call("level_up", clamped - hero_level)
+	else:
+		stat_system.call("set_level_for_simulation", clamped)
+		if skill_manager != null:
+			skill_manager.set("_notified_lv20", clamped >= 20)
+			skill_manager.set("_notified_lv50", clamped >= 50)
+			skill_manager.call("restore_job_branch_silent", cur_branch if clamped >= 20 else 0)
+	hero_exp = 0
+	hero_exp_next = GAME_SAVE_MGR_SCRIPT.compute_exp_for_next_level(hero_level)
+	_sync_from_stat_system()
+	_set_hero_hp_synced(hero_max_hp)
+	hero_mp = hero_max_mp
+	stat_system.current_mp = hero_mp
+	_auto_save_now()
+	if dev_panel_hud != null and dev_panel_hud.has_method("refresh_state"):
+		dev_panel_hud.call("refresh_state")
+	_show_announcement("⭐ [DEV] Đã đặt nhân vật về chính xác Cấp %d/80! (Điểm khả dụng: %d)" % [hero_level, int(stat_system.available_points)])
+
+
+func dev_force_select_class(branch_id: int) -> void:
+	if skill_manager == null:
+		return
+	# Kỹ năng nghề yêu cầu Lv.20 để dùng được → tự nâng lên Lv.20 nếu đang thấp hơn
+	if hero_level < 20:
+		dev_set_exact_level(20)
+	skill_manager.call("select_job_branch", branch_id, true)
+	_sync_from_stat_system()
+	_auto_save_now()
+
+
+func dev_teleport_to_boss(boss_idx: int) -> void:
+	if camp_manager == null:
+		return
+	var bosses: Array = camp_manager.get("all_bosses")
+	if boss_idx >= 0 and boss_idx < bosses.size():
+		var b: Node3D = bosses[boss_idx] as Node3D
+		if is_instance_valid(b):
+			var bp: Vector3 = b.get("home_pos") as Vector3
+			teleport_hero_to(Vector2(bp.x, bp.z + 9.5))
+			_show_announcement("💀 [DEV] Dịch chuyển tới đấu trường %s!" % str(b.get("display_name")))
+
+
+func dev_toggle_grayscale() -> void:
+	grayscale_enabled = not grayscale_enabled
+	if grayscale_rect != null:
+		grayscale_rect.visible = grayscale_enabled
+
+
+func dev_toggle_poi_labels() -> void:
+	poi_labels_visible = not poi_labels_visible
+	if map_root != null:
+		for lbl_node in map_root.find_children("POILabels", "Node3D", true, false):
+			if lbl_node is Node3D:
+				(lbl_node as Node3D).visible = poi_labels_visible
 
 
 func _set_click_move_from_mouse() -> void:
@@ -1476,7 +1537,7 @@ func trigger_dash() -> void:
 		dir_vec = Vector3(sin(hero_visual_root.rotation.y), 0.0, cos(hero_visual_root.rotation.y)).normalized()
 	dash_dir = dir_vec.normalized()
 	dash_timer = DASH_DURATION
-	var eff_cd: float = DASH_COOLDOWN * _get_cdr_mult()
+	var eff_cd: float = 0.0 if no_cooldown_mode else (DASH_COOLDOWN * _get_cdr_mult())
 	dash_cd_timer = eff_cd
 	hero_iframe_timer = DASH_IFRAME_DURATION
 	if hero_combat != null:
@@ -1527,6 +1588,8 @@ func _get_hero_spell_power() -> float:
 
 
 func _get_cdr_mult() -> float:
+	if no_cooldown_mode:
+		return 0.01
 	var cdr: float = 0.0
 	if active_boss_buffs.has("ancient_dragon"): cdr += 0.15
 	if active_boss_buffs.has("lich_eclipse"): cdr += 0.20
@@ -1667,7 +1730,7 @@ func cast_skill_r() -> void:
 func use_health_potion() -> void:
 	if hero_dead or cd_f > 0.0:
 		return
-	cd_f = 6.0
+	cd_f = 0.0 if no_cooldown_mode else 6.0
 	var heal: float = hero_max_hp * 0.45
 	if hero_combat != null:
 		hero_combat.call("receive_heal", heal, true)

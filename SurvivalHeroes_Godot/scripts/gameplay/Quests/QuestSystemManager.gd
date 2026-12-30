@@ -470,17 +470,6 @@ func _build_quest_ui() -> void:
 	_board_hero_lvl_lbl.add_theme_color_override("font_color", Color(0.42, 0.96, 0.68))
 	hdr_hb.add_child(_board_hero_lvl_lbl)
 
-	var boost_btn := Button.new()
-	boost_btn.text = "⚡ Test +5 Cấp"
-	boost_btn.focus_mode = Control.FOCUS_NONE
-	boost_btn.tooltip_text = "Tăng nhanh 5 cấp để test nhận nhiệm vụ cấp cao (Lv.15 / Lv.30 / Lv.50)"
-	boost_btn.add_theme_font_size_override("font_size", 12)
-	boost_btn.pressed.connect(func() -> void:
-		test_boost_level_requested.emit(5)
-		refresh_quest_board_cards()
-	)
-	hdr_hb.add_child(boost_btn)
-
 	var close_btn := Button.new()
 	close_btn.text = "✖ Đóng [J]"
 	close_btn.focus_mode = Control.FOCUS_NONE
