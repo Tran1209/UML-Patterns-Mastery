@@ -140,9 +140,9 @@ namespace SurvivalHeroes.Gameplay.World
 
             RecommendedCameraFar = preset switch
             {
-                GraphicsQualityPreset.UltraLowPotato => 74.0f,
-                GraphicsQualityPreset.LowIntelUhd => 115.0f,
-                GraphicsQualityPreset.Medium => 135.0f,
+                GraphicsQualityPreset.UltraLowPotato => 68.0f,
+                GraphicsQualityPreset.LowIntelUhd => 84.0f,
+                GraphicsQualityPreset.Medium => 125.0f,
                 _ => 165.0f
             };
 
@@ -153,9 +153,9 @@ namespace SurvivalHeroes.Gameplay.World
 
             float chunkVisRange = preset switch
             {
-                GraphicsQualityPreset.UltraLowPotato => 62.0f,
-                GraphicsQualityPreset.LowIntelUhd => 110.0f,
-                GraphicsQualityPreset.Medium => 130.0f,
+                GraphicsQualityPreset.UltraLowPotato => 56.0f,
+                GraphicsQualityPreset.LowIntelUhd => 76.0f,
+                GraphicsQualityPreset.Medium => 120.0f,
                 _ => 160.0f
             };
 
@@ -163,25 +163,25 @@ namespace SurvivalHeroes.Gameplay.World
 
             float interactableVisRange = preset switch
             {
-                GraphicsQualityPreset.UltraLowPotato => 46.0f,
-                GraphicsQualityPreset.LowIntelUhd => 64.0f,
+                GraphicsQualityPreset.UltraLowPotato => 42.0f,
+                GraphicsQualityPreset.LowIntelUhd => 54.0f,
                 GraphicsQualityPreset.Medium => 70.0f,
                 _ => 95.0f
             };
 
             float mapPropVisRange = preset switch
             {
-                GraphicsQualityPreset.UltraLowPotato => 54.0f,
-                GraphicsQualityPreset.LowIntelUhd => 72.0f,
-                GraphicsQualityPreset.Medium => 90.0f,
+                GraphicsQualityPreset.UltraLowPotato => 46.0f,
+                GraphicsQualityPreset.LowIntelUhd => 58.0f,
+                GraphicsQualityPreset.Medium => 88.0f,
                 _ => 115.0f
             };
 
             float dividerVisRange = preset switch
             {
-                GraphicsQualityPreset.UltraLowPotato => 68.0f,
-                GraphicsQualityPreset.LowIntelUhd => 115.0f,
-                GraphicsQualityPreset.Medium => 135.0f,
+                GraphicsQualityPreset.UltraLowPotato => 62.0f,
+                GraphicsQualityPreset.LowIntelUhd => 84.0f,
+                GraphicsQualityPreset.Medium => 125.0f,
                 _ => 165.0f
             };
 
@@ -258,6 +258,27 @@ namespace SurvivalHeroes.Gameplay.World
                 {
                     vp.Scaling3DMode = _origScaling3DMode;
                     vp.Scaling3DScale = _origScaling3DScale;
+                }
+
+                // GL Compatibility ignores Scaling3DScale on OpenGL 3.3, so cap 1080p+ fill-rate via Root Window Viewport stretch!
+                Window rootWin = GetTree()?.Root;
+                if (rootWin != null && IsInstanceValid(rootWin))
+                {
+                    if (isPotato)
+                    {
+                        rootWin.ContentScaleSize = new Vector2I(1024, 576);
+                        rootWin.ContentScaleMode = Window.ContentScaleModeEnum.Viewport;
+                    }
+                    else if (preset == GraphicsQualityPreset.LowIntelUhd)
+                    {
+                        rootWin.ContentScaleSize = new Vector2I(1280, 720);
+                        rootWin.ContentScaleMode = Window.ContentScaleModeEnum.Viewport;
+                    }
+                    else
+                    {
+                        rootWin.ContentScaleSize = new Vector2I(1366, 768);
+                        rootWin.ContentScaleMode = Window.ContentScaleModeEnum.CanvasItems;
+                    }
                 }
 
                 Camera3D activeCam = vp.GetCamera3D();
@@ -698,6 +719,18 @@ namespace SurvivalHeroes.Gameplay.World
             if (rocksSource != null)
             {
                 ChunkMultiMeshSource(rocksSource, "Rocks", _chunkedScatterRoot, _rockChunks);
+            }
+
+            MultiMeshInstance3D bushesSource = _map720Root.GetNodeOrNull<MultiMeshInstance3D>("StaticScatter/StealthBushesMultiMesh");
+            if (bushesSource != null)
+            {
+                ChunkMultiMeshSource(bushesSource, "Bushes", _chunkedScatterRoot, _rockChunks);
+            }
+
+            MultiMeshInstance3D barriersSource = _map720Root.GetNodeOrNull<MultiMeshInstance3D>("StaticScatter/NegZBarriersMultiMesh");
+            if (barriersSource != null)
+            {
+                ChunkMultiMeshSource(barriersSource, "Barriers", _chunkedScatterRoot, _rockChunks);
             }
 
             Node treeVariants = _map720Root.GetNodeOrNull("StaticScatter/TreeVariants");

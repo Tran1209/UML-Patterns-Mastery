@@ -9,6 +9,7 @@ obj/
 __pycache__/
 *.pyc
 output/
+art_source/
 
 # Bao mat khoa truy cap Talo (khong day access_key len Git)
 addons/talo/settings.cfg

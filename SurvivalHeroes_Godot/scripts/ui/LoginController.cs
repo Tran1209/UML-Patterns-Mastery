@@ -37,6 +37,7 @@ public partial class LoginController : BaseUiScreenController
 	private Button _btnFacebook;
 	private Button _btnGoogle;
 	private Button _btnApple;
+	private Button _btnQuickPlayMap;
 	private Button _btnTerms;
 
 	private StyleBoxFlat _inputNormalStyle;
@@ -52,6 +53,7 @@ public partial class LoginController : BaseUiScreenController
 	{
 		ResolveNodes();
 		BuildInputStyles();
+		BuildQuickPlayButton();
 		BuildToastNotification("LoginToastBanner", halfWidth: 240f, topOffset: 24f);
 		InitializeSettingsOverlay(showLogoutButton: false);
 
@@ -141,6 +143,7 @@ public partial class LoginController : BaseUiScreenController
 		BindActionButton(_btnFacebook, () => OnSocialLoginPressed("Facebook"), 1.08f);
 		BindActionButton(_btnGoogle, () => OnSocialLoginPressed("Google"), 1.08f);
 		BindActionButton(_btnApple, () => OnSocialLoginPressed("Apple"), 1.08f);
+		BindActionButton(_btnQuickPlayMap, OnQuickPlayMapPressed, 1.04f);
 
 		BindFlatTextButton(_btnTogglePassword, TogglePasswordVisibility);
 		BindFlatTextButton(_btnSwitchMode, () => ApplyAuthModeUi(!_isRegisterMode));
@@ -152,6 +155,54 @@ public partial class LoginController : BaseUiScreenController
 			_rememberCheck.FocusMode = FocusModeEnum.None;
 			_rememberCheck.MouseDefaultCursorShape = CursorShape.PointingHand;
 		}
+	}
+
+	private void BuildQuickPlayButton()
+	{
+		VBoxContainer centerVBox = GetNodeOrNull<VBoxContainer>("CenterWrapper/CenterVBox");
+		if (centerVBox == null) return;
+
+		_btnQuickPlayMap = new Button
+		{
+			Name = "BtnQuickPlayMap720",
+			Text = "VÀO THẲNG MAP 720 (CHƠI NGAY)",
+			CustomMinimumSize = new Vector2(300f, 44f),
+			SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+			FocusMode = FocusModeEnum.None,
+			MouseDefaultCursorShape = CursorShape.PointingHand
+		};
+
+		var normal = UiStyleFactory.CreateFlatBox(
+			new Color(0.08f, 0.16f, 0.24f, 0.94f),
+			new Color(0.32f, 0.85f, 0.95f, 0.92f),
+			2, 10, marginH: 18, marginV: 8,
+			shadowSize: 6, shadowColor: new Color(0.18f, 0.72f, 0.88f, 0.25f), shadowOffset: Vector2.Zero);
+		var hover = UiStyleFactory.CreateFlatBox(
+			new Color(0.11f, 0.24f, 0.34f, 0.98f),
+			new Color(0.55f, 0.94f, 1.0f, 1.0f),
+			2, 10, marginH: 18, marginV: 8,
+			shadowSize: 8, shadowColor: new Color(0.25f, 0.84f, 1.0f, 0.40f), shadowOffset: Vector2.Zero);
+		var pressed = UiStyleFactory.CreateFlatBox(
+			new Color(0.06f, 0.13f, 0.20f, 0.98f),
+			new Color(0.26f, 0.75f, 0.88f, 0.95f),
+			2, 10, marginH: 18, marginV: 8);
+
+		_btnQuickPlayMap.AddThemeStyleboxOverride("normal", normal);
+		_btnQuickPlayMap.AddThemeStyleboxOverride("hover", hover);
+		_btnQuickPlayMap.AddThemeStyleboxOverride("pressed", pressed);
+		_btnQuickPlayMap.AddThemeColorOverride("font_color", new Color(0.76f, 0.96f, 1.0f, 1f));
+		_btnQuickPlayMap.AddThemeColorOverride("font_hover_color", Colors.White);
+		_btnQuickPlayMap.AddThemeFontSizeOverride("font_size", 14);
+
+		centerVBox.AddChild(_btnQuickPlayMap);
+	}
+
+	private void OnQuickPlayMapPressed()
+	{
+		if (_isBusy) return;
+		_isBusy = true;
+		SetStatus("Đang mở thẳng chiến trường Dark Avalon 720m...", InfoTextColor);
+		GetTree().ChangeSceneToFile("res://scenes/playtest/PlaytestMap720.tscn");
 	}
 
 	private static void BindFlatTextButton(Button btn, Action handler)

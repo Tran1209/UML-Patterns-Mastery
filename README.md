@@ -1,109 +1,94 @@
-# 🎯 NHIỆM VỤ TUẦN NÀY — XẾP MAP 3D 720M THỦ CÔNG (TEAM 3 NGƯỜI)
+# ⚔️ Survival Heroes 3D — Ruins of Avalon
 
-> **Thư mục dự án Godot 4.7.2 mới nhất:** [`SurvivalHeroes_Godot/`](SurvivalHeroes_Godot/)  
-> **Khu vực làm việc tách riêng (KHÔNG đụng vào `Map720.tscn` chính):** [`SurvivalHeroes_Godot/scenes/world/manual_team/`](SurvivalHeroes_Godot/scenes/world/manual_team/)  
-> **Tờ hướng dẫn chi tiết cho nhóm:** 👉 [`SurvivalHeroes_Godot/scenes/world/manual_team/HUONG_DAN_3_NGUOI.md`](SurvivalHeroes_Godot/scenes/world/manual_team/HUONG_DAN_3_NGUOI.md)
-
-### 📋 Phân Công Chi Tiết Từng Thành Viên
-
-| Thành viên | File phụ trách *(CHỈ MỞ & SỬA ĐÚNG FILE NÀY)* | Khu vực phụ trách trên Map 720m | Nhiệm vụ chính |
-| :-: | :--- | :--- | :--- |
-| **Người 1** | [`Nguoi1_TrungTam_NhaGiam.tscn`](SurvivalHeroes_Godot/scenes/world/manual_team/Nguoi1_TrungTam_NhaGiam.tscn) | **Đô Thị Chính & Tây Bắc** *(Vùng 0 & 2: Quảng Trường Trung Tâm, Khu Chợ, Khu Nhà Ở, Khu Xưởng, Nhà Giam, Nơi Lưu Đày, Vườn Hoa)* | Căn thẳng hàng `44` nhà đô thị theo đường lát đá, sắp gọn `85` rương/thùng/rào chắn ở sân & trong nhà, đặt `36` bụi cỏ hợp lý, giữ lòng đường chính thông thoáng. |
-| **Người 2** | [`Nguoi2_BoLac_HamMo.tscn`](SurvivalHeroes_Godot/scenes/world/manual_team/Nguoi2_BoLac_HamMo.tscn) | **Đông Bắc & Đông Nam** *(Vùng 1 & 5: Bộ Lạc Man Tộc, Di Tích Thất Lạc, Di Tích Tiên Tổ, Vực Sâu, Địa Lao, Trạm Gác, Mê Cung Hài Cốt, Phế Thôn, Nghĩa Địa, Thần Điện Hắc Ám)* | Sắp `32` nhà/lều bộ lạc & tàn tích tự nhiên, bố trí `68` rương/thùng/rào chắn và rải nhiều `68` bụi cỏ núp tàng hình ở các góc cua & quanh nhà tàn tích. |
-| **Người 3** | [`Nguoi3_GiaoDuong_TangKim.tscn`](SurvivalHeroes_Godot/scenes/world/manual_team/Nguoi3_GiaoDuong_TangKim.tscn) | **Tây & Tây Nam** *(Vùng 3 & 4: Giáo Đường Huyết Sắc, Tàng Kim Trấn, Mỏ Kho Báu, Đường Ray)* | Căn `30` công trình (giữ mặt tiền Giáo Đường uy nghiêm thoáng rộng), sắp `56` rương/thùng/rào chắn và `56` bụi cỏ phục kích quanh Tàng Kim Trấn & khu Mỏ. |
-
-### ⚡ Quy Trình Làm Việc 4 Bước (Không Bao Giờ Conflict)
-1. **Pull code mới nhất** về máy, mở Godot 4.7.2 bằng `SurvivalHeroes_Godot/launchers/Mo_Godot_Editor.bat` *(lần đầu đợi ~1 phút cho Godot tự import)*.
-2. Mở **đúng 1 file `NguoiX_...tscn` của mình** trong `SurvivalHeroes_Godot/scenes/world/manual_team/` *(bên dưới đã có sẵn tấm bản đồ 2D mờ `_NenThamKhao_KhongXoa` để canh đường — không xóa node này, khi chạy game nó tự ẩn)*.
-3. Kéo di chuyển (`W`), xoay (`E`), nhân đôi (`Ctrl+D`) hoặc xóa (`Delete`) từng nhà, rương, thùng, bụi cỏ tùy ý. *(Muốn thêm nhà mới thì kéo từ `assets/models/buildings/wrappers/*.tscn` để giữ nguyên cửa mở & tự ẩn mái)*.
-4. Mở [`Playtest_TeamMaster.tscn`](SurvivalHeroes_Godot/scenes/world/manual_team/Playtest_TeamMaster.tscn) bấm **`F6`** để chạy nhân vật `MaleRoverMage` đi thử trực tiếp → ưng ý thì **`Ctrl+S`**, **Pull** trước rồi **Commit & Push** duy nhất file của mình.
-
-> **Quy tắc 3 KHÔNG:** (1) KHÔNG sửa file của 2 người kia và KHÔNG sửa `TerrainBase_KhongSua.tscn` / `Map720.tscn` · (2) KHÔNG xóa `_NenThamKhao_KhongXoa` · (3) KHÔNG đặt đồ chắn giữa đường lát đá hoặc chặn ngay trước cửa nhà (giữ độ cao sát đất `Y = 0`).
-
----
-
-# 🎮 2D Action RPG Arena — Đồ Án Lập Trình Hướng Đối Tượng (HUCE 2026)
-
-> **Đề tài Bài Tập Lớn OOP**: Thiết kế và cài đặt hệ thống trò chơi hành động nhập vai đa nền tảng (**PC Java Swing & Android Mobile**) hỗ trợ đấu mạng thời gian thực (**Hybrid LAN + Cloud Internet 4G Relay**) áp dụng nguyên lý **SOLID**, **GRASP**, và **GoF Design Patterns**.
+> **Đồ Án Học Phần: Phương Pháp Lập Trình Hướng Đối Tượng (467714) — Đại học Xây dựng Hà Nội (HUCE 2026)**  
+> **Đề tài:** Thiết kế và cài đặt hệ thống trò chơi hành động sinh tồn **MOBA × Battle Royale 3D** (*Ruins of Avalon*) trên **Godot 4.7.2 (.NET 8 / C# + Jolt Physics)** kết hợp bản nguyên mẫu đa nền tảng (**Java Swing PC & Android**), áp dụng chuẩn **4 trụ cột OOP**, **SOLID**, **GRASP**, **GoF Design Patterns** và tối ưu hiệu năng thực tế trên GPU tích hợp **Intel UHD Graphics**.
 
 ---
 
 ## 👥 Thành Viên Nhóm 1
 
-| STT | Họ và Tên | GitHub | Vai Trò & Phân hệ Phụ Trách |
+| STT | Họ và Tên | GitHub | Vai Trò & Phân Hệ Phụ Trách |
 | :-: | :--- | :--- | :--- |
-| 1 | **Trung Kiên** *(Nhóm trưởng)* | [`KienEsto`](https://github.com/KienEsto) | **Team Leader**, Hạng mục 7 (Tối ưu Phím `WASD + Q/E/R` & Chuột) + Hạng mục 9 (Team Đối Địch & AI Bot) |
-| 2 | **Duy Nam** | [`Tran1209`](https://github.com/Tran1209) | **Lead Architect**, Hạng mục 2 (Map Lớn đi bộ 5 phút `66,000px`) + Hạng mục 6 (4 Hệ Nhân Vật) |
-| 3 | **Nguyễn Đức Huy** | [`duchuy462007`](https://github.com/duchuy462007) | **Network Engineer**, Hạng mục 1 (Sảnh Chờ Chọn Tướng/Team/Bot) + Hạng mục 8 (Vòng Bo Sinh Tồn) |
-| 4 | **Đức Anh** | [`Alonee-code`](https://github.com/Alonee-code) | **2.5D Graphics Engineer**, Hạng mục 3 (Đồ họa 2.5D & Z-Sorting) + Hạng mục 5 (Tối ưu Model Nhân vật & Mobs) |
-| 5 | **Huy Hoàng** | [`KienFake`](https://github.com/KienFake) | **Mobs & QA Engineer**, Hạng mục 4 (Thêm 6 loại Mobs đa dạng & Đồng bộ Server) + 15/15 Unit Tests |
-
-> 📌 **BẢN KẾ HOẠCH CHI TIẾT 4 NGÀY (01/11 – 04/11/2026)**:
-> Xem chi tiết tại 👉 **[`Docs_BaoCao/1_QuanLy_Nhom_Va_NhatKy/04_KeHoach_4_Ngay_KhoKienThuc_va_ThietKe.md`](Docs_BaoCao/1_QuanLy_Nhom_Va_NhatKy/04_KeHoach_4_Ngay_KhoKienThuc_va_ThietKe.md)**
+| 1 | **Trung Kiên** *(Nhóm trưởng)* | [`KienEsto`](https://github.com/KienEsto) | Kiến trúc UI/UX (Login, Sảnh, Chọn Tướng, Mạch Aether, Cửa Hàng, Túi Đồ), Hệ thống Hybrid MOBA×BR (`HybridMatchDirector`, `HybridInventory`, `ArenaHud`) |
+| 2 | **Duy Nam** | [`Tran1209`](https://github.com/Tran1209) | Kiến trúc Bản đồ 3D 720×720m (`MapBuilder720`, 22 Địa danh, 106 công trình tách mái), Đồ họa **Dark Avalon** (`DarkAvalonAtmosphere`, `terrain_720.gdshader`) & Tối ưu hiệu năng runtime (`Map720RuntimeOptimizer`) |
+| 3 | **Nguyễn Đức Huy** | [`duchuy462007`](https://github.com/duchuy462007) | Hệ thống Sảnh chờ, Đồng bộ Mạng (Photon Cloud / Hybrid LAN–4G) & Vòng Bo Sinh Tồn (`SafeZone`) |
+| 4 | **Đức Anh** | [`Alonee-code`](https://github.com/Alonee-code) | Đồ họa 2.5D/3D, Tạo hình Nhân vật, Bố cục khu vực & Sắp đặt mô hình trên bản đồ |
+| 5 | **Huy Hoàng** | [`KienFake`](https://github.com/KienFake) | Hệ thống Quái Rừng / AI Bot, Dữ liệu chiến đấu & Kiểm thử tự động (Unit Tests) |
 
 ---
 
-## 📂 Cấu Trúc Thư Mục Dự Án (Chuẩn Clean Architecture)
+## 🚀 Chạy Nhanh Game (1 Chạm — Windows)
+
+> Yêu cầu: **Godot 4.7.2 Mono (.NET 8)** (hoặc mở trực tiếp thư mục `SurvivalHeroes_Godot/` bằng Godot Editor và nhấn **`F5`**).
+
+- **Vào thẳng chiến trường Map 720m (Dark Avalon):** [`SurvivalHeroes_Godot/CHAY_VAO_THANG_MAP720.bat`](SurvivalHeroes_Godot/CHAY_VAO_THANG_MAP720.bat)
+- **Chạy đầy đủ luồng Đăng nhập → Sảnh → Ghép trận → Tải map:** [`SurvivalHeroes_Godot/launchers/Chay_Game_Full.bat`](SurvivalHeroes_Godot/launchers/Chay_Game_Full.bat)
+- **Chạy bản nguyên mẫu Java PC / Unit Tests / Build Android:** [`QuanLy_DuAn.bat`](QuanLy_DuAn.bat)
+
+### Phím tắt trong trận Map 720m
+| Phím | Chức năng |
+| :-: | :--- |
+| **Chuột phải / `WASD`** | Di chuyển nhân vật theo góc nhìn MOBA |
+| **Chuột trái / `Q` `W` `R` / `Space`** | Đánh thường, 3 Kỹ năng theo hệ tướng & Lướt (Dash) |
+| **`F8`** | Chuyển nhanh 3 mức đồ họa runtime (**Dark Avalon Chuẩn** → **Cao có Glow** → **Siêu nhẹ máy yếu**) |
+| **`M` / `Tab` / `I` / `ESC`** | Bản đồ lớn / Bảng điểm / Túi đồ / Cài đặt |
+
+---
+
+## 📊 Hiệu Năng Đo Thực Tế (Intel UHD Graphics — GL Compatibility)
+
+Áp dụng chia lưới không gian 10×10 (`72×72m/chunk`) không làm biến đổi scene gốc `Map720.tscn`, gộp đèn đuốc theo pool (`OmniLight3D`), viền sương vực rỗng không overdraw, và tự động điều chỉnh `Viewport` trên màn hình `1080p`:
+
+| Độ phân giải & Mức đồ họa | Trung bình (Avg) | Trung vị (p50) | Ghi chú |
+| :--- | :---: | :---: | :--- |
+| **`1280×720` — Dark Avalon Chuẩn (Mặc định)** | **57.9 FPS** (`17.3 ms`) | **65.5 FPS** | Đầy đủ ánh trăng, bóng đổ, đèn đuốc ấm, cỏ 3D, full HUD + 11 Bot |
+| **`1920×1080` (Phóng to) — Dark Avalon Chuẩn** | **50.2 FPS** (`19.9 ms`) | **55.8 FPS** | Tự động scale nội bộ `720p`, UI 2D giữ nguyên sắc nét |
+| **`1920×1080` (Phóng to) — Siêu Nhẹ (`F8`)** | **50.7 FPS** (`19.7 ms`) | **54.5 FPS** | Tắt bóng động + BlobShadow, giảm tam giác còn `~151k` |
+
+---
+
+## 🏛️ Kiến Trúc OOP & Các Mẫu Thiết Kế Tiêu Biểu
+
+| Trụ cột / Mẫu thiết kế | Cài đặt thực tế trong mã nguồn |
+| :--- | :--- |
+| **Inheritance & Template Method** | [`BaseUiScreenController.cs`](SurvivalHeroes_Godot/scripts/ui/BaseUiScreenController.cs) làm lớp cha trừu tượng cho [`LoginController.cs`](SurvivalHeroes_Godot/scripts/ui/LoginController.cs), [`LobbyController.cs`](SurvivalHeroes_Godot/scripts/ui/LobbyController.cs), [`HeroSelectController.cs`](SurvivalHeroes_Godot/scripts/ui/HeroSelectController.cs) (dùng chung Tween nút bấm, Toast, SettingsOverlay, vòng đời `_ExitTree`). |
+| **Encapsulation & Domain Model** | [`HybridInventory.cs`](SurvivalHeroes_Godot/scripts/core/Hybrid/HybridInventory.cs) và [`HybridCombatant3D.cs`](SurvivalHeroes_Godot/scripts/gameplay/Hybrid/HybridCombatant3D.cs) bảo vệ trạng thái `Gold`, `CurrentHp`, `Shield`, `IsDead` qua `private set` và tính toán lại chỉ số tập trung trong `RecalculateStats()`. |
+| **Interface & Polymorphism** | [`IHybridCombatTarget`](SurvivalHeroes_Godot/scripts/gameplay/Hybrid/HybridCombatant3D.cs) thống nhất giao diện chiến đấu giữa Người chơi (`HybridMatchDirector`), Bot AI và Quái rừng (`HybridCombatant3D`); bản Java dùng [`ISkillAction.java`](Src_Game/Combat/ISkillAction.java) & [`IDamageStrategy.java`](Src_Game/Combat/IDamageStrategy.java). |
+| **Composition & Single Responsibility** | [`ArenaHudHost.cs`](SurvivalHeroes_Godot/scripts/ui/ArenaHudHost.cs) kết cấu độc lập `ArenaHud`, `HybridMatchDirector`, `SettingsOverlay` và [`Map720RuntimeOptimizer.cs`](SurvivalHeroes_Godot/scripts/gameplay/World/Map720RuntimeOptimizer.cs) (lớp này lại kết cấu [`DarkAvalonAtmosphere.cs`](SurvivalHeroes_Godot/scripts/gameplay/World/DarkAvalonAtmosphere.cs)). |
+| **Observer / Event-Driven** | Đồng bộ sự kiện sát thương, hạ gục, thay đổi vàng/trang bị qua C# `event Action` (`GoldChanged`, `EquipmentChanged`, `KillFeedPushed`, `MatchEnded`) và [`HudObserver.java`](Src_Game/UI/HudObserver.java). |
+| **Object Pooling & Spatial Chunking** | Pool đèn đuốc (`TorchPoolSize`) trong `DarkAvalonAtmosphere.cs` & chia cụm MultiMesh 10×10 trong `Map720RuntimeOptimizer.cs` giúp giữ mức GPU ổn định cho toàn bản đồ 720m. |
+
+---
+
+## 📚 Báo Cáo Chính Thức Đồ Án (7 Chương + Biểu Đồ UML)
+
+Toàn bộ tài liệu phục vụ bảo vệ đồ án nằm tại [`Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/):
+
+- [`00_MUC_LUC_VA_CHECKLIST_NOP_BAI.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/00_MUC_LUC_VA_CHECKLIST_NOP_BAI.md) — Mục lục & danh mục kiểm tra nộp bài
+- [`Chuong_01_PhatBieu_BaiToan.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_01_PhatBieu_BaiToan.md) — Phát biểu bài toán & phạm vi hệ thống
+- [`Chuong_02_PhanTich_OOA.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_02_PhanTich_OOA.md) — Phân tích hướng đối tượng (Use Case & miền nghiệp vụ)
+- [`Chuong_03_ThietKe_OOD.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_03_ThietKe_OOD.md) — Thiết kế hướng đối tượng (Biểu đồ lớp UML, Tuần tự, Trạng thái & Design Patterns)
+- [`Chuong_04_CaiDat_OOP.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_04_CaiDat_OOP.md) — Cài đặt mã nguồn OOP & kiến trúc thực tế
+- [`Chuong_05_KiemThu_va_ThucNghiem.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_05_KiemThu_va_ThucNghiem.md) — Kiểm thử chức năng & đo hiệu năng thực nghiệm
+- [`Chuong_06_KetLuan_va_PhanBien.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_06_KetLuan_va_PhanBien.md) — Kết luận, đánh giá & hướng phát triển
+- [`Chuong_07_TaiLieuThamKhao.md`](Docs_BaoCao/2_BaoCao_ChinhThuc_7Chuong/Chuong_07_TaiLieuThamKhao.md) — Tài liệu tham khảo
+
+---
+
+## 📂 Cấu Trúc Kho Mã Nguồn
 
 ```text
-E:\UML-Patterns-Mastery\
-├── 📁 Src_Game/                 # Mã nguồn cốt lõi (100% Pure Java - Đa nền tảng)
-│   ├── 📁 Core/                 # Thực thể (LivingEntity, Player, Monster, Vector2D, State Pattern)
-│   ├── 📁 Combat/               # Hệ thống chiến đấu & 3 Kỹ năng AOV (ISkillAction, CombatEngine)
-│   ├── 📁 Render/               # Đồ họa 2D & Hoạt ảnh LPC (Camera2D, Flyweight, Builder, Composite)
-│   ├── 📁 Network/              # Đồng bộ mạng (Hybrid LAN UDP/TCP + MQTT Cloud Relay 4G, LERP)
-│   ├── 📁 Server/               # Máy chủ Authoritative 20Hz (DedicatedGameServer, SpatialGridAoI)
-│   ├── 📁 Persistence/          # Lưu trữ lịch sử đấu (IMatchRepository, JsonFileMatchRepository)
-│   ├── 📁 UI/                   # Giao diện PC (GameWindow, LobbyPanel, GameCanvas, DesktopHudRenderer)
-│   └── 📄 Main.java             # Điểm khởi chạy (Entry Point) cho PC / Server / Unit Test
-│
-├── 📁 Android_Game/             # Mã nguồn phiên bản Di động Android (60 FPS SurfaceView + Multi-Touch)
-│   ├── 📁 src/com/huce/oop/game/# MainActivity, AndroidGameView (Kéo thả chiêu AOV), AndroidGameRenderer
-│   └── 📄 AndroidManifest.xml   # Cấu hình ứng dụng Android
-│
-├── 📁 Tests/                    # Bộ kiểm thử tự động (15/15 Unit Tests kiểm chứng OOP & Patterns)
-├── 📁 SurvivalHeroes_Godot/     # [MỚI NHẤT] Dự án Map 3D 720m chuẩn Studio (Godot 4.7.2 C# + Jolt + 106 nhà tách bộ phận + Khu xếp tay 3 người)
-├── 📁 SurvivalHeroes_Godot4_Demo/# Game Demo Survival Heroes 2.5D cũ (Godot 4.7 C# + Photon Cloud + 22 Địa Danh)
-├── 📁 Docs_BaoCao/              # Toàn bộ Báo cáo Word/Markdown, Sơ đồ UML & Phân tích Kiến trúc 2.5D
-│   └── 📁 5_KienTruc_25D_Unity_Photon_Godot/ # Phân tích 177 Scripts Unity SOLID/Patterns + Photon Godot 4 C#
-├── 📁 build/                    # Thư mục chứa file thực thi (.jar cho PC và .apk cho Android)
-├── 📁 scripts/                  # Các kịch bản biên dịch (.bat) và công cụ đóng gói tự động
-└── ⚙️ QuanLy_DuAn.bat           # MENU ĐIỀU KHIỂN TRUNG TÂM (Chạy Game, Test, Build PC & Android)
+UML-Patterns-Mastery/
+├── SurvivalHeroes_Godot/          # [Sản phẩm chính] Game 3D MOBA×BR trên Godot 4.7.2 (.NET 8 C# + Jolt Physics)
+│   ├── CHAY_VAO_THANG_MAP720.bat  # Nút chạy nhanh vào thẳng chiến trường Map 720m Dark Avalon
+│   ├── launchers/                 # Bộ script khởi chạy đầy đủ (Chay_Game_Full.bat, Mo_Godot_Editor.bat)
+│   ├── assets/                    # Mô hình 3D tách mái, PBR Dark Avalon, UI khung vàng 9-slice, mask bản đồ 720m
+│   ├── scenes/                    # Login, Lobby, HeroSelect, LoadingScreen, Map720, PlaytestMap720
+│   ├── scripts/                   # Mã nguồn C# & GDScript (core, gameplay/Hybrid, gameplay/World, ui, services)
+│   └── shaders/                   # Shader địa hình PBR triplanar & ẩn mái công trình
+├── Docs_BaoCao/                   # Báo cáo chính thức 7 chương, sơ đồ UML, biểu đồ & ảnh minh họa
+├── Src_Game/                      # Bản nguyên mẫu Java thuần (Core, Combat, Render, Network, Server, UI)
+├── Android_Game/                  # Bản nguyên mẫu Android SurfaceView + Multi-Touch
+├── Tests/                         # Bộ kiểm thử tự động kiểm chứng OOP & Design Patterns
+└── QuanLy_DuAn.bat                # Menu điều khiển nhanh cho bản nguyên mẫu Java / Android
 ```
-
----
-
-## 🔥 [MỚI] Bộ Tài Liệu Kiến Trúc 2.5D (177 Scripts Unity + Photon) & Game Demo *Survival Heroes* (Godot 4.7 C#)
-
-1. **Bản Tiếng Việt — Phân tích Toàn diện 177 Scripts `Unity-Technologies/game-programming-patterns-demo` & Lọc Kiến trúc 2.5D**:
-   👉 [`Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/01_PhanTich_ToanDien_177_Scripts_Unity_SOLID_DesignPatterns_25D_VI.md`](Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/01_PhanTich_ToanDien_177_Scripts_Unity_SOLID_DesignPatterns_25D_VI.md)
-2. **Bản Tiếng Anh Đầy Đủ (1.209 dòng — Bảng chấm điểm 177 dòng Keep / Prune / Adapt)**:
-   👉 [`Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/02_UNITY_25D_ARCHITECTURE_ANALYSIS_EN.md`](Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/02_UNITY_25D_ARCHITECTURE_ANALYSIS_EN.md)
-3. **Bản Tiếng Việt — Sổ tay Chuyển đổi Mạng Photon (`PhotonRealtime` + `PUN 2`) sang Godot 4 C# (.NET 8)**:
-   👉 [`Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/03_PhanTich_ToanDien_Photon_ChuyenDoi_Godot4_CSharp_VI.md`](Docs_BaoCao/5_KienTruc_25D_Unity_Photon_Godot/03_PhanTich_ToanDien_Photon_ChuyenDoi_Godot4_CSharp_VI.md)
-4. **Dự Án Game Demo *Survival Heroes 2.5D* trên Godot 4.7 (.NET 8) — Bản đồ 22 Địa Danh Tiếng Việt & 3 Cửa Hàng Thần Bí**:
-   👉 [`SurvivalHeroes_Godot4_Demo/README.md`](SurvivalHeroes_Godot4_Demo/README.md)
-
----
-
-## 🚀 Hướng Dẫn Sử Dụng Nhanh Cho Các Thành Viên
-
-Chỉ cần bấm đúp vào file **[`QuanLy_DuAn.bat`](file:///E:/UML-Patterns-Mastery/QuanLy_DuAn.bat)** ngay tại thư mục gốc để mở bảng điều khiển trung tâm:
-
-1. **Phím `[1]`**: Chạy Game trên PC (Mở Sảnh chờ: Chơi Đơn / Tạo Phòng LAN-4G / Vào Phòng).
-2. **Phím `[2]`**: Chạy Demo Multiplayer nhanh trên 1 máy PC (Tự động bật 1 Server 20Hz + 2 cửa sổ Nhân vật *Duy Nam* & *Trung Kiên*).
-3. **Phím `[3]`**: Chạy 15/15 bài Kiểm thử Tự động (`GameUnitTestSuite`).
-4. **Phím `[4]`**: Biên dịch lại mã nguồn Java ra file `build/UmlPatternsMasteryGame.jar`.
-5. **Phím `[5]` & `[6]`**: Biên dịch file `build/UmlPatternsMasteryGame.apk` và cài thẳng vào điện thoại Android qua cáp USB.
-
----
-
-## 🏛️ Các Mẫu Thiết Kế (Design Patterns) & Nguyên Lý SOLID Đã Áp Dụng
-
-* **State Pattern**: Quản lý vòng đời trạng thái nhân vật (`IDLE`, `MOVING`, `ATTACKING`, `DEAD`) trong [`IPlayerState.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Core/IPlayerState.java) và [`Player.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Core/Player.java).
-* **Strategy & Command Pattern**:
-  * Công thức tính sát thương trừ giáp trong [`IDamageStrategy.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/IDamageStrategy.java).
-  * Hệ thống 3 kỹ năng định hướng kéo thả kiểu Liên Quân (AOV) trong [`ISkillAction.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/ISkillAction.java) ([`DashStrikeSkill`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/DashStrikeSkill.java), [`FireWhirlwindSkill`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/FireWhirlwindSkill.java), [`MeteorUltimateSkill`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/MeteorUltimateSkill.java)), giúp [`CombatEngine.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Combat/CombatEngine.java) tuân thủ tuyệt đối **Open/Closed Principle (OCP)**.
-* **Observer Pattern**: Đồng bộ sự kiện sát thương/hạ gục lên thanh máu HUD qua [`IEntityEventListener.java`](file:///E:/UML-Patterns-Mastery/Src_Game/UI/IEntityEventListener.java) và [`HudObserver.java`](file:///E:/UML-Patterns-Mastery/Src_Game/UI/HudObserver.java).
-* **Flyweight + Composite + Builder Pattern**: Tối ưu bộ nhớ đệm Sprite Sheet và lắp ráp lớp nhân vật 2D trong [`LpcSpriteSheet.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Render/LpcSpriteSheet.java), [`CompositeCharacterVisual.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Render/CompositeCharacterVisual.java), [`LpcCharacterBuilder.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Render/LpcCharacterBuilder.java).
-* **Repository Pattern**: Tách biệt tầng lưu trữ lịch sử trận đấu trong [`IMatchRepository.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Persistence/IMatchRepository.java) và [`JsonFileMatchRepository.java`](file:///E:/UML-Patterns-Mastery/Src_Game/Persistence/JsonFileMatchRepository.java).

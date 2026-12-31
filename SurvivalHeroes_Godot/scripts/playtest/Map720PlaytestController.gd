@@ -359,6 +359,7 @@ func _spawn_test_hero() -> void:
 	hero_ring_mat.no_depth_test = false
 	hero_ring_mat.render_priority = 4
 	hero_ring_mesh.material_override = hero_ring_mat
+	hero_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero.add_child(hero_ring_mesh)
 
 	# Outer soft secondary halo ring
@@ -381,6 +382,7 @@ func _spawn_test_hero() -> void:
 	outer_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	outer_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	outer_ring.material_override = outer_mat
+	outer_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hero.add_child(outer_ring)
 
 	# Vertical translucent cyan aura curtain rising from the ring (like Hình 1)
@@ -416,7 +418,8 @@ void fragment() {
 	# Rising cyan arcane sparks around hero ring
 	var sparks := CPUParticles3D.new()
 	sparks.name = "AuraRisingSparks"
-	sparks.amount = 16
+	sparks.amount = 10
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sparks.lifetime = 1.45
 	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	sparks.emission_ring_radius = 0.86
@@ -446,7 +449,8 @@ void fragment() {
 	# Subtle warm twilight fireflies drifting around the courtyard
 	var fireflies := CPUParticles3D.new()
 	fireflies.name = "AmbientFireflies"
-	fireflies.amount = 26
+	fireflies.amount = 14
+	fireflies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fireflies.lifetime = 4.2
 	fireflies.preprocess = 2.0
 	fireflies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
